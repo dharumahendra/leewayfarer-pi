@@ -55,7 +55,8 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 - Bahasa awal mengikuti bahasa HP kalau ada di 10 bahasa kita, selain itu Inggris. Arab dan Urdu ditulis dari kanan ke kiri, tetapi garis haluan tetap dari kiri ke kanan.
 - Angka berubah saat isian berubah. Tidak ada tombol "Hitung".
 - Rincian: biaya di sana, kurs, tiket, biaya lain, cadangan. Semua bisa diubah, dan setiap angka punya sumber atau tulisan "Isianmu". Mengganti kota atau gaya mengembalikan biaya harian ke angka kita.
-- Tombol simpan memicu login, lalu langsung menyimpan isian di layar. Di browser biasa, login tidak dipanggil dan muncul ajakan membuka Pi Browser. Setelah tersimpan, tombolnya diganti kota dan tanggal yang tersimpan, dan akhir masa coba.
+- Tombol simpan memicu login, lalu langsung menyimpan isian di layar. Di browser biasa, login tidak dipanggil dan muncul ajakan membuka Pi Browser. Setelah tersimpan, user pindah ke S-02.
+- `Buka perjalananku` di bawah tombol simpan untuk user lama. Kalau perjalanannya lebih dari satu, muncul daftar untuk dipilih.
 
 ## S-02. Rencana hari ini
 
@@ -87,10 +88,15 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 | Keadaan | Tampilan |
 |---|---|
 | Gratis | Bagian batas belanja diganti satu kalimat penjelasan dan tautan ke S-04. Tidak dibuat buram atau menggoda |
-| Kurs lama (gratis) | "Kurs 5 hari lalu. Perbarui" |
+| Kurs | Tanggal kurs dan tombol "Perbarui kurs" selalu ada |
 | Belum ada pemasukan rutin | "Isi gajimu dulu supaya batas belanja bisa dihitung" |
 | Catatan kurang dari 7 hari | "Catat 4 hari lagi untuk melihat perkiraan" |
-| Target tercapai | Ucapan singkat dan tombol membuat perjalanan baru |
+| Target tercapai | Ucapan singkat dan tautan membuat perjalanan baru |
+| Tanggal berangkat hari ini atau sudah lewat | "Tanggal berangkatmu sudah tiba atau lewat." |
+| Sudah menabung hari ini | Jumlah yang dicatat hari ini ditulis di bawah angka hari ini |
+| Alamat dibuka langsung, atau sesi hilang | Tombol masuk dengan Pi, lalu perjalanannya terbuka |
+
+Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum ditampilkan sebelum bisa dipakai. Setoran ditampilkan sebagai daftar, dengan tabungan awal di baris terakhir.
 
 ## S-03. Catatan
 

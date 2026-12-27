@@ -1,30 +1,11 @@
-import type { Membership } from "@/core/membership";
-import type { TripInput } from "@/trip";
-import { signIn, type SignedIn } from "./pi";
+import type { SavingInput, Trip, TripDetail, TripInput, TripSummary } from "@/trip";
+import { callApi } from "./session";
 
-export class TripLimitError extends Error {}
-
-// Kept in memory only, so closing the page signs the user out. See docs/09, section 5.
-let signedIn: SignedIn | null = null;
-
-/** Call only from a click handler: this may open the Pi sign-in. */
-export async function ensureSignedIn(): Promise<SignedIn> {
-  signedIn ??= await signIn();
-  return signedIn;
-}
-
-export async function saveTrip(
-  { session }: SignedIn,
-  input: TripInput,
-): Promise<{ status: Membership["status"]; until: Date | null }> {
-  const response = await fetch("/api/trips", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${session}`, "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
-  if (response.status === 401) signedIn = null; // expired: the next tap signs in again
-  if (response.status === 402) throw new TripLimitError();
-  if (!response.ok) throw new Error(`Saving the trip failed with status ${response.status}`);
-  const { membership }: { membership: { status: Membership["status"]; until: string | null } } = await response.json();
-  return { status: membership.status, until: membership.until ? new Date(membership.until) : null };
-}
+export const saveTrip = (input: TripInput) => callApi<{ trip: Trip }>("POST", "/api/trips", input);
+export const fetchTrips = () => callApi<{ trips: TripSummary[] }>("GET", "/api/trips");
+export const fetchTrip = (id: string) => callApi<TripDetail>("GET", `/api/trips/${encodeURIComponent(id)}`);
+export const refreshTripRate = (id: string) => callApi<TripDetail>("POST", `/api/trips/${id}/refresh-rate`);
+export const addSaving = (tripId: string, input: SavingInput) =>
+  callApi<TripDetail>("POST", `/api/trips/${tripId}/savings`, input);
+export const changeSaving = (id: string, input: SavingInput) => callApi<TripDetail>("PATCH", `/api/savings/${id}`, input);
+export const deleteSaving = (id: string) => callApi<TripDetail>("DELETE", `/api/savings/${id}`);

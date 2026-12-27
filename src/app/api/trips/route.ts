@@ -5,7 +5,7 @@ import { currentUser } from "@/server/accounts";
 import { getDb } from "@/server/db";
 import { errorResponse } from "@/server/http";
 import { getRate } from "@/server/rates";
-import { AccountGoneError, saveTrip } from "@/server/trips";
+import { AccountGoneError, listTrips, saveTrip } from "@/server/trips";
 import { MAX_AMOUNT, MAX_BUFFER_PCT, MAX_DAYS, type TripInput } from "@/trip";
 
 const idr = z.int().min(0).max(MAX_AMOUNT);
@@ -21,6 +21,13 @@ const tripSchema = z.object({
   openingSavedIdr: idr,
   piAmount: z.string().regex(/^\d{1,16}(\.\d{1,7})?$/),
 }) satisfies z.ZodType<TripInput>;
+
+export async function GET(request: Request): Promise<Response> {
+  const db = getDb();
+  const user = await currentUser(db, request);
+  if (!user) return errorResponse("UNAUTHORIZED", "Sign in first");
+  return Response.json({ trips: await listTrips(db, user) });
+}
 
 export async function POST(request: Request): Promise<Response> {
   const db = getDb();

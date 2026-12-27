@@ -4,13 +4,17 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/trips/route";
+import { DELETE, PATCH } from "@/app/api/savings/[id]/route";
+import { POST as REFRESH } from "@/app/api/trips/[id]/refresh-rate/route";
+import { GET as GET_TRIP } from "@/app/api/trips/[id]/route";
+import { POST as ADD_SAVING } from "@/app/api/trips/[id]/savings/route";
+import { GET, POST } from "@/app/api/trips/route";
 import { addDays, DAY_MS, jakartaDate } from "@/core/dates";
 import { openAccount } from "@/server/accounts";
 import { decrypt, encrypt, trialFingerprint } from "@/server/crypto";
 import * as schema from "@/server/db/schema";
 import { createSession } from "@/server/session";
-import type { TripInput } from "@/trip";
+import type { TripDetail, TripInput } from "@/trip";
 
 const client = new PGlite();
 const db = drizzle({ client, schema });
@@ -161,6 +165,142 @@ describe("POST /api/trips", () => {
     await save(await newSession("u-2"));
     const [first] = await db.select().from(schema.users).where(eq(schema.users.piUid, "u-1"));
     expect(await db.select().from(schema.trips).where(eq(schema.trips.userId, first!.id))).toHaveLength(1);
+  });
+});
+
+type IdRoute = (request: Request, context: { params: Promise<{ id: string }> }) => Promise<Response>;
+function call(route: IdRoute, session: string | null, id: string, body?: unknown): Promise<Response> {
+  const headers: HeadersInit = session ? { Authorization: `Bearer ${session}` } : {};
+  const request = new Request("http://localhost/", { method: "POST", headers, body: JSON.stringify(body) });
+  return route(request, { params: Promise.resolve({ id }) });
+}
+async function newTrip(session: string, input = osaka): Promise<string> {
+  return (await (await save(session, input)).json()).trip.id;
+}
+const detailOf = async (response: Promise<Response>): Promise<TripDetail> => (await response).json();
+
+describe("trip summary and savings", () => {
+  it("shows example A from docs/08", async () => {
+    const session = await newSession();
+    const response = await call(GET_TRIP, session, await newTrip(session));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      trip: { ...osaka, currency: "JPY" },
+      savings: [],
+      today,
+      targetIdr: 10_000_000,
+      savedIdr: 2_000_000,
+      savedTodayIdr: 0,
+      plan: { status: "active", percent: 20, daysLeft: 160, neededPerDayIdr: 50_000, forecast: { daysLate: 0 } },
+      membership: { status: "trial" },
+    });
+  });
+
+  it("moves the summary with every saving that is added, changed, and deleted", async () => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    const yesterday = addDays(today, -1);
+
+    const added = await call(ADD_SAVING, session, tripId, { amountIdr: 1_000_000, date: today });
+    expect(added.status).toBe(201);
+    const first: TripDetail = await added.json();
+    expect(first).toMatchObject({ savedIdr: 3_000_000, savedTodayIdr: 1_000_000, plan: { percent: 30 } });
+    expect(first.plan).toMatchObject({ neededPerDayIdr: 44_000, forecast: { daysToReach: 140, daysLate: -20 } });
+
+    const second = await detailOf(call(ADD_SAVING, session, tripId, { amountIdr: 500_000, date: yesterday }));
+    expect(second.savings.map((saving) => [saving.amountIdr, saving.date])).toEqual([
+      [1_000_000, today],
+      [500_000, yesterday],
+    ]);
+
+    const id = second.savings[0]!.id;
+    const changed = await detailOf(call(PATCH, session, id, { amountIdr: 2_000_000, date: yesterday }));
+    expect(changed).toMatchObject({ savedIdr: 4_500_000, savedTodayIdr: 0, plan: { percent: 45 } });
+
+    const deleted = await detailOf(call(DELETE, session, id));
+    expect(deleted).toMatchObject({ savedIdr: 2_500_000, plan: { percent: 25 } });
+    expect(deleted.savings).toHaveLength(1);
+
+    const list = await GET(new Request("http://localhost/", { headers: { Authorization: `Bearer ${session}` } }));
+    expect(await list.json()).toEqual({
+      trips: [{ id: tripId, cityId: "osaka", departDate: osaka.departDate, percent: 25 }],
+    });
+  });
+
+  it("reports a reached target", async () => {
+    const session = await newSession();
+    const response = call(ADD_SAVING, session, await newTrip(session), { amountIdr: 8_000_000, date: today });
+    expect((await detailOf(response)).plan).toEqual({ status: "reached", percent: 100, remainingIdr: 0 });
+  });
+
+  it.each([
+    [{ amountIdr: 0, date: today }],
+    [{ amountIdr: -5, date: today }],
+    [{ amountIdr: 1.5, date: today }],
+    [{ amountIdr: 1e12, date: today }],
+    [{ amountIdr: 1_000, date: addDays(today, 1) }],
+    [{ amountIdr: 1_000, date: "2027-02-30" }],
+    [{ amountIdr: "1000", date: today }],
+    [{}],
+  ])("answers 400 for the saving %j", async (body) => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    expect((await call(ADD_SAVING, session, tripId, body)).status).toBe(400);
+    const { savings } = await detailOf(call(ADD_SAVING, session, tripId, { amountIdr: 1_000, date: today }));
+    expect((await call(PATCH, session, savings[0]!.id, body)).status).toBe(400);
+    expect(await detailOf(call(GET_TRIP, session, tripId))).toMatchObject({ savedIdr: 2_001_000 });
+  });
+
+  it("keeps everything of one user away from another", async () => {
+    const rani = await newSession("u-1");
+    const budi = await newSession("u-2");
+    const tripId = await newTrip(rani);
+    const saving = { amountIdr: 1_000, date: today };
+    const savingId = (await detailOf(call(ADD_SAVING, rani, tripId, saving))).savings[0]!.id;
+
+    const answers = await Promise.all([
+      call(GET_TRIP, budi, tripId),
+      call(REFRESH, budi, tripId),
+      call(ADD_SAVING, budi, tripId, saving),
+      call(PATCH, budi, savingId, saving),
+      call(DELETE, budi, savingId),
+    ]);
+    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404]);
+    expect(await detailOf(call(GET_TRIP, rani, tripId))).toMatchObject({ savedIdr: 2_001_000 });
+    const list = await GET(new Request("http://localhost/", { headers: { Authorization: `Bearer ${budi}` } }));
+    expect(await list.json()).toEqual({ trips: [] });
+  });
+
+  it.each<[string, IdRoute]>([
+    ["trip", GET_TRIP],
+    ["refresh", REFRESH],
+    ["add", ADD_SAVING],
+    ["change", PATCH],
+    ["delete", DELETE],
+  ])("answers 401 without a session and 404 for an id that is not one: %s", async (_name, route) => {
+    expect((await call(route, null, crypto.randomUUID())).status).toBe(401);
+    expect((await call(route, await newSession(), "nonsense", { amountIdr: 1, date: today })).status).toBe(404);
+  });
+
+  it("stores no readable saving, and removes them with the trip", async () => {
+    const session = await newSession();
+    await call(ADD_SAVING, session, await newTrip(session), { amountIdr: 7_654_321, date: today });
+    expect(JSON.stringify(await db.select().from(schema.savings))).not.toContain("7654321");
+    await db.delete(schema.trips);
+    expect(await db.select().from(schema.savings)).toEqual([]);
+  });
+
+  it("changes the rate and target only when asked", async () => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    await db
+      .insert(schema.fxRates)
+      .values({ base: "JPY", quote: "IDR", date: "2026-12-28", rate: 119.448, fetchedAt: new Date() });
+    expect(await detailOf(call(GET_TRIP, session, tripId))).toMatchObject({ targetIdr: 10_000_000 });
+    expect(await detailOf(call(REFRESH, session, tripId))).toMatchObject({
+      targetIdr: 10_239_000,
+      trip: { rate: 119.448, rateDate: "2026-12-28" },
+    });
   });
 });
 

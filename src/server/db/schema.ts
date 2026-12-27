@@ -47,6 +47,20 @@ export const trips = pgTable(
   (table) => [index().on(table.userId)],
 );
 
+export const savings = pgTable(
+  "savings",
+  {
+    id: uuid().primaryKey(),
+    tripId: uuid("trip_id")
+      .notNull()
+      .references(() => trips.id, { onDelete: "cascade" }),
+    amountIdr: text("amount_idr").notNull(),
+    date: date({ mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.tripId)],
+);
+
 export const rateLimits = pgTable("rate_limits", {
   key: text().primaryKey(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull(),

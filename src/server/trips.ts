@@ -1,31 +1,28 @@
+// The only file that reads and writes trips and savings. Amounts are encrypted, so sums are made here, not in SQL.
 import { randomUUID } from "node:crypto";
-import { count, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { jakartaDate } from "@/core/dates";
 import { canAddTrip } from "@/core/membership";
+import { calculatePercent, calculatePlan, calculateTarget } from "@/core/plan";
 import type { Currency } from "@/currencies";
-import type { TripInput } from "@/trip";
-import { startTrial, toAccount, type Account } from "./accounts";
+import type { Saving, SavingInput, Trip, TripDetail, TripInput, TripSummary } from "@/trip";
+import { startTrial, toAccount, type User } from "./accounts";
 import { decrypt, encrypt } from "./crypto";
 import type { Database } from "./db";
-import { trips, users } from "./db/schema";
+import { savings, trips, users } from "./db/schema";
 import type { FxRate } from "./rates";
 
 type TripRow = typeof trips.$inferSelect;
-
-export interface Trip extends TripInput {
-  id: string;
-  currency: Currency;
-  rate: number;
-  rateDate: string;
-}
+type SavingRow = typeof savings.$inferSelect;
 
 /** Another request deleted the account in the meantime. */
 export class AccountGoneError extends Error {}
 
-const place = (tripId: string, column: string) => `trips:${tripId}:${column}`;
+const place = (table: "trips" | "savings", id: string, column: string) => `${table}:${id}:${column}`;
 
 function toTrip(row: TripRow): Trip {
   const read = (column: "flightIdr" | "otherIdr" | "capacityIdr" | "openingSavedIdr" | "piAmount") =>
-    decrypt(row[column], place(row.id, column));
+    decrypt(row[column], place("trips", row.id, column));
   return {
     id: row.id,
     cityId: row.cityId,
@@ -44,6 +41,12 @@ function toTrip(row: TripRow): Trip {
   };
 }
 
+function toSaving(row: SavingRow): Saving {
+  return { id: row.id, amountIdr: Number(decrypt(row.amountIdr, place("savings", row.id, "amountIdr"))), date: row.date };
+}
+
+const sum = (list: Saving[]) => list.reduce((total, saving) => total + saving.amountIdr, 0);
+
 /** Stores a trip and starts the trial with the first one. Null when a free account already has its trip. */
 export async function saveTrip(
   db: Database,
@@ -51,7 +54,7 @@ export async function saveTrip(
   input: TripInput,
   rate: FxRate & { base: Currency },
   now = new Date(),
-): Promise<{ trip: Trip; membership: Account["membership"] } | null> {
+) {
   return db.transaction(async (tx) => {
     // The lock makes two saves of one user wait for each other, so both cannot count as the first trip.
     const [user] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
@@ -60,7 +63,7 @@ export async function saveTrip(
     if (!canAddTrip(toAccount(user, now).membership, existing?.count ?? 0)) return null;
 
     const id = randomUUID();
-    const hide = (column: string, value: number | string) => encrypt(String(value), place(id, column));
+    const hide = (column: string, value: number | string) => encrypt(String(value), place("trips", id, column));
     const [row] = await tx
       .insert(trips)
       .values({
@@ -86,4 +89,105 @@ export async function saveTrip(
     const owner = await startTrial(tx, user, now);
     return { trip: toTrip(row), membership: toAccount(owner, now).membership };
   });
+}
+
+/** The trip row, or null when it does not exist or belongs to someone else. */
+async function findTrip(db: Database, user: User, tripId: string): Promise<TripRow | null> {
+  const [row] = await db
+    .select()
+    .from(trips)
+    .where(and(eq(trips.id, tripId), eq(trips.userId, user.id)));
+  return row ?? null;
+}
+
+/** Trips of one user, newest first. */
+export async function listTrips(db: Database, user: User): Promise<TripSummary[]> {
+  const rows = await db.select().from(trips).where(eq(trips.userId, user.id)).orderBy(desc(trips.createdAt));
+  if (rows.length === 0) return [];
+  const tripIds = rows.map((row) => row.id);
+  const savingRows = await db.select().from(savings).where(inArray(savings.tripId, tripIds));
+  return rows.map((row) => {
+    const trip = toTrip(row);
+    const saved = trip.openingSavedIdr + sum(savingRows.filter((saving) => saving.tripId === row.id).map(toSaving));
+    const { id, cityId, departDate } = trip;
+    return { id, cityId, departDate, percent: calculatePercent(saved, calculateTarget(trip)) };
+  });
+}
+
+export async function readTrip(
+  db: Database,
+  user: User,
+  tripId: string,
+  now = new Date(),
+): Promise<(Omit<TripDetail, "membership"> & { membership: ReturnType<typeof toAccount>["membership"] }) | null> {
+  const row = await findTrip(db, user, tripId);
+  if (!row) return null;
+  const savingRows = await db
+    .select()
+    .from(savings)
+    .where(eq(savings.tripId, tripId))
+    .orderBy(desc(savings.date), desc(savings.createdAt));
+
+  const trip = toTrip(row);
+  const list = savingRows.map(toSaving);
+  const today = jakartaDate(now);
+  const targetIdr = calculateTarget(trip);
+  const savedIdr = trip.openingSavedIdr + sum(list);
+  const { capacityIdrPerDay, departDate } = trip;
+  return {
+    trip,
+    savings: list,
+    today,
+    targetIdr,
+    savedIdr,
+    savedTodayIdr: sum(list.filter((saving) => saving.date === today)),
+    plan: calculatePlan({ targetIdr, savedIdr, capacityIdrPerDay, today, departDate }),
+    membership: toAccount(user, now).membership,
+  };
+}
+
+/** False when the trip is not theirs. */
+export async function setTripRate(db: Database, user: User, tripId: string, rate: FxRate): Promise<boolean> {
+  const changed = await db
+    .update(trips)
+    .set({ rateUsed: rate.rate, rateDate: rate.date })
+    .where(and(eq(trips.id, tripId), eq(trips.userId, user.id), eq(trips.currency, rate.base as Currency)))
+    .returning({ id: trips.id });
+  return changed.length > 0;
+}
+
+export async function getTripCurrency(db: Database, user: User, tripId: string): Promise<Currency | null> {
+  return (await findTrip(db, user, tripId))?.currency ?? null;
+}
+
+/** False when the trip is not theirs. */
+export async function addSaving(db: Database, user: User, tripId: string, input: SavingInput): Promise<boolean> {
+  if (!(await findTrip(db, user, tripId))) return false;
+  const id = randomUUID();
+  const amountIdr = encrypt(String(input.amountIdr), place("savings", id, "amountIdr"));
+  await db.insert(savings).values({ id, tripId, amountIdr, date: input.date });
+  return true;
+}
+
+/** Changes a saving, or deletes it when `input` is null. Returns its trip, or null when it is not theirs. */
+export async function changeSaving(
+  db: Database,
+  user: User,
+  savingId: string,
+  input: SavingInput | null,
+): Promise<string | null> {
+  const [found] = await db
+    .select({ tripId: savings.tripId })
+    .from(savings)
+    .innerJoin(trips, eq(savings.tripId, trips.id))
+    .where(and(eq(savings.id, savingId), eq(trips.userId, user.id)));
+  if (!found) return null;
+
+  if (input) {
+    const amountIdr = encrypt(String(input.amountIdr), place("savings", savingId, "amountIdr"));
+    await db.update(savings).set({ amountIdr, date: input.date }).where(eq(savings.id, savingId));
+  } else {
+    await db.delete(savings).where(eq(savings.id, savingId));
+  }
+  return found.tripId;
 }

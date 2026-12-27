@@ -54,15 +54,15 @@ Ubah file ini **sebelum** mengubah kodenya.
 
 | Rute | Isi | Hasil |
 |---|---|---|
-| `GET /api/trips` | | Daftar perjalanan beserta ringkasannya |
+| `GET /api/trips` | | `{ trips: [{ id, cityId, departDate, percent }] }`, terbaru dulu |
 | `POST /api/trips` | Lihat di bawah | 201 `{ trip, membership }`. 402 `MEMBER_REQUIRED` kalau melebihi batas gratis |
-| `GET /api/trips/:id` | | Perjalanan, setoran, dan hasil hitungan |
+| `GET /api/trips/:id` | | **Ringkasan**, lihat di bawah |
 | `PATCH /api/trips/:id` | Bagian yang berubah | Perjalanan |
 | `DELETE /api/trips/:id` | | 204 |
-| `POST /api/trips/:id/refresh-rate` | | Perjalanan dengan kurs terbaru |
+| `POST /api/trips/:id/refresh-rate` | | Ringkasan dengan kurs terbaru |
 | `GET /api/trips/:id/today` | | Batas belanja dan perkiraan. 402 kalau bukan member |
-| `POST /api/trips/:id/savings` | `{ amountIdr, date }` | Setoran dan ringkasan baru |
-| `PATCH` / `DELETE /api/savings/:id` | | Ringkasan baru |
+| `POST /api/trips/:id/savings` | `{ amountIdr, date }` | 201, ringkasan baru |
+| `PATCH` / `DELETE /api/savings/:id` | `{ amountIdr, date }` untuk `PATCH` | Ringkasan baru |
 
 ```json
 {
@@ -82,6 +82,8 @@ Ubah file ini **sebelum** mengubah kodenya.
 Mata uang dan kurs tidak dikirim dari HP. Server mengambilnya dari kota dan dari `fx_rates`. `trip` berisi isian di atas ditambah `id`, `currency`, `rate`, dan `rateDate`. `departDate` harus setelah hari ini waktu Jakarta.
 
 Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya.
+
+**Ringkasan:** `{ trip, savings: [{ id, amountIdr, date }], today, targetIdr, savedIdr, savedTodayIdr, plan, membership }`. `savings` terbaru dulu. `plan` adalah hasil `calculatePlan` di `src/core/plan.ts`. Jumlah setoran minimal Rp1, dan tanggalnya paling lambat hari ini waktu Jakarta. Setoran atau perjalanan milik orang lain dijawab 404, sama seperti yang tidak ada.
 
 ### Catatan
 

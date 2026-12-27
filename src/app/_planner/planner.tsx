@@ -4,12 +4,14 @@ import { useState, useSyncExternalStore } from "react";
 import { CITIES, type CostLevel } from "@/cities";
 import { addDays, daysBetween, jakartaDate, type IsoDate } from "@/core/dates";
 import { calculateCostParts, calculatePlan, calculateRemaining } from "@/core/plan";
-import { isRtl, LOCALES, pickLocale, translate, type Locale, type MessageKey, type Translate } from "@/i18n";
+import { translate, type MessageKey, type Translate } from "@/i18n";
 import { formatDate, formatDays, formatIdr, formatUnit, parseDecimal } from "@/i18n/format";
 import { DEFAULT_BUFFER_PCT, MAX_DAYS, type TripInput } from "@/trip";
+import { Course } from "../_ui/course";
+import { DateField, MoneyField, SelectField, StepperField } from "../_ui/fields";
+import { useLocale } from "../_ui/locale";
+import { Screen } from "../_ui/screen";
 import { Breakdown } from "./breakdown";
-import { Course } from "./course";
-import { DateField, MoneyField, SelectField, StepperField } from "./fields";
 import { PiBonus } from "./pi-bonus";
 import { SaveTrip } from "./save-trip";
 import { useRate } from "./use-rate";
@@ -33,16 +35,12 @@ const SAMPLE_DAYS_AHEAD = 160;
 const never = () => () => {};
 // The page is prerendered, so anything that depends on the visitor is read only in the browser.
 const useToday = () => useSyncExternalStore(never, () => jakartaDate(new Date()), () => null);
-const useBrowserLocale = () =>
-  useSyncExternalStore<Locale>(never, () => pickLocale(navigator.languages), () => "id");
 
 export function Planner() {
   const today = useToday();
-  const browserLocale = useBrowserLocale();
-  const [chosenLocale, setLocale] = useState<Locale | null>(null);
+  const locale = useLocale();
   const [trip, setTrip] = useState(SAMPLE);
   const [detailOpen, setDetailOpen] = useState(false);
-  const locale = chosenLocale ?? browserLocale;
 
   const t: Translate = (key, values) => translate(locale, key, values);
   const daysText = (count: number) => formatDays(locale, count);
@@ -149,23 +147,7 @@ export function Planner() {
   }
 
   return (
-    <main lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="flex items-center justify-between px-4 pt-2">
-        <p className="font-semibold">Leewayfarer</p>
-        <select
-          aria-label={t("language.label")}
-          value={locale}
-          onChange={(event) => setLocale(event.target.value as Locale)}
-          className="min-h-11 bg-transparent"
-        >
-          {LOCALES.map((option) => (
-            <option key={option} value={option} lang={option}>
-              {translate(option, "language.name")}
-            </option>
-          ))}
-        </select>
-      </header>
-
+    <Screen locale={locale}>
       <section className="flex flex-col gap-4 px-4 pt-2 pb-6">
         <h1 className="text-[1.75rem] leading-tight font-bold">{t("home.question")}</h1>
         <p>{t("home.sample")}</p>
@@ -252,10 +234,9 @@ export function Planner() {
         <SaveTrip
           locale={locale}
           t={t}
-          cityName={(id) => CITIES.find((option) => option.id === id)?.name[locale] ?? id}
           trip={toSave}
         />
       </footer>
-    </main>
+    </Screen>
   );
 }

@@ -1,88 +1,127 @@
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { isPiEnvironment, TooManyAttemptsError } from "@/client/pi";
-import { ensureSignedIn, saveTrip, TripLimitError } from "@/client/trips";
-import { jakartaDate } from "@/core/dates";
+import { ApiError, signInOrExplain } from "@/client/session";
+import { fetchTrips, saveTrip } from "@/client/trips";
+import { CITIES } from "@/cities";
 import type { Locale, MessageKey, Translate } from "@/i18n";
 import { formatDate } from "@/i18n/format";
-import type { TripInput } from "@/trip";
+import type { TripInput, TripSummary } from "@/trip";
 
-type SaveState =
-  | { step: "idle" | "signingIn" | "saving" }
-  | { step: "done"; username: string; saved: TripInput; trialUntil: Date | null }
-  | { step: "failed"; message: MessageKey };
+type Step = "idle" | "signingIn" | "saving" | "opening";
 
-/** Signs in when needed, then saves what is on the screen (FR-ACC-03). */
+/** Saves what is on the screen (FR-ACC-03), or opens a trip that was saved before. Both sign in when needed. */
 export function SaveTrip(props: {
   locale: Locale;
   t: Translate;
-  cityName: (cityId: string) => string;
   /** Null while the departure date is not usable. */
   trip: TripInput | null;
 }) {
   const { locale, t, trip } = props;
-  const [state, setState] = useState<SaveState>({ step: "idle" });
-  const running = useRef(false); // the button is disabled only after the next render
-  const fail = (message: MessageKey) => setState({ step: "failed", message });
+  const router = useRouter();
+  const [step, setStep] = useState<Step>("idle");
+  const [message, setMessage] = useState<MessageKey | null>(null);
+  const [choices, setChoices] = useState<TripSummary[]>([]);
+  const running = useRef(false); // the buttons are disabled only after the next render
 
-  async function handleClick() {
+  /** `action` returns a message, or null when it leaves this screen. Then the buttons stay disabled. */
+  async function run(action: () => Promise<MessageKey | null>) {
     if (running.current) return;
     running.current = true;
-    await handleSave().finally(() => (running.current = false));
+    setMessage(null);
+    setChoices([]);
+    const outcome = await action();
+    if (!outcome) return;
+    setMessage(outcome);
+    setStep("idle");
+    running.current = false;
   }
 
-  async function handleSave() {
-    if (!trip) return fail("plan.datePassed");
-    if (!isPiEnvironment()) return fail("signIn.openInPiBrowser");
-
-    setState({ step: "signingIn" });
-    let signedIn;
+  async function save(): Promise<MessageKey | null> {
+    if (!trip) return "plan.datePassed";
+    setStep("signingIn");
+    const problem = await signInOrExplain();
+    if (problem) return problem;
+    setStep("saving");
     try {
-      signedIn = await ensureSignedIn();
+      const saved = await saveTrip(trip);
+      router.push(`/trip/${saved.trip.id}`);
+      return null;
     } catch (error) {
-      return fail(error instanceof TooManyAttemptsError ? "signIn.tooMany" : "signIn.failed");
-    }
-
-    setState({ step: "saving" });
-    try {
-      const { status, until } = await saveTrip(signedIn, trip);
-      const trialUntil = status === "trial" ? until : null;
-      setState({ step: "done", username: signedIn.user.username, saved: trip, trialUntil });
-    } catch (error) {
-      fail(error instanceof TripLimitError ? "save.limit" : "save.failed");
+      return error instanceof ApiError && error.status === 402 ? "save.limit" : "save.failed";
     }
   }
 
-  const busy = state.step === "signingIn" || state.step === "saving";
+  async function open(): Promise<MessageKey | null> {
+    setStep("signingIn");
+    const problem = await signInOrExplain();
+    if (problem) return problem;
+    setStep("opening");
+    try {
+      const { trips } = await fetchTrips();
+      const [first] = trips;
+      if (!first) return "trip.none";
+      if (trips.length > 1) {
+        setChoices(trips);
+        return "trip.choose";
+      }
+      router.push(`/trip/${first.id}`);
+      return null;
+    } catch {
+      return "trip.loadFailed";
+    }
+  }
+
   const label: MessageKey =
-    state.step === "signingIn" ? "signIn.loading" : state.step === "saving" ? "save.loading" : "save.button";
+    step === "signingIn"
+      ? "signIn.loading"
+      : step === "saving"
+        ? "save.loading"
+        : step === "opening"
+          ? "trip.loading"
+          : "save.button";
 
   return (
     <>
-      {state.step !== "done" && (
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={busy}
-          className="min-h-12 rounded-md bg-deep px-4 py-2 font-semibold text-white disabled:opacity-60"
-        >
-          {t(label)}
-        </button>
+      <button
+        type="button"
+        onClick={() => run(save)}
+        disabled={step !== "idle"}
+        className="min-h-12 rounded-md bg-deep px-4 py-2 font-semibold text-white disabled:opacity-60"
+      >
+        {t(label)}
+      </button>
+      <button
+        type="button"
+        onClick={() => run(open)}
+        disabled={step !== "idle"}
+        className="min-h-11 px-4 underline underline-offset-4 disabled:opacity-60"
+      >
+        {t("trip.open")}
+      </button>
+      <p role="status" className="min-h-6">
+        {message && t(message)}
+      </p>
+      {choices.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {choices.map((choice) => (
+            <li key={choice.id}>
+              <button
+                type="button"
+                onClick={() => router.push(`/trip/${choice.id}`)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md border border-line bg-white px-3 text-start"
+              >
+                <span>
+                  <span className="font-semibold">
+                    {CITIES.find((city) => city.id === choice.cityId)?.name[locale] ?? choice.cityId}
+                  </span>{" "}
+                  {formatDate(locale, choice.departDate)}
+                </span>
+                <span className="tabular-nums">{choice.percent}%</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      <div role="status" className="flex min-h-6 flex-col gap-1">
-        {state.step === "done" && (
-          <p className="font-semibold">
-            {t("save.done", {
-              username: state.username,
-              city: props.cityName(state.saved.cityId),
-              date: formatDate(locale, state.saved.departDate),
-            })}
-          </p>
-        )}
-        {state.step === "done" && state.trialUntil && (
-          <p>{t("save.trial", { date: formatDate(locale, jakartaDate(state.trialUntil)) })}</p>
-        )}
-        {state.step === "failed" && <p>{t(state.message)}</p>}
-      </div>
     </>
   );
 }

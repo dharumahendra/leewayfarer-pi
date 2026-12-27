@@ -44,8 +44,8 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 
 **Hari 3**
 - [~] T-30 Akun dan sesi (ada di Staging, belum dicoba di HP)
-- [~] T-31 Simpan perjalanan (selesai di laptop, belum di Staging)
-- [ ] T-32 Setoran
+- [~] T-31 Simpan perjalanan (ada di Staging, belum dicoba di HP)
+- [~] T-32 Setoran (selesai di laptop, belum di Staging)
 - [ ] T-33 Catatan cepat
 - [ ] T-34 Catatan rutin
 - [ ] T-35 Hapus akun
@@ -124,3 +124,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** T-23 dan T-24 sudah di Staging. T-25 selesai di laptop: bonus Pi dengan jam harga, sumber, dan peringatan, dan tidak menyentuh target. Contoh A di file 08 cocok di layar. Kolom harga tiket keluar dari formulir utama (D-27). **Menunggu:** deploy T-25 dan pengecekan di iPhone. **Langkah berikutnya untuk kode:** T-30, butuh `SESSION_SECRET`.
 - **27 Des, malam:** T-25 sudah di Staging. T-30 selesai di laptop: login membuat akun, sesi bertanda tangan berlaku 24 jam, `GET /api/me`, dan batas 60 percobaan login per alamat dalam 10 menit. `SESSION_SECRET` sudah ada di laptop dan Vercel Staging, dengan nilai berbeda. **Menunggu:** migrasi `0001_accounts` di database Staging **sebelum** deploy, lalu login di iPhone. **Langkah berikutnya untuk kode:** T-31.
 - **27 Des, malam:** T-30 sudah di Staging. T-31 selesai di laptop: tombol `Simpan perjalanan ini` memicu login lalu menyimpan isian di layar, jumlah uang dienkripsi, dan masa coba 7 hari dimulai sekali per akun Pi. Dicoba di Chrome dengan login Pi tiruan dan database sementara. **Menunggu:** `DATA_ENCRYPTION_KEY` di Vercel Staging (nilai yang sama dengan laptop) dan migrasi `0002_trips`, keduanya **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-32.
+- **28 Des, dini hari:** T-31 sudah di Staging, dengan `DATA_ENCRYPTION_KEY` yang sama dengan laptop. T-32 selesai di laptop: `/trip/:id` dengan angka hari ini, setoran yang bisa ditambah, diubah, dan dihapus, bonus Pi, dan tombol perbarui kurs. User lama masuk lewat `Buka perjalananku`. **Menunggu:** migrasi `0003_savings` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Belum ada di rencana:** mengubah dan menghapus perjalanan yang sudah tersimpan. **Langkah berikutnya untuk kode:** T-33.

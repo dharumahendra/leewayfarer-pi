@@ -1,5 +1,8 @@
-// What a trip is made of. Shared by the screen and the server.
+// What a trip is made of. Shared by the screens and the server.
 import type { IsoDate } from "@/core/dates";
+import type { Membership } from "@/core/membership";
+import type { Plan } from "@/core/plan";
+import type { Currency } from "@/currencies";
 
 export const MAX_DAYS = 90;
 export const DEFAULT_BUFFER_PCT = 5;
@@ -20,4 +23,42 @@ export interface TripInput {
   openingSavedIdr: number;
   /** Decimal text, up to 7 decimals. */
   piAmount: string;
+}
+
+export interface Trip extends TripInput {
+  id: string;
+  currency: Currency;
+  rate: number;
+  rateDate: IsoDate;
+}
+
+/** The body of POST /api/trips/:id/savings and PATCH /api/savings/:id. */
+export interface SavingInput {
+  amountIdr: number;
+  date: IsoDate;
+}
+
+export interface Saving extends SavingInput {
+  id: string;
+}
+
+export interface TripSummary {
+  id: string;
+  cityId: string;
+  departDate: IsoDate;
+  percent: number;
+}
+
+/** Everything on S-02. Every change to a trip or its savings answers with a new one. */
+export interface TripDetail {
+  trip: Trip;
+  /** Newest first. The opening savings are in `trip`. */
+  savings: Saving[];
+  today: IsoDate;
+  targetIdr: number;
+  savedIdr: number;
+  savedTodayIdr: number;
+  plan: Plan;
+  /** `until` is ISO text here, because this travels as JSON. */
+  membership: { status: Membership["status"]; until: string | null };
 }

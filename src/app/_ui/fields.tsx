@@ -36,13 +36,14 @@ export function SelectField(props: {
   );
 }
 
-export function DateField(props: { label: string; value: string; min?: string; onChange: (value: string) => void }) {
+export function DateField(props: { label: string; value: string; min?: string; max?: string; onChange: (value: string) => void }) {
   return (
     <Field label={props.label}>
       <input
         type="date"
         value={props.value}
         min={props.min}
+        max={props.max}
         onChange={(event) => props.onChange(event.target.value)}
         className={control}
       />

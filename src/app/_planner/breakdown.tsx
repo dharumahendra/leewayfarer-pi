@@ -5,8 +5,8 @@ import type { CostParts } from "@/core/plan";
 import type { Locale, Translate } from "@/i18n";
 import { currencySign, formatDate, formatDays, formatIdr, formatPeriod, formatUnit } from "@/i18n/format";
 import { DEFAULT_BUFFER_PCT, MAX_BUFFER_PCT } from "@/trip";
-import { MoneyField, StepperField } from "./fields";
-import { OutLink } from "./out-link";
+import { MoneyField, StepperField } from "../_ui/fields";
+import { OutLink } from "../_ui/out-link";
 import type { RefreshStep } from "./use-rate";
 
 const button = "min-h-11 self-start rounded-md border border-line bg-white px-4 disabled:opacity-60";
