@@ -65,6 +65,7 @@
   "signIn.loading": "Waiting for Pi…",
   "signIn.done": "Hello, {username}.",
   "signIn.failed": "Could not sign in. Please try again in a moment.",
+  "signIn.tooMany": "Too many attempts. Please try again in 10 minutes.",
   "signIn.openInPiBrowser": "Open Leewayfarer in Pi Browser to sign in.",
   "city.level.hemat": "Budget",
   "city.level.hematHint": "Average cost of lodging, food, and local transport, without shopping and entertainment.",

@@ -65,6 +65,7 @@
   "signIn.loading": "Esperando a Pi…",
   "signIn.done": "Hola, {username}.",
   "signIn.failed": "No se pudo entrar. Inténtalo de nuevo en un momento.",
+  "signIn.tooMany": "Demasiados intentos. Vuelve a intentarlo en 10 minutos.",
   "signIn.openInPiBrowser": "Abre Leewayfarer en Pi Browser para entrar.",
   "city.level.hemat": "Económico",
   "city.level.hematHint": "Gasto medio en alojamiento, comida y transporte local, sin compras ni ocio.",

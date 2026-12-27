@@ -65,6 +65,7 @@
   "signIn.loading": "Pi-এর জন্য অপেক্ষা…",
   "signIn.done": "হ্যালো, {username}।",
   "signIn.failed": "সাইন ইন করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+  "signIn.tooMany": "অনেকবার চেষ্টা হয়েছে। 10 মিনিট পরে আবার চেষ্টা করুন।",
   "signIn.openInPiBrowser": "সাইন ইন করতে Leewayfarer অ্যাপটি Pi Browser-এ খুলুন।",
   "city.level.hemat": "সাশ্রয়ী",
   "city.level.hematHint": "থাকা, খাওয়া ও স্থানীয় যাতায়াতের গড় খরচ, কেনাকাটা ও বিনোদন ছাড়া।",

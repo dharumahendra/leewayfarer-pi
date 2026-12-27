@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isPiEnvironment, signIn } from "@/client/pi";
+import { isPiEnvironment, signIn, TooManyAttemptsError } from "@/client/pi";
 import type { MessageKey, Translate } from "@/i18n";
 
 type SignInState =
@@ -19,10 +19,11 @@ export function SignIn({ t }: { t: Translate }) {
     }
     setState({ step: "loading" });
     try {
-      const user = await signIn();
+      const { user } = await signIn();
       setState({ step: "done", username: user.username });
-    } catch {
-      setState({ step: "failed", message: "signIn.failed" });
+    } catch (error) {
+      const message = error instanceof TooManyAttemptsError ? "signIn.tooMany" : "signIn.failed";
+      setState({ step: "failed", message });
     }
   }
 

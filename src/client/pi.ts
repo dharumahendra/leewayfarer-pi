@@ -81,15 +81,23 @@ export function payTest(memo: string): Promise<"completed" | "cancelled"> {
   });
 }
 
+export interface SignedIn {
+  /** Send as `Authorization: Bearer`. Kept in memory only: iPhones may clear storage inside Pi's frame. */
+  session: string;
+  user: { username: string };
+}
+
+export class TooManyAttemptsError extends Error {}
+
 /** Call only from a click handler. Pi blocks visitors in a normal browser as soon as this runs. */
-export async function signIn(): Promise<{ username: string }> {
+export async function signIn(): Promise<SignedIn> {
   const { accessToken } = await getSdk().authenticate(["username", "payments"], handleIncompletePayment);
   const response = await fetch("/api/auth/pi", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ accessToken }),
   });
+  if (response.status === 429) throw new TooManyAttemptsError();
   if (!response.ok) throw new Error(`Sign-in failed with status ${response.status}`);
-  const body: { user: { username: string } } = await response.json();
-  return body.user;
+  return response.json();
 }

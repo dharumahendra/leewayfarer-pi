@@ -65,6 +65,7 @@
   "signIn.loading": "Menunggu Pi…",
   "signIn.done": "Halo, {username}.",
   "signIn.failed": "Belum bisa masuk. Coba lagi sebentar lagi.",
+  "signIn.tooMany": "Terlalu banyak percobaan. Coba lagi 10 menit lagi.",
   "signIn.openInPiBrowser": "Buka Leewayfarer di Pi Browser untuk masuk.",
   "city.level.hemat": "Hemat",
   "city.level.hematHint": "Rata-rata biaya menginap, makan, dan transportasi lokal, tanpa belanja dan hiburan.",

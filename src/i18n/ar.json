@@ -65,6 +65,7 @@
   "signIn.loading": "في انتظار Pi…",
   "signIn.done": "مرحبًا، {username}.",
   "signIn.failed": "تعذر تسجيل الدخول. حاول مجددًا بعد قليل.",
+  "signIn.tooMany": "محاولات كثيرة جدًا. حاول مجددًا بعد 10 دقائق.",
   "signIn.openInPiBrowser": "افتح Leewayfarer في Pi Browser لتسجيل الدخول.",
   "city.level.hemat": "اقتصادي",
   "city.level.hematHint": "متوسط تكلفة الإقامة والطعام والنقل المحلي، من دون التسوق والترفيه.",

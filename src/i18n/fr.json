@@ -65,6 +65,7 @@
   "signIn.loading": "En attente de Pi…",
   "signIn.done": "Bonjour, {username}.",
   "signIn.failed": "Connexion impossible. Réessaie dans un instant.",
+  "signIn.tooMany": "Trop de tentatives. Réessaie dans 10 minutes.",
   "signIn.openInPiBrowser": "Ouvre Leewayfarer dans Pi Browser pour te connecter.",
   "city.level.hemat": "Économique",
   "city.level.hematHint": "Coût moyen de l’hébergement, des repas et des transports locaux, sans achats ni loisirs.",

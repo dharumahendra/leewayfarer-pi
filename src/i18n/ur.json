@@ -65,6 +65,7 @@
   "signIn.loading": "Pi کا انتظار ہے…",
   "signIn.done": "سلام، {username}۔",
   "signIn.failed": "سائن ان نہیں ہو سکا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+  "signIn.tooMany": "بہت زیادہ کوششیں ہوئیں۔ 10 منٹ بعد دوبارہ کوشش کریں۔",
   "signIn.openInPiBrowser": "سائن ان کرنے کے لیے Leewayfarer کو Pi Browser میں کھولیں۔",
   "city.level.hemat": "کم خرچ",
   "city.level.hematHint": "رہائش، کھانے اور مقامی سفر کا اوسط خرچ، خریداری اور تفریح کے بغیر۔",

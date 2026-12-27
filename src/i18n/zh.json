@@ -65,6 +65,7 @@
   "signIn.loading": "正在等待 Pi…",
   "signIn.done": "你好，{username}。",
   "signIn.failed": "暂时无法登录，请稍后再试。",
+  "signIn.tooMany": "尝试次数过多，请 10 分钟后再试。",
   "signIn.openInPiBrowser": "请在 Pi Browser 中打开 Leewayfarer 登录。",
   "city.level.hemat": "经济",
   "city.level.hematHint": "住宿、餐饮和当地交通的平均花费，不含购物和娱乐。",

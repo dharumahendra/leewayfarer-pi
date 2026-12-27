@@ -31,6 +31,7 @@ Leewayfarer is a travel savings planner that runs on the Pi Network. This page e
 | Your trips, savings entries, income and spending entries | To calculate your plan |
 | The amount of Pi you type in | To show how it could shorten your plan. We do not read your wallet |
 | Payment records: amount, date, payment ID, and transaction ID | To activate what you paid for and keep records |
+| A scrambled code made from your network address, kept for a short time | To stop too many sign-in attempts |
 | Language and notification settings | To show the app the way you chose |
 
 Money amounts and notes are encrypted before they are saved. This protects them if the database leaks. The team that runs the server can technically decrypt them, and does so only to fix a problem you report.

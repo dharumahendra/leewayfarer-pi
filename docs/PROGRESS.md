@@ -40,10 +40,10 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [x] T-22 Kurs dan harga Pi
 - [~] T-23 Layar pertama (ada di Staging, belum dilihat di HP)
 - [~] T-24 Rincian biaya (ada di Staging, belum dilihat di HP)
-- [~] T-25 Bonus Pi (selesai di laptop, belum di Staging)
+- [~] T-25 Bonus Pi (ada di Staging, belum dilihat di HP)
 
 **Hari 3**
-- [ ] T-30 Akun dan sesi
+- [~] T-30 Akun dan sesi (selesai di laptop, belum di Staging)
 - [ ] T-31 Simpan perjalanan
 - [ ] T-32 Setoran
 - [ ] T-33 Catatan cepat
@@ -122,3 +122,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** T-23 selesai di laptop: layar pertama dalam dua bahasa, target berubah saat diketik, dan garis haluan menunjukkan lebih cepat atau lebih lambat. Dites di Chrome selebar 360 piksel, termasuk saat kurs gagal diambil. Harga tiket dibiarkan kosong karena belum ada sumbernya. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-24, termasuk sumber angka biaya kota yang wajib tampil.
 - **27 Des, malam:** T-24 selesai di laptop: rincian target, semua angka bisa diubah, sumber dan lisensi data kota tampil, dan tombol perbarui kurs. Aplikasi sekarang punya 10 bahasa (D-26). Harga tiket dari API gratis menjadi Q-17. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-25.
 - **27 Des, malam:** T-23 dan T-24 sudah di Staging. T-25 selesai di laptop: bonus Pi dengan jam harga, sumber, dan peringatan, dan tidak menyentuh target. Contoh A di file 08 cocok di layar. Kolom harga tiket keluar dari formulir utama (D-27). **Menunggu:** deploy T-25 dan pengecekan di iPhone. **Langkah berikutnya untuk kode:** T-30, butuh `SESSION_SECRET`.
+- **27 Des, malam:** T-25 sudah di Staging. T-30 selesai di laptop: login membuat akun, sesi bertanda tangan berlaku 24 jam, `GET /api/me`, dan batas 60 percobaan login per alamat dalam 10 menit. `SESSION_SECRET` sudah ada di laptop dan Vercel Staging, dengan nilai berbeda. **Menunggu:** migrasi `0001_accounts` di database Staging **sebelum** deploy, lalu login di iPhone. **Langkah berikutnya untuk kode:** T-31.

@@ -44,7 +44,11 @@ Ubah file ini **sebelum** mengubah kodenya.
 | `PATCH /api/me` | `{ locale?, notifications? }` | `{ user }` |
 | `DELETE /api/me` | `{ confirm: true }` | 204 |
 
+`user`: `{ username, locale, notifications }`. `uid` dari Pi tidak pernah dikirim ke HP.
+
 `membership`: `{ status: "trial" | "active" | "expired" | "none", until }`
+
+`session` berlaku 24 jam. Login dibatasi 60 kali per alamat jaringan dalam 10 menit (angka awal), lalu 429 `RATE_LIMITED`. `GET /api/me` menjawab 401 kalau akunnya sudah dihapus.
 
 ### Perjalanan dan setoran
 
@@ -224,6 +228,7 @@ Kolom bertanda 🔒 dienkripsi.
 | `fx_rates` | `base`, `quote`, `date` (unik bersama), `rate`, `fetched_at` |
 | `pi_prices` | `fetched_at` (unik), `priced_at`, `idr`, `usd` |
 | `job_runs` | `job`, `date` (unik bersama), `status`, `detail`, `started_at`, `finished_at` |
+| `rate_limits` | `key` (unik), `started_at`, `count`. Alamat jaringan disimpan sebagai HMAC, dan baris yang lebih dari 10 menit dihapus saat ada percobaan berikutnya |
 | `notifications` | `user_id`, `kind`, `date` (unik bersama), `sent_at` |
 
 Karena jumlah uang dienkripsi, penjumlahan dilakukan di kode, bukan di SQL. Untuk satu user datanya kecil, jadi ini cukup.
