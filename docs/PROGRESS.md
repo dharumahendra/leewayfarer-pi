@@ -37,7 +37,7 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 **Hari 2**
 - [x] T-20 Modul hitungan
 - [x] T-21 Data kota (6 dari 10, sisanya ditunda karena izin data)
-- [~] T-22 Kurs dan harga Pi (kode dan tes selesai, belum tersambung ke Neon)
+- [x] T-22 Kurs dan harga Pi
 - [ ] T-23 Layar pertama
 - [ ] T-24 Rincian biaya
 - [ ] T-25 Bonus Pi
@@ -106,6 +106,7 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 | 27 Des | Verifikasi domain Staging lewat `/validation-key.txt` | Konsol Pi (MCP) | Lulus. `pi_url` langsung keluar tanpa listing: https://leewayfarerstagi2234.pinet.com |
 | 27 Des | Login Pi sungguhan di Staging | iPhone, Pi Browser | Lulus, dilaporkan user. Memakai `sandbox: false` |
 | 27 Des | Pembayaran 1 Test Pi lewat `/test-payment` | iPhone, Pi Browser | Lulus. Layar menampilkan selesai (dilaporkan user), 1 Test Pi masuk ke dompet aplikasi di blockchain Testnet pukul 22.26 WIB, dan konsol Pi mencatat `process_transaction` |
+| 27 Des | Kurs lima mata uang kota, harga Pi, dan `/api/health` dengan database Neon | https://leewayfarer-staging.vercel.app | Lulus. Mata uang yang tidak dikenal ditolak dengan 400 |
 
 ## Catatan harian
 
@@ -117,4 +118,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** login di iPhone berhasil. Halaman uji `/test-payment` dan rutenya siap untuk T-13, hanya di Staging. **Menunggu user:** dompet aplikasi Staging, lalu `PI_NETWORK_API_KEY` di Vercel dan deploy ulang.
 - **27 Des, malam:** T-13 selesai, pembayaran Test Pi pertama berhasil. Aplikasi Production `Leewayfarer` terdaftar di Mainnet dan tersambung ke Staging. **Menunggu user:** pengajuan dompet Production (T-14) dan KYC (T-03). **Langkah berikutnya untuk kode:** T-21 sampai T-23.
 - **27 Des, malam:** T-21 selesai untuk enam kota: Tokyo, Osaka, Singapura, Hong Kong, Taipei, Sydney. Angkanya dari statistik resmi belanja turis (file 08 bagian 10). Bangkok, Seoul, Kuala Lumpur, dan Istanbul ditunda karena izin datanya. Perkiraan harga tiket masih kosong untuk semua kota. **Langkah berikutnya untuk kode:** T-22, butuh database Neon dari user.
-- **27 Des, malam:** kode T-22 selesai: tabel `fx_rates` dan `pi_prices`, `GET /api/rates/:currency`, `GET /api/pi-price`, dan `/api/health` dengan umur kurs. Sumber yang mati sudah dites dengan tiruan: angka terakhir tetap dipakai. Database Staging dibuat di Neon (Singapura, paket gratis) tetapi masih kosong. **Menunggu user:** `DATABASE_URL` di `.env.local` dan Vercel, lalu `pnpm db:migrate` dan deploy ulang. **Langkah berikutnya untuk kode:** T-23.
+- **27 Des, malam:** kode T-22 selesai: tabel `fx_rates` dan `pi_prices`, `GET /api/rates/:currency`, `GET /api/pi-price`, dan `/api/health` dengan umur kurs. Sumber yang mati sudah dites dengan tiruan: angka terakhir tetap dipakai. Database Staging dibuat di Neon (Singapura, paket gratis) dan sudah tersambung ke Staging. **Langkah berikutnya untuk kode:** T-23.
