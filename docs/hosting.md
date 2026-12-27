@@ -17,6 +17,8 @@ Dibaca 27 Desember 2026:
 - [Syarat Vercel](https://vercel.com/legal/terms): paket Hobby hanya untuk pemakaian pribadi atau non-komersial. Kita menerima bayaran Pi, jadi pakai paket Pro sebelum pembayaran Pi asli dibuka. Masa coba Pro 14 hari.
 - [Cron di Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing): sekali sehari, dan jamnya hanya dijamin di dalam jam yang sama, jadi pengingat bisa tiba antara 20.00 dan 20.59 WIB.
 
+**Cara deploy Staging sekarang:** `pnpm dlx vercel@latest deploy --prod` dari folder proyek. Deploy otomatis dari cabang `staging` belum dipasang.
+
 **Mengganti domain** setelah terdaftar di Pi berarti verifikasi ulang, dan alamat PiNet bisa ikut berubah. Lakukan sebelum listing diajukan dan sebelum video direkam, atau tunda sampai sesudah pengumuman.
 
 ## Cadangan: Railway

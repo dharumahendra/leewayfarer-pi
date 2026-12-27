@@ -28,7 +28,7 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 
 **Hari 1**
 - [~] T-10 Rangka dan login di Sandbox
-- [ ] T-11 Deploy Staging dan PiNet
+- [~] T-11 Deploy Staging dan PiNet
 - [ ] T-12 Uji Android dan iPhone
 - [ ] T-13 Pembayaran Test Pi pertama
 - [ ] T-14 Aplikasi Production dan pengajuan dompet
@@ -100,9 +100,11 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 |---|---|---|---|
 | 27 Des | Token palsu dikirim ke `POST /api/auth/pi` | Server production di laptop, Pi Platform asli | Ditolak dengan 401 |
 | 27 Des | Header `/` | Server production di laptop | `frame-ancestors` sesuai file 09, tanpa `X-Frame-Options` |
+| 27 Des | Layar pertama tanpa login, header, dan penolakan token palsu | https://leewayfarer-staging.vercel.app | Lulus |
 
 ## Catatan harian
 
 - **27 Des:** dokumen selesai ditulis dan nama dipilih: Leewayfarer.
 - **27 Des, malam:** dokumen dipindah ke `docs/` dan `CLAUDE.md` ke akar proyek. Repo Git lokal dibuat, belum ada commit dan belum ada di GitHub. T-20 selesai: semua contoh di file 08 menjadi tes. T-10 sebagian: rangka Next.js, header bingkai, `/validation-key.txt`, dan pemeriksaan token ke `GET /v2/me` sudah jalan di laptop. Yang tersisa: daftar aplikasi Staging, lalu login sungguhan di Sandbox.
 - **27 Des, malam:** repo publik dibuat di GitHub. Keputusan D-22 sampai D-25 dicatat: Vercel dulu, dikerjakan sendiri, masa coba tidak bisa diulang, repo publik. Syarat submit sudah dibaca (T-15).
+- **27 Des, malam:** Staging hidup di https://leewayfarer-staging.vercel.app. Server MCP Pi sudah tersambung dan login, tetapi alatnya baru muncul setelah Claude Code dibuka ulang. **Langkah berikutnya:** daftarkan aplikasi `Leewayfarer (Staging)` di Testnet dengan `development_url` `http://localhost:3000`, uji login di Sandbox, lalu isi `frontend_url` dan verifikasi domain.
