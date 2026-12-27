@@ -9,13 +9,15 @@
 | Tampilan dan API | Dua proyek Vercel dari repo yang sama, karena Pi menolak satu domain untuk dua aplikasi |
 | Staging | `leewayfarer-staging.vercel.app`, cabang `staging` |
 | Production | `leewayfarer.vercel.app`, cabang `main` |
-| Database | Neon Postgres, terpisah untuk Staging dan Production |
+| Database | Neon Postgres di Singapura, terpisah untuk Staging (proyek `leewayfarer-staging`) dan Production (belum dibuat) |
 | Tugas harian | Vercel Cron memanggil `/api/cron/daily` dengan `CRON_SECRET`, jadwal `0 13 * * *` UTC |
 
 Dibaca 27 Desember 2026:
 
 - [Syarat Vercel](https://vercel.com/legal/terms): paket Hobby hanya untuk pemakaian pribadi atau non-komersial. Kita menerima bayaran Pi, jadi pakai paket Pro sebelum pembayaran Pi asli dibuka. Masa coba Pro 14 hari.
 - [Cron di Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing): sekali sehari, dan jamnya hanya dijamin di dalam jam yang sama, jadi pengingat bisa tiba antara 20.00 dan 20.59 WIB.
+
+**Mengubah database:** ubah `src/server/db/schema.ts`, jalankan `pnpm db:generate`, lalu `pnpm db:migrate` **sebelum** deploy. `db:migrate` memakai `DATABASE_URL` dari `.env.local`.
 
 **Cara deploy Staging sekarang:** `pnpm dlx vercel@latest deploy --prod` dari folder proyek. Deploy otomatis dari cabang `staging` belum dipasang.
 

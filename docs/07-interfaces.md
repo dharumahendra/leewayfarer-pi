@@ -24,12 +24,14 @@ Ubah file ini **sebelum** mengubah kodenya.
 
 | Rute | Hasil |
 |---|---|
-| `GET /api/health` | Status aplikasi, database, dan umur kurs terakhir |
+| `GET /api/health` | `{ status, database, latestRate: { date, fetchedAt, ageHours } }`. `latestRate` `null` kalau belum ada kurs. 503 kalau database mati |
 | `GET /api/cities` | Daftar kota, sama dengan isi `data/cities.json` di bawah |
-| `GET /api/rates/:currency` | `{ base, quote: "IDR", rate, date }` |
-| `GET /api/pi-price` | `{ idr, usd, fetchedAt, stale }` |
+| `GET /api/rates/:currency` | `{ base, quote: "IDR", rate, date }`. 400 kalau mata uangnya tidak ada di daftar di bawah |
+| `GET /api/pi-price` | `{ idr, usd, pricedAt, stale }`. `stale` kalau `pricedAt` lebih lama dari 48 jam |
 | `GET /api/groups/:code` | `{ city, month, memberCount, full }`. Tanpa nama |
 | `GET /validation-key.txt` | Isi `PI_VALIDATION_KEY` sebagai teks polos |
+
+**Kurs dan harga Pi** dibaca dari database. Kalau pengambilan terakhir lebih lama dari satu jam, server mengambil yang baru dulu. Kalau sumbernya mati, angka terakhir yang dipakai beserta tanggalnya. 502 `SOURCE_UNAVAILABLE` hanya kalau sumbernya mati dan belum pernah ada yang tersimpan.
 
 ## Rute berlogin
 
@@ -142,7 +144,7 @@ GET https://api.frankfurter.dev/v2/rates?base=JPY&quotes=IDR
 
 - Minta dengan `base` mata uang asing, bukan `base=IDR`, supaya angkanya tidak kehilangan ketelitian.
 - Pakai baris dengan `date` terbaru. Tanggalnya kadang satu hari di depan waktu Jakarta.
-- Mata uang yang sudah dites: JPY, KRW, SGD, MYR, THB, HKD, TWD, TRY, AUD, SAR, USD.
+- Mata uang yang sudah dites, dan hanya ini yang diterima (`src/currencies.ts`): JPY, KRW, SGD, MYR, THB, HKD, TWD, TRY, AUD, SAR, USD.
 - Riwayat: tambahkan `&from=2026-12-01&to=2026-12-27`.
 
 ## Harga Pi: CoinGecko
@@ -155,6 +157,7 @@ GET https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=i
 ```
 
 - Diambil server, paling sering sekali per jam, lalu disimpan. HP tidak pernah memanggilnya langsung.
+- `last_updated_at` disimpan sebagai `priced_at`. Umur harga dihitung dari sini, bukan dari waktu kita mengambilnya, supaya harga yang berhenti bergerak tidak terlihat baru.
 - Wajib mencantumkan sumber, misalnya "Price data by CoinGecko".
 - **Belum jelas:** paket gratisnya tidak mencantumkan izin komersial, sedangkan paket berbayarnya mencantumkan. Lihat Q-07.
 
@@ -218,7 +221,7 @@ Kolom bertanda 🔒 dienkripsi.
 | `orders` | `id`, `user_id`, `product`, `amount_pi`, `group_id`, `status`, `created_at`, `completed_at` |
 | `payments` | `payment_id` (unik), `order_id`, `txid`, `network`, `status`, `raw`, `updated_at` |
 | `fx_rates` | `base`, `quote`, `date` (unik bersama), `rate`, `fetched_at` |
-| `pi_prices` | `fetched_at`, `idr`, `usd` |
+| `pi_prices` | `fetched_at` (unik), `priced_at`, `idr`, `usd` |
 | `job_runs` | `job`, `date` (unik bersama), `status`, `detail`, `started_at`, `finished_at` |
 | `notifications` | `user_id`, `kind`, `date` (unik bersama), `sent_at` |
 

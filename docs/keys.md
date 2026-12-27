@@ -16,7 +16,7 @@
 |---|---|---|---|
 | `PI_NETWORK_API_KEY` | Menyetujui pembayaran dan mengirim notifikasi | Konsol Pi → Settings → API key | `web`, `cron-daily` |
 | `PI_VALIDATION_KEY` | Isi `/validation-key.txt` | Hasil verifikasi domain | `web` |
-| `DATABASE_URL` | Sambungan database | Rujukan dari Postgres Railway | `web`, `cron-daily` |
+| `DATABASE_URL` | Sambungan database | Neon → proyek → Connect, dengan *Connection pooling* menyala | `web`, `cron-daily` |
 | `SESSION_SECRET` | Menandatangani sesi | Dibuat acak, 32 byte | `web` |
 | `DATA_ENCRYPTION_KEY` | Mengenkripsi jumlah uang dan catatan | Dibuat acak, 32 byte | `web`, `cron-daily` |
 | `CRON_SECRET` | Memastikan hanya Vercel Cron yang memanggil tugas harian | Dibuat acak, 32 byte | `web` |
