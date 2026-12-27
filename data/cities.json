@@ -1,0 +1,140 @@
+[
+  {
+    "id": "tokyo",
+    "name": { "id": "Tokyo", "en": "Tokyo" },
+    "currency": "JPY",
+    "dailyCost": { "hemat": 18700, "sedang": 30800 },
+    "flightIdrEstimate": null,
+    "scope": "city",
+    "period": "2026-07/2026-09",
+    "notes": ["perNight"],
+    "sources": [
+      {
+        "label": "Japan Tourism Agency (MLIT), Inbound Consumption Trend Survey, Jul-Sep 2026 second preliminary, reference tables 13-15",
+        "url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/gaikokujinshohidoko.html",
+        "readOn": "2026-12-27",
+        "licence": { "label": "Public Data License 1.0", "url": "https://www.mlit.go.jp/link.html" }
+      }
+    ]
+  },
+  {
+    "id": "osaka",
+    "name": { "id": "Osaka", "en": "Osaka" },
+    "currency": "JPY",
+    "dailyCost": { "hemat": 14600, "sedang": 25800 },
+    "flightIdrEstimate": null,
+    "scope": "city",
+    "period": "2026-07/2026-09",
+    "notes": ["perNight"],
+    "sources": [
+      {
+        "label": "Japan Tourism Agency (MLIT), Inbound Consumption Trend Survey, Jul-Sep 2026 second preliminary, reference tables 13-15",
+        "url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/gaikokujinshohidoko.html",
+        "readOn": "2026-12-27",
+        "licence": { "label": "Public Data License 1.0", "url": "https://www.mlit.go.jp/link.html" }
+      }
+    ]
+  },
+  {
+    "id": "singapore",
+    "name": { "id": "Singapura", "en": "Singapore" },
+    "currency": "SGD",
+    "dailyCost": { "hemat": 176, "sedang": 264 },
+    "flightIdrEstimate": null,
+    "scope": "city",
+    "period": "2025",
+    "notes": ["allVisitors", "partialCategories"],
+    "sources": [
+      {
+        "label": "Singapore Tourism Board, tourism receipts by major component, via data.gov.sg",
+        "url": "https://data.gov.sg/datasets/d_248d4c6574b5ac87cd31851ed3f697d6/view",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "Singapore Open Data Licence 1.0",
+          "url": "https://data.gov.sg/open-data-licence"
+        }
+      },
+      {
+        "label": "Singapore Tourism Board, visitor days, via data.gov.sg",
+        "url": "https://data.gov.sg/datasets/d_f1fa8e1ffdda0912360f820af84c2b9e/view",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "Singapore Open Data Licence 1.0",
+          "url": "https://data.gov.sg/open-data-licence"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hong-kong",
+    "name": { "id": "Hong Kong", "en": "Hong Kong" },
+    "currency": "HKD",
+    "dailyCost": { "hemat": null, "sedang": 1780 },
+    "flightIdrEstimate": null,
+    "scope": "city",
+    "period": "2025",
+    "notes": ["perNight", "allVisitors"],
+    "sources": [
+      {
+        "label": "Census and Statistics Department, Hong Kong SAR, table 650-80004: per capita spending by type of visitors",
+        "url": "https://www.censtatd.gov.hk/en/web_table.html?id=650-80004",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "C&SD terms of use",
+          "url": "https://www.censtatd.gov.hk/en/page_31.html"
+        }
+      },
+      {
+        "label": "Census and Statistics Department, Hong Kong SAR, table 650-80005: average length of stay",
+        "url": "https://www.censtatd.gov.hk/en/web_table.html?id=650-80005",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "C&SD terms of use",
+          "url": "https://www.censtatd.gov.hk/en/page_31.html"
+        }
+      }
+    ]
+  },
+  {
+    "id": "taipei",
+    "name": { "id": "Taipei", "en": "Taipei" },
+    "currency": "TWD",
+    "dailyCost": { "hemat": 4350, "sedang": 5930 },
+    "flightIdrEstimate": null,
+    "scope": "country",
+    "period": "2025",
+    "notes": ["nationalAverage", "convertedFromUsd"],
+    "sources": [
+      {
+        "label": "Taiwan Tourism Administration, 2025 Survey Report on Visitors Expenditure and Trends in Taiwan",
+        "url": "https://admin.taiwan.net.tw/english/info/Articles?a=18120",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "Taiwan Tourism Administration open data declaration",
+          "url": "https://admin.taiwan.net.tw/english/Others/Articles?a=106"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sydney",
+    "name": { "id": "Sydney", "en": "Sydney" },
+    "currency": "AUD",
+    "dailyCost": { "hemat": null, "sedang": 157 },
+    "flightIdrEstimate": null,
+    "scope": "city",
+    "period": "2025-10/2026-09",
+    "notes": ["perNight", "allVisitors", "longStays"],
+    "sources": [
+      {
+        "label": "Tourism Research Australia, International Visitor Survey, year ending September 2026, table 5",
+        "url": "https://www.tra.gov.au/en/tourism-statistics/international-tourism-results",
+        "readOn": "2026-12-27",
+        "licence": {
+          "label": "CC BY 4.0",
+          "url": "https://www.austrade.gov.au/site-information/site-disclaimer"
+        }
+      }
+    ]
+  }
+]

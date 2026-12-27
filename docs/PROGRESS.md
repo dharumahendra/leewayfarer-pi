@@ -36,7 +36,7 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 
 **Hari 2**
 - [x] T-20 Modul hitungan
-- [ ] T-21 Data kota
+- [x] T-21 Data kota (6 dari 10, sisanya ditunda karena izin data)
 - [ ] T-22 Kurs dan harga Pi
 - [ ] T-23 Layar pertama
 - [ ] T-24 Rincian biaya
@@ -116,3 +116,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** aplikasi `Leewayfarer (Staging)` terdaftar di Testnet (ID di `.pi-onboard.json`), `PI_VALIDATION_KEY` dipasang di Vercel, dan domain terverifikasi. **Langkah berikutnya:** coba login di Pi Browser lewat `pi_url`, lalu buat dompet aplikasi Staging untuk T-13.
 - **27 Des, malam:** login di iPhone berhasil. Halaman uji `/test-payment` dan rutenya siap untuk T-13, hanya di Staging. **Menunggu user:** dompet aplikasi Staging, lalu `PI_NETWORK_API_KEY` di Vercel dan deploy ulang.
 - **27 Des, malam:** T-13 selesai, pembayaran Test Pi pertama berhasil. Aplikasi Production `Leewayfarer` terdaftar di Mainnet dan tersambung ke Staging. **Menunggu user:** pengajuan dompet Production (T-14) dan KYC (T-03). **Langkah berikutnya untuk kode:** T-21 sampai T-23.
+- **27 Des, malam:** T-21 selesai untuk enam kota: Tokyo, Osaka, Singapura, Hong Kong, Taipei, Sydney. Angkanya dari statistik resmi belanja turis (file 08 bagian 10). Bangkok, Seoul, Kuala Lumpur, dan Istanbul ditunda karena izin datanya. Perkiraan harga tiket masih kosong untuk semua kota. **Langkah berikutnya untuk kode:** T-22, butuh database Neon dari user.

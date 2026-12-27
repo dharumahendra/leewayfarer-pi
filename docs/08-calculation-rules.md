@@ -174,3 +174,30 @@ Bagian dipisah oleh koma yang diikuti spasi, titik koma, baris baru, atau kata "
 - Kalau ada beberapa angka (`2 kopi 20rb`), dipilih yang punya akhiran, lalu yang terbesar.
 
 **Tes:** `kopi 20rb, makan 35rb` → Makan 20.000 dan Makan 35.000. `bensin 50k dan parkir 5000` → Transportasi 50.000 dan Transportasi 5.000. `gaji 1,5jt` → pemasukan 1.500.000.
+
+## 10. Biaya harian kota
+
+Isi `data/cities.json` dihitung dari statistik resmi tentang belanja turis asing, bukan ditebak. Semua angka per orang per hari dalam mata uang setempat, sudah termasuk menginap, tanpa tiket pesawat.
+
+```text
+sedang = seluruh belanja di tempat tujuan ÷ lama tinggal
+hemat  = (menginap + makan + transportasi lokal) ÷ lama tinggal
+```
+
+Hasilnya dibulatkan ke atas: kelipatan ¥100, NT$10, HK$10, S$1, A$1. `hemat` kosong (`null`) kalau sumbernya tidak memisahkan jenis belanja. Tesnya di `tests/data/cities.test.ts`.
+
+| Kota | Angka sumber | Sedang | Hemat |
+|---|---|---|---|
+| Tokyo | Turis liburan, Juli–September 2026: ¥157.824 per kunjungan, 5,132 malam. Menginap ¥57.453, makan ¥33.474, transportasi ¥4.688 | ¥30.800 | ¥18.700 |
+| Osaka | Sama: ¥89.293 per kunjungan, 3,462 malam. Menginap ¥26.863, makan ¥21.674, transportasi ¥1.922 | ¥25.800 | ¥14.600 |
+| Singapura | 2025, juta S$: menginap 5.414, makan 4.912, belanja 5.208. Hari kunjungan 58.879.994 | S$264 | S$176 |
+| Hong Kong | 2025, pengunjung yang menginap: HK$5.503 per orang, 3,1 malam | HK$1.780 | – |
+| Taipei | 2025, turis liburan di seluruh Taiwan: US$190,20 per hari. Menginap 79,41, makan 41,60, transportasi 18,34. Kurs laporan NT$31,166 | NT$5.930 | NT$4.350 |
+| Sydney | Oktober 2025–September 2026, semua tujuan: A$13.536,9 juta, 86,618 juta malam | A$157 | – |
+
+Catatan:
+
+- Untuk Jepang, belanja per jenis = persentase pembeli × rata-rata belanja pembeli. Jumlah semua jenis sama dengan totalnya, jadi cara ini cocok.
+- **Singapura berbeda.** Transportasi lokal tidak dipisahkan di sumbernya, dan hiburan digabung dengan kasino. Keduanya tidak dihitung, jadi `sedang` hanya menginap, makan, dan belanja, dan `hemat` hanya menginap dan makan.
+- Angka Jepang per malam di satu kuartal dan masih "sementara kedua". Perbarui kalau angka tahunannya terbit.
+- Ini rata-rata turis sungguhan, jadi bisa lebih tinggi dari gaya backpacker. User selalu bisa mengubahnya (FR-PLN-04).

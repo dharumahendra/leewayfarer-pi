@@ -56,7 +56,7 @@ Berlaku sampai dibantah. Semuanya ditulis saat menyusun dokumen, 27 Desember 202
 | Q-07 | Apakah paket gratis CoinGecko boleh untuk aplikasi yang menerima bayaran? | Paket berbayarnya mencantumkan izin komersial, yang gratis tidak | Tanya dukungan CoinGecko. Kalau tidak boleh: user mengisi harga sendiri, atau cari sumber lain | 2 Jan |
 | Q-08 | Apakah orang mau membayar 10 Pi? | Belum pernah diuji | Uji 3 Januari | 3 Jan |
 | Q-09 | Siapa anggota tim dan berapa jam per hari? | Pembagian tugas | **Terjawab:** satu orang, lihat D-23. Jam per hari belum ditentukan | 28 Des |
-| Q-10 | Dari mana angka biaya harian setiap kota? | Kepercayaan pada target | T-21: situs pariwisata resmi, ditulis tanggal bacanya | 29 Des |
+| Q-10 | Dari mana angka biaya harian setiap kota? | Kepercayaan pada target | **Terjawab 27 Des:** statistik resmi tentang belanja turis asing, lihat file 08 bagian 10. Enam kota siap. Bangkok, Seoul, Kuala Lumpur, dan Istanbul ditunda karena izin datanya, lihat file 07 | 29 Des |
 | Q-11 | Nilai `sandbox` untuk Staging yang sudah di-deploy? | Login bisa gagal | **Terjawab 27 Des:** `false`. Login berhasil di Pi Browser iPhone | 28 Des |
 | Q-12 | Apakah tautan sumber ke CoinGecko melanggar aturan "jangan mengarahkan ke luar"? | Listing | Tanya di Discord Pi. Kemungkinan kecil dipermasalahkan | 3 Jan |
 | Q-13 | Berapa anggaran per bulan setelah lomba? | Railway berbayar | Diputuskan tim, lihat [hosting.md](hosting.md) | 10 Jan |

@@ -25,7 +25,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | Rute | Hasil |
 |---|---|
 | `GET /api/health` | Status aplikasi, database, dan umur kurs terakhir |
-| `GET /api/cities` | Daftar kota: nama, mata uang, biaya harian, sumber, tanggal |
+| `GET /api/cities` | Daftar kota, sama dengan isi `data/cities.json` di bawah |
 | `GET /api/rates/:currency` | `{ base, quote: "IDR", rate, date }` |
 | `GET /api/pi-price` | `{ idr, usd, fetchedAt, stale }` |
 | `GET /api/groups/:code` | `{ city, month, memberCount, full }`. Tanpa nama |
@@ -167,13 +167,38 @@ Disusun sendiri. Tidak ada API gratis yang cocok (Numbeo mulai $260 per bulan).
   "id": "osaka",
   "name": { "id": "Osaka", "en": "Osaka" },
   "currency": "JPY",
-  "dailyCost": { "hemat": null, "sedang": null },
+  "dailyCost": { "hemat": 14600, "sedang": 25800 },
   "flightIdrEstimate": null,
-  "sources": [{ "label": "", "url": "", "readOn": "" }]
+  "scope": "city",
+  "period": "2026-07/2026-09",
+  "notes": ["perNight"],
+  "sources": [{ "label": "", "url": "", "readOn": "2026-12-27", "licence": { "label": "", "url": "" } }]
 }
 ```
 
-Daftar awal: Tokyo, Osaka, Seoul, Singapura, Kuala Lumpur, Bangkok, Hong Kong, Taipei, Istanbul, Sydney. **Kota tanpa sumber tidak boleh tampil.** Pengisiannya tugas T-21.
+| Bagian | Isi |
+|---|---|
+| `dailyCost.sedang` | Selalu ada |
+| `dailyCost.hemat` | `null` kalau sumbernya tidak memisahkan jenis belanja. Pilihannya disembunyikan |
+| `flightIdrEstimate` | `null` untuk semua kota saat ini. User mengisi harga tiketnya sendiri |
+| `scope` | `city`, atau `country` kalau hanya ada rata-rata negara |
+| `period` | Masa datanya: tahun, atau bulan awal dan akhir |
+| `notes` | Kode catatan. Teksnya di `city.note.*` |
+
+Cara menghitungnya ada di [file 08](08-calculation-rules.md), bagian 10.
+
+Kota yang ada: Tokyo, Osaka, Singapura, Hong Kong, Taipei, Sydney. **Kota tanpa sumber tidak boleh tampil.** Yang ditunda, semuanya soal izin memakai data, bisa diisi lewat "Kota lain" (T-55):
+
+| Kota | Kenapa ditunda |
+|---|---|
+| Bangkok | Angkanya ada di Kementerian Pariwisata Thailand (2025: ฿4.865 per hari), tetapi izin pakainya belum bisa dipastikan |
+| Seoul | Laporan resminya melarang pemakaian komersial dan perubahan |
+| Kuala Lumpur | Buku statistiknya melarang pemakaian tanpa izin tertulis |
+| Istanbul | Syarat pemakaian TurkStat belum bisa dibaca |
+
+**Wajib di layar yang menampilkan angka ini (T-24):** nama dan tautan sumber, tanggal baca, tautan lisensi, catatan dari `notes`, dan teks `city.adapted`. Ini syarat lisensinya. Tautan dibuka di jendela baru.
+
+Jangan memakai BudgetYourTrip: syaratnya melarang pengambilan otomatis dan pemakaian komersial.
 
 ## Database
 
