@@ -5,22 +5,13 @@ import type { CostParts } from "@/core/plan";
 import type { Locale, Translate } from "@/i18n";
 import { currencySign, formatDate, formatDays, formatIdr, formatPeriod, formatUnit } from "@/i18n/format";
 import { MoneyField, StepperField } from "./fields";
+import { OutLink } from "./out-link";
 import type { RefreshStep } from "./use-rate";
 
 export const MAX_BUFFER_PCT = 20;
 export const DEFAULT_BUFFER_PCT = 5;
 
-const link = "underline underline-offset-4";
 const button = "min-h-11 self-start rounded-md border border-line bg-white px-4 disabled:opacity-60";
-
-/** Every link leaves the app, so it opens in a new window. */
-function OutLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={link} dir="auto">
-      {children}
-    </a>
-  );
-}
 
 function Row(props: { label: string; amount: string; children?: ReactNode }) {
   return (
@@ -76,7 +67,12 @@ export function Breakdown(props: {
   rate: Rate;
   refreshStep: RefreshStep;
   onRefresh: () => void;
-  onChange: (part: { dailyCostForeign?: number | null; otherIdr?: number; bufferPct?: number }) => void;
+  onChange: (part: {
+    dailyCostForeign?: number | null;
+    flightIdr?: number;
+    otherIdr?: number;
+    bufferPct?: number;
+  }) => void;
 }) {
   const { locale, t, city, parts, rate } = props;
   const idr = (value: number) => formatIdr(locale, value);
@@ -136,6 +132,12 @@ export function Breakdown(props: {
       </Row>
 
       <Row label={t("detail.flight")} amount={idr(parts.flightIdr)}>
+        <MoneyField
+          label={t("field.flight")}
+          value={parts.flightIdr}
+          locale={locale}
+          onChange={(flightIdr) => props.onChange({ flightIdr })}
+        />
         <p>{t(parts.flightIdr > 0 ? "detail.yours" : "detail.notFilled")}</p>
       </Row>
 

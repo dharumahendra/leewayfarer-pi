@@ -87,6 +87,23 @@ export function MoneyField(props: {
   );
 }
 
+/** Shows exactly what was typed. The parent reads the number from it. */
+export function TextField(props: { label: string; sign: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <Field label={props.label} dir="ltr">
+      <span className="pl-3">{props.sign}</span>
+      <input
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="0"
+        value={props.value}
+        onChange={(event) => props.onChange(event.target.value)}
+        className={`${control} pl-1 tabular-nums`}
+      />
+    </Field>
+  );
+}
+
 export function StepperField(props: {
   label: string;
   value: number;

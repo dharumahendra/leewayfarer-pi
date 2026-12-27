@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, daysInMonth, jakartaDate } from "@/core/dates";
 import { calculatePiBonus } from "@/core/pi-bonus";
-import { calculateCostParts, calculatePercent, calculatePlan, calculateTarget, shouldSendRateAlert, simulateRate } from "@/core/plan";
+import { calculateCostParts, calculatePercent, calculatePlan, calculateRemaining, calculateTarget, shouldSendRateAlert, simulateRate } from "@/core/plan";
 
 // Example A in docs/08-calculation-rules.md.
 const cost = {
@@ -97,7 +97,7 @@ describe("Pi bonus", () => {
   const bonus = {
     piAmount: 500,
     piPriceIdr: 1_050.04,
-    priceFetchedAt: fetchedAt,
+    pricedAt: fetchedAt,
     now: fetchedAt,
     remainingIdr: 8_000_000,
     capacityIdrPerDay: 50_000,
@@ -159,4 +159,9 @@ describe("cost parts", () => {
       expect(parts.bufferIdr).toBeGreaterThanOrEqual(0);
     }
   });
+});
+
+it("never reports a negative amount left to save", () => {
+  expect(calculateRemaining(10_000_000, 2_000_000)).toBe(8_000_000);
+  expect(calculateRemaining(10_000_000, 12_000_000)).toBe(0);
 });

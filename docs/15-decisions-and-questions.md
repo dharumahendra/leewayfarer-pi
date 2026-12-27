@@ -24,6 +24,7 @@ Cara pakai:
 | D-24 | Hapus akun tidak mengulang masa coba. Server menyimpan sidik (HMAC) dari `pi_uid` dan tanggal masa cobanya, tanpa data lain | Pi tidak memberikan status KYC ke aplikasi, jadi `uid` satu-satunya penanda. `uid` berubah kalau user mencabut izin, jadi pencegahannya tidak sempurna | Memeriksa lewat KYC (tidak tersedia) |
 | D-25 | Repo GitHub publik sejak awal | Keputusan 27 Desember 2026 | Privat sampai submit |
 | D-26 | Sepuluh bahasa dengan penutur terbanyak: Inggris, Mandarin, Hindi, Spanyol, Arab, Prancis, Bengali, Portugis, Indonesia, Urdu. Mata uang asal tetap rupiah | Keputusan 27 Desember 2026. Urutan dari Ethnologue 2026 lewat [Wikipedia](https://en.wikipedia.org/wiki/List_of_languages_by_total_number_of_speakers). Terjemahannya dibuat Claude dan belum diperiksa penutur asli | Hanya Indonesia dan Inggris |
+| D-27 | Harga tiket tidak diisikan otomatis dan tidak ada di formulir utama. User boleh mengisinya di rincian | Keputusan 27 Desember 2026. Tidak ada sumber gratis yang izinnya jelas | Travelpayouts, angka perkiraan tanpa sumber |
 
 ## Keputusan yang diusulkan di dokumen ini
 
@@ -39,7 +40,7 @@ Berlaku sampai dibantah. Semuanya ditulis saat menyusun dokumen, 27 Desember 202
 | D-14 | Harga awal 10 Pi per 30 hari, coba gratis 7 hari | Sekitar Rp10.500. Tebakan, diuji 3 Januari | 20 Pi |
 | D-15 | Dua bahasa (**bagian ini diganti oleh D-26**), tetapi mata uang asal hanya rupiah | Juri membaca Inggris, user pertama di Indonesia | Banyak mata uang asal |
 | D-16 | Biaya kota disusun sendiri dan semua angkanya bisa diubah user | Tidak ada API gratis yang cocok | Numbeo, Amadeus |
-| D-17 | Harga tiket diisi user, dengan angka awal dari data kita | Data tiket gratis untuk rute Indonesia belum terbukti | Travelpayouts di versi pertama |
+| D-17 | Harga tiket diisi user, dengan angka awal dari data kita. **Diganti oleh D-27** | Data tiket gratis untuk rute Indonesia belum terbukti | Travelpayouts di versi pertama |
 | D-18 | Pembuat perjalanan bareng tidak membayar, hanya teman yang bergabung | Yang mengajak tidak perlu dihalangi | Semua membayar |
 | D-19 | Dua aplikasi Pi: Staging dan Production, dibuat di hari pertama | Tidak bisa diubah belakangan, dan dompet perlu waktu | Staging saja dulu |
 | D-20 | Aplikasi Pi, bukan SoloHost | Perjalanan bareng butuh banyak user, sedangkan SoloHost hanya bisa dibuka pemiliknya | SoloHost |
@@ -63,5 +64,5 @@ Berlaku sampai dibantah. Semuanya ditulis saat menyusun dokumen, 27 Desember 202
 | Q-13 | Berapa anggaran per bulan setelah lomba? | Railway berbayar | Diputuskan tim, lihat [hosting.md](hosting.md) | 10 Jan |
 | Q-14 | Domain Production yang dibeli? | Dibutuhkan T-14, dan sulit diganti setelah terdaftar di Pi | `leewayfarer.com`, `.app`, dan `.finance` kosong saat dicek 27 Desember 2026. **Sementara:** `leewayfarer.vercel.app` (D-22). Kriteria penilaian tidak menyebut domain. Kalau membeli, paling lambat sebelum listing diajukan, karena ganti domain berarti verifikasi ulang | 3 Jan |
 | Q-16 | Kalau user menghapus akun lalu mendaftar lagi, apakah ia mendapat masa coba baru? FR-MEM-01 menulis "sekali per akun", tetapi hapus akun membuang semua jejaknya | Masa coba bisa diulang terus | **Terjawab:** tidak boleh, lihat D-24 | 30 Des |
-| Q-17 | Apakah harga tiket bisa diambil dari API gratis? | Target tanpa tiket terlalu rendah | Kandidat: Travelpayouts (Aviasales Data API). Gratis, perlu akun dan token, dan harganya dari pencarian orang lain beberapa hari terakhir, bukan harga langsung. Amadeus Self-Service ditutup Juli 2026, Kiwi hanya untuk undangan. **Yang belum jelas:** syarat partnernya, terutama apakah harga boleh tampil tanpa tautan Aviasales dan boleh disimpan. User membuka syaratnya dan membuat akun | 30 Des |
+| Q-17 | Apakah harga tiket bisa diambil dari API gratis? | Target tanpa tiket terlalu rendah | **Ditutup 27 Des:** tidak dipakai dulu, lihat D-27. Catatan kalau dibuka lagi: kandidat: Travelpayouts (Aviasales Data API). Gratis, perlu akun dan token, dan harganya dari pencarian orang lain beberapa hari terakhir, bukan harga langsung. Amadeus Self-Service ditutup Juli 2026, Kiwi hanya untuk undangan. **Yang belum jelas:** syarat partnernya, terutama apakah harga boleh tampil tanpa tautan Aviasales dan boleh disimpan. User perlu membuka syaratnya dan membuat akun | – |
 | Q-15 | Apakah nama Leewayfarer bebas dari merek dagang orang lain? | Belum pernah dicek | Cari di pangkalan data merek DJKI dan USPTO | 4 Jan |

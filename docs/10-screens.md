@@ -48,7 +48,8 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 ```
 
 - Sudah terisi contoh, jadi angka langsung terlihat tanpa mengetik.
-- **Harga tiket kosong**, karena kita belum punya sumber harganya. Selama kosong, target ditulis "belum termasuk tiket".
+- **Harga tiket tidak ada di formulir utama** (D-27). Isiannya ada di rincian dan boleh dikosongkan. Selama kosong, target ditulis "belum termasuk tiket".
+- Bonus Pi dibuka dari "Punya Pi? Lihat bonusnya". Harga Pi baru diambil saat dibuka. Kotaknya selalu memuat nilai, peringatan, jam harga, dan sumbernya.
 - Pilihan gaya (hemat atau sedang) ada di samping kota.
 - Garis haluan: laut dari hari ini sampai tanggal berangkat, lalu daratan. Titiknya adalah hari tabungan tercapai, jadi titik di daratan berarti terlambat. Kalimat di bawahnya selalu mengatakan hal yang sama.
 - Bahasa awal mengikuti bahasa HP kalau ada di 10 bahasa kita, selain itu Inggris. Arab dan Urdu ditulis dari kanan ke kiri, tetapi garis haluan tetap dari kiri ke kanan.

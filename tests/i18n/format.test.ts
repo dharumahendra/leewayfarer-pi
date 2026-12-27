@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CITIES } from "@/cities";
 import { CURRENCIES } from "@/currencies";
 import { LOCALES } from "@/i18n";
-import { formatDate, formatDays, formatIdr, formatNumber, formatPeriod, formatUnit, parseAmount } from "@/i18n/format";
+import { formatDate, formatDays, formatIdr, formatNumber, formatPeriod, formatUnit, parseAmount, parseDecimal } from "@/i18n/format";
 
 describe("format", () => {
   it("writes rupiah the way each language separates thousands", () => {
@@ -45,6 +45,22 @@ describe("parseAmount", () => {
     ["-5000", 5_000],
     ["1234567890123456", 123_456_789_012],
   ])("reads %j as %d", (text, value) => expect(parseAmount(text)).toBe(value));
+});
+
+describe("parseDecimal", () => {
+  it.each([
+    ["500", 500],
+    ["12.5", 12.5],
+    ["12,5", 12.5],
+    ["0.0000001", 0.0000001],
+    ["1.000.000", 1_000_000],
+    ["1,234.5", 1_234.5],
+    ["1.234,5", 1_234.5],
+    ["12.", 12],
+    [".5", 0.5],
+    ["", 0],
+    [",", 0],
+  ])("reads %j as %d", (text, value) => expect(parseDecimal(text)).toBe(value));
 });
 
 it("has a rate for the currency of every city", () => {

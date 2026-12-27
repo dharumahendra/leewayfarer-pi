@@ -8,7 +8,7 @@ export interface PiBonusInput {
   /** Pi the user can already spend, not locked Pi. */
   piAmount: number;
   piPriceIdr: number;
-  priceFetchedAt: Date;
+  pricedAt: Date;
   now: Date;
   remainingIdr: number;
   capacityIdrPerDay: number;
@@ -22,12 +22,12 @@ export type PiBonus =
       valueIdr: number;
       /** Null when there is no daily capacity to compare with. */
       daysSaved: number | null;
-      priceFetchedAt: Date;
+      pricedAt: Date;
     };
 
 export function calculatePiBonus(input: PiBonusInput): PiBonus {
   if (input.piAmount <= 0) return { status: "hidden", reason: "no_pi" };
-  if (input.now.getTime() - input.priceFetchedAt.getTime() > PI_PRICE_MAX_AGE_MS) {
+  if (input.now.getTime() - input.pricedAt.getTime() > PI_PRICE_MAX_AGE_MS) {
     return { status: "hidden", reason: "price_stale" };
   }
 
@@ -42,6 +42,6 @@ export function calculatePiBonus(input: PiBonusInput): PiBonus {
     status: "shown",
     valueIdr: roundDownTo(value, 1_000),
     daysSaved,
-    priceFetchedAt: input.priceFetchedAt,
+    pricedAt: input.pricedAt,
   };
 }

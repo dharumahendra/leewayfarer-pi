@@ -40,6 +40,11 @@ export function formatDate(locale: Locale, date: IsoDate, withYear = true): stri
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Date and time on the visitor's own clock. */
+export function formatDateTime(locale: Locale, moment: Date): string {
+  return new Intl.DateTimeFormat(tag(locale), { dateStyle: "medium", timeStyle: "short" }).format(moment);
+}
+
 /** The period of a city's data: "2025", or "2026-07/2026-09" as two months. */
 export function formatPeriod(locale: Locale, period: string): string {
   if (!period.includes("/")) return period;
@@ -53,4 +58,16 @@ export function formatPeriod(locale: Locale, period: string): string {
 /** A whole amount typed by a person: keeps the digits, ignores separators, and stops at 12 digits. */
 export function parseAmount(text: string): number {
   return Number(text.replace(/\D/g, "").slice(0, 12));
+}
+
+/**
+ * A typed amount that may have decimals. One separator is the decimal sign. A repeated one groups
+ * thousands, and when both kinds appear the last one is the decimal sign.
+ */
+export function parseDecimal(text: string): number {
+  const marks = text.match(/[.,]/g) ?? [];
+  const last = marks.at(-1);
+  const isDecimal = last !== undefined && marks.filter((mark) => mark === last).length === 1;
+  const at = isDecimal ? text.lastIndexOf(last) : text.length;
+  return Number(`${text.slice(0, at).replace(/\D/g, "")}.${text.slice(at).replace(/\D/g, "")}0`);
 }

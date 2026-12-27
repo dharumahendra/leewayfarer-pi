@@ -3,18 +3,19 @@
 import { useState, useSyncExternalStore } from "react";
 import { CITIES, type CostLevel } from "@/cities";
 import { addDays, daysBetween, jakartaDate, type IsoDate } from "@/core/dates";
-import { calculateCostParts, calculatePlan } from "@/core/plan";
+import { calculateCostParts, calculatePlan, calculateRemaining } from "@/core/plan";
 import { isRtl, LOCALES, pickLocale, translate, type Locale, type MessageKey, type Translate } from "@/i18n";
 import { formatDate, formatDays, formatIdr, formatUnit } from "@/i18n/format";
 import { Breakdown, DEFAULT_BUFFER_PCT } from "./breakdown";
 import { Course } from "./course";
 import { DateField, MoneyField, SelectField, StepperField } from "./fields";
+import { PiBonus } from "./pi-bonus";
 import { SignIn } from "./sign-in";
 import { useRate } from "./use-rate";
 
 const MAX_DAYS = 90;
 
-// A sample trip, so the first visit shows real numbers. The ticket stays empty: we have no source for its price.
+// A sample trip, so the first visit shows real numbers. The ticket is optional and starts empty (D-27).
 const SAMPLE = {
   cityId: "osaka",
   level: "sedang" as CostLevel,
@@ -26,6 +27,7 @@ const SAMPLE = {
   bufferPct: DEFAULT_BUFFER_PCT,
   capacityIdr: 100_000,
   savedIdr: 2_000_000,
+  piAmount: "",
 };
 const SAMPLE_DAYS_AHEAD = 160;
 
@@ -193,14 +195,6 @@ export function Planner() {
             locale={locale}
             onChange={(savedIdr) => change({ savedIdr })}
           />
-          <div className="col-span-2">
-            <MoneyField
-              label={t("field.flight")}
-              value={trip.flightIdr}
-              locale={locale}
-              onChange={(flightIdr) => change({ flightIdr })}
-            />
-          </div>
         </div>
       </section>
 
@@ -228,6 +222,15 @@ export function Planner() {
           onChange={change}
         />
       )}
+
+      <PiBonus
+        locale={locale}
+        t={t}
+        amountText={trip.piAmount}
+        remainingIdr={parts ? calculateRemaining(parts.targetIdr, trip.savedIdr) : null}
+        capacityIdrPerDay={trip.capacityIdr}
+        onChange={(piAmount) => change({ piAmount })}
+      />
 
       <footer className="flex flex-col gap-4 px-4 py-6">
         <p>{t("home.mathOnly")}</p>

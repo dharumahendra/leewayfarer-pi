@@ -38,9 +38,9 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [x] T-20 Modul hitungan
 - [x] T-21 Data kota (6 dari 10, sisanya ditunda karena izin data)
 - [x] T-22 Kurs dan harga Pi
-- [~] T-23 Layar pertama (selesai di laptop, belum dilihat di HP)
-- [~] T-24 Rincian biaya (selesai di laptop, belum dilihat di HP)
-- [ ] T-25 Bonus Pi
+- [~] T-23 Layar pertama (ada di Staging, belum dilihat di HP)
+- [~] T-24 Rincian biaya (ada di Staging, belum dilihat di HP)
+- [~] T-25 Bonus Pi (selesai di laptop, belum di Staging)
 
 **Hari 3**
 - [ ] T-30 Akun dan sesi
@@ -121,3 +121,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** kode T-22 selesai: tabel `fx_rates` dan `pi_prices`, `GET /api/rates/:currency`, `GET /api/pi-price`, dan `/api/health` dengan umur kurs. Sumber yang mati sudah dites dengan tiruan: angka terakhir tetap dipakai. Database Staging dibuat di Neon (Singapura, paket gratis) dan sudah tersambung ke Staging. **Langkah berikutnya untuk kode:** T-23.
 - **27 Des, malam:** T-23 selesai di laptop: layar pertama dalam dua bahasa, target berubah saat diketik, dan garis haluan menunjukkan lebih cepat atau lebih lambat. Dites di Chrome selebar 360 piksel, termasuk saat kurs gagal diambil. Harga tiket dibiarkan kosong karena belum ada sumbernya. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-24, termasuk sumber angka biaya kota yang wajib tampil.
 - **27 Des, malam:** T-24 selesai di laptop: rincian target, semua angka bisa diubah, sumber dan lisensi data kota tampil, dan tombol perbarui kurs. Aplikasi sekarang punya 10 bahasa (D-26). Harga tiket dari API gratis menjadi Q-17. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-25.
+- **27 Des, malam:** T-23 dan T-24 sudah di Staging. T-25 selesai di laptop: bonus Pi dengan jam harga, sumber, dan peringatan, dan tidak menyentuh target. Contoh A di file 08 cocok di layar. Kolom harga tiket keluar dari formulir utama (D-27). **Menunggu:** deploy T-25 dan pengecekan di iPhone. **Langkah berikutnya untuk kode:** T-30, butuh `SESSION_SECRET`.

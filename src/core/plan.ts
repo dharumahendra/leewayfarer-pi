@@ -62,8 +62,12 @@ export function calculatePercent(savedIdr: number, targetIdr: number): number {
   return Math.min(100, Math.max(0, Math.floor((savedIdr * 100) / targetIdr)));
 }
 
+export function calculateRemaining(targetIdr: number, savedIdr: number): number {
+  return Math.max(0, targetIdr - savedIdr);
+}
+
 export function calculatePlan(input: PlanInput): Plan {
-  const remainingIdr = Math.max(0, input.targetIdr - input.savedIdr);
+  const remainingIdr = calculateRemaining(input.targetIdr, input.savedIdr);
   if (remainingIdr === 0) return { status: "reached", percent: 100, remainingIdr: 0 };
 
   const percent = calculatePercent(input.savedIdr, input.targetIdr);
