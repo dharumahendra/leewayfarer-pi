@@ -101,7 +101,7 @@ Kebutuhan yang tidak terikat ke satu use case:
 
 | Kebutuhan | Layar | Tugas |
 |---|---|---|
-| FR-ACC-05 Dua bahasa | Semua | T-23, T-72 |
+| FR-ACC-05 Pilihan bahasa | Semua | T-23, T-72 |
 | FR-PLN-07 Kota lain | S-01 | T-55 |
 | FR-MEM-08 Lebih dari satu perjalanan | S-02 | T-54 |
 | FR-MEM-10 Ringkasan mingguan | | Belum dijadwalkan, hanya kalau sempat |

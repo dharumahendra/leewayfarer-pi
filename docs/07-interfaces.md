@@ -168,7 +168,7 @@ Disusun sendiri. Tidak ada API gratis yang cocok (Numbeo mulai $260 per bulan).
 ```json
 {
   "id": "osaka",
-  "name": { "id": "Osaka", "en": "Osaka" },
+  "name": { "id": "Osaka", "en": "Osaka", "zh": "大阪" },
   "currency": "JPY",
   "dailyCost": { "hemat": 14600, "sedang": 25800 },
   "flightIdrEstimate": null,
@@ -181,6 +181,7 @@ Disusun sendiri. Tidak ada API gratis yang cocok (Numbeo mulai $260 per bulan).
 
 | Bagian | Isi |
 |---|---|
+| `name` | Satu nama untuk setiap bahasa di `src/i18n/` (contoh di atas dipendekkan) |
 | `dailyCost.sedang` | Selalu ada |
 | `dailyCost.hemat` | `null` kalau sumbernya tidak memisahkan jenis belanja. Pilihannya disembunyikan |
 | `flightIdrEstimate` | `null` untuk semua kota saat ini. User mengisi harga tiketnya sendiri |

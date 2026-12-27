@@ -2,25 +2,37 @@ import type { IsoDate } from "@/core/dates";
 import type { Currency } from "@/currencies";
 import type { Locale } from "./index";
 
-const TAG: Record<Locale, string> = { id: "id-ID", en: "en-GB" };
+const REGION: Partial<Record<Locale, string>> = { id: "id-ID", en: "en-GB", zh: "zh-Hans" };
+// Always 0-9, so a number that is shown can also be typed and read back.
+const tag = (locale: Locale) => `${REGION[locale] ?? locale}-u-nu-latn`;
 
 export function formatNumber(locale: Locale, value: number, maxDecimals = 0): string {
-  return new Intl.NumberFormat(TAG[locale], { maximumFractionDigits: maxDecimals }).format(value);
+  return new Intl.NumberFormat(tag(locale), { maximumFractionDigits: maxDecimals }).format(value);
 }
 
 export function formatIdr(locale: Locale, value: number, maxDecimals = 0): string {
   return `Rp${formatNumber(locale, value, maxDecimals)}`;
 }
 
+/** "¥", "HK$", or the code when there is no clear sign, such as "SGD". */
+export function currencySign(currency: Currency): string {
+  const parts = new Intl.NumberFormat("en-US", { style: "currency", currency }).formatToParts(1);
+  return parts.find((part) => part.type === "currency")?.value ?? currency;
+}
+
 /** One unit of a foreign currency, such as "¥1" or "SGD 1". */
 export function formatUnit(currency: Currency): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 })
-    .format(1)
-    .replace(/\s/g, " ");
+  const sign = currencySign(currency);
+  return sign === currency ? `${sign} 1` : `${sign}1`;
+}
+
+/** "1 day", "5 days", with the plural form of each language. */
+export function formatDays(locale: Locale, count: number): string {
+  return new Intl.NumberFormat(tag(locale), { style: "unit", unit: "day", unitDisplay: "long" }).format(count);
 }
 
 export function formatDate(locale: Locale, date: IsoDate, withYear = true): string {
-  return new Intl.DateTimeFormat(TAG[locale], {
+  return new Intl.DateTimeFormat(tag(locale), {
     day: "numeric",
     month: "short",
     year: withYear ? "numeric" : undefined,
@@ -28,7 +40,17 @@ export function formatDate(locale: Locale, date: IsoDate, withYear = true): stri
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-/** Rupiah typed by a person: keeps the digits, ignores separators, and stops at 12 digits. */
-export function parseIdr(text: string): number {
+/** The period of a city's data: "2025", or "2026-07/2026-09" as two months. */
+export function formatPeriod(locale: Locale, period: string): string {
+  if (!period.includes("/")) return period;
+  const month = new Intl.DateTimeFormat(tag(locale), { month: "short", year: "numeric", timeZone: "UTC" });
+  return period
+    .split("/")
+    .map((part) => month.format(new Date(`${part}-01T00:00:00Z`)))
+    .join(" – ");
+}
+
+/** A whole amount typed by a person: keeps the digits, ignores separators, and stops at 12 digits. */
+export function parseAmount(text: string): number {
   return Number(text.replace(/\D/g, "").slice(0, 12));
 }

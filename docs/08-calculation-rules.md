@@ -39,6 +39,15 @@ Cadangan awal 5% (angka awal), bisa diubah user dari 0 sampai 20%. Gunanya menut
 
 ¥40.000 × 113,76 = Rp4.550.400. Ditambah Rp4.973.000 menjadi Rp9.523.400. Dikali 1,05 menjadi Rp9.999.570. **Target: Rp10.000.000.**
 
+**Rincian.** Bagian-bagiannya selalu berjumlah tepat sama dengan target, jadi pembulatan masuk ke baris cadangan:
+
+```text
+biaya_di_sana = biaya_asing × kurs            (dibulatkan ke rupiah)
+cadangan_rp   = target − biaya_di_sana − tiket − biaya_lain
+```
+
+Contoh A: Rp4.550.400 + Rp4.500.000 + Rp473.000 + cadangan Rp476.600 = Rp10.000.000.
+
 ## 2. Sisa, setoran harian, dan perkiraan tanggal
 
 ```text

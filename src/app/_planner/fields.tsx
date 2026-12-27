@@ -1,16 +1,18 @@
 import type { ChangeEvent, ReactNode } from "react";
 import type { Locale } from "@/i18n";
-import { formatNumber, parseIdr } from "@/i18n/format";
+import { formatNumber, parseAmount } from "@/i18n/format";
 
 const box =
   "flex h-12 w-full items-center rounded-md border border-line bg-white focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-deep";
 const control = "h-full w-full min-w-0 bg-transparent px-3 outline-none";
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, dir, children }: { label: string; dir?: "ltr"; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
       <span>{label}</span>
-      <span className={box}>{children}</span>
+      <span dir={dir} className={box}>
+        {children}
+      </span>
     </label>
   );
 }
@@ -50,6 +52,8 @@ export function DateField(props: { label: string; value: string; min?: string; o
 
 export function MoneyField(props: {
   label: string;
+  /** Currency sign in front of the number. */
+  sign?: string;
   value: number;
   locale: Locale;
   onChange: (value: number) => void;
@@ -58,7 +62,7 @@ export function MoneyField(props: {
     const input = event.target;
     // Separators move while typing, so keep the caret after the same digit, counted from the end.
     const digitsAfter = input.value.slice(input.selectionStart ?? input.value.length).replace(/\D/g, "").length;
-    props.onChange(parseIdr(input.value));
+    props.onChange(parseAmount(input.value));
     requestAnimationFrame(() => {
       let position = input.value.length;
       for (let left = digitsAfter; left > 0 && position > 0; position--) {
@@ -69,8 +73,8 @@ export function MoneyField(props: {
   }
 
   return (
-    <Field label={props.label}>
-      <span className="pl-3">Rp</span>
+    <Field label={props.label} dir="ltr">
+      <span className="pl-3">{props.sign ?? "Rp"}</span>
       <input
         inputMode="numeric"
         autoComplete="off"

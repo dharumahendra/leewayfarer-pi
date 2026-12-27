@@ -24,7 +24,7 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 
 ```text
 ┌──────────────────────────────┐
-│ Leewayfarer           ID | EN │
+│ Leewayfarer     [ Bahasa ▾ ] │
 │                              │
 │ Mau berangkat ke mana?       │
 │ [ Osaka            ▾ ]       │
@@ -51,9 +51,9 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 - **Harga tiket kosong**, karena kita belum punya sumber harganya. Selama kosong, target ditulis "belum termasuk tiket".
 - Pilihan gaya (hemat atau sedang) ada di samping kota.
 - Garis haluan: laut dari hari ini sampai tanggal berangkat, lalu daratan. Titiknya adalah hari tabungan tercapai, jadi titik di daratan berarti terlambat. Kalimat di bawahnya selalu mengatakan hal yang sama.
-- Bahasa awal mengikuti bahasa HP: Indonesia, selain itu Inggris.
+- Bahasa awal mengikuti bahasa HP kalau ada di 10 bahasa kita, selain itu Inggris. Arab dan Urdu ditulis dari kanan ke kiri, tetapi garis haluan tetap dari kiri ke kanan.
 - Angka berubah saat isian berubah. Tidak ada tombol "Hitung".
-- Rincian: tiket, biaya harian, biaya lain, cadangan. Semua bisa diubah dan ada sumbernya.
+- Rincian: biaya di sana, kurs, tiket, biaya lain, cadangan. Semua bisa diubah, dan setiap angka punya sumber atau tulisan "Isianmu". Mengganti kota atau gaya mengembalikan biaya harian ke angka kita.
 - Tombol simpan memicu login. Sampai T-31 selesai, tombolnya masih "Masuk dengan Pi" karena belum menyimpan apa pun. Di browser biasa, tombolnya menjadi **Buka di Pi Browser**.
 
 ## S-02. Rencana hari ini

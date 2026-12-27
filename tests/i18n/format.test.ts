@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CITIES } from "@/cities";
 import { CURRENCIES } from "@/currencies";
-import { formatDate, formatIdr, formatUnit, parseIdr } from "@/i18n/format";
+import { LOCALES } from "@/i18n";
+import { formatDate, formatDays, formatIdr, formatNumber, formatPeriod, formatUnit, parseAmount } from "@/i18n/format";
 
 describe("format", () => {
   it("writes rupiah the way each language separates thousands", () => {
@@ -15,13 +16,27 @@ describe("format", () => {
     expect(formatDate("en", "2026-12-27", false)).toBe("27 Dec");
   });
 
+  it("uses the plural of each language and always the digits 0-9", () => {
+    expect(formatDays("en", 1)).toBe("1 day");
+    expect(formatDays("id", 135)).toBe("135 hari");
+    for (const locale of LOCALES) {
+      expect(formatDays(locale, 135), locale).toContain("135");
+      expect(parseAmount(formatNumber(locale, 15_409_000)), locale).toBe(15_409_000);
+    }
+  });
+
+  it("writes the period of the data", () => {
+    expect(formatPeriod("en", "2025")).toBe("2025");
+    expect(formatPeriod("id", "2026-07/2026-09")).toBe("Jul 2026 – Sep 2026");
+  });
+
   it("names one unit of a currency", () => {
     expect(formatUnit("JPY")).toBe("¥1");
     expect(formatUnit("SGD")).toBe("SGD 1");
   });
 });
 
-describe("parseIdr", () => {
+describe("parseAmount", () => {
   it.each([
     ["2.000.000", 2_000_000],
     ["Rp2,000,000", 2_000_000],
@@ -29,7 +44,7 @@ describe("parseIdr", () => {
     ["abc", 0],
     ["-5000", 5_000],
     ["1234567890123456", 123_456_789_012],
-  ])("reads %j as %d", (text, value) => expect(parseIdr(text)).toBe(value));
+  ])("reads %j as %d", (text, value) => expect(parseAmount(text)).toBe(value));
 });
 
 it("has a rate for the currency of every city", () => {

@@ -40,7 +40,7 @@ Pemilik tugas ditulis di [13-team-workflow.md](13-team-workflow.md). Kemajuan di
 | T-20 | Modul hitungan dan tesnya | FR-PLN-02, 06 | Semua contoh di file 08 lulus |
 | T-21 | Data 10 kota dengan sumber | FR-PLN-01, 03 | Setiap kota punya tautan sumber dan tanggal. Yang tidak ada sumbernya dibuang |
 | T-22 | Ambil kurs dan harga Pi, simpan di database | FR-JOB-01, 02 | Tetap jalan saat sumbernya mati |
-| T-23 | Layar S-01 dalam dua bahasa | FR-PLN-01, FR-ACC-05 | Angka berubah saat diketik |
+| T-23 | Layar S-01, sekarang dalam 10 bahasa (D-26) | FR-PLN-01, FR-ACC-05 | Angka berubah saat diketik |
 | T-24 | Rincian biaya dan tombol perbarui kurs | FR-PLN-03, 04, 05 | |
 | T-25 | Bonus Pi | FR-PIB-01 s.d. 04 | |
 
@@ -96,7 +96,7 @@ Selesai kalau sepuluh tes pembayaran di file 11 lulus.
 |---|---|---|
 | T-70 | 3 sampai 5 orang mencoba | Empat pertanyaan di file 11 terjawab |
 | T-71 | Perbaiki yang membuat orang bingung | Tidak ada temuan besar yang tersisa |
-| T-72 | Periksa semua teks bahasa Inggris | |
+| T-72 | Periksa semua teks bahasa Inggris, dan minta penutur asli memeriksa bahasa lain | |
 | T-73 | Kebijakan privasi sesuai kenyataan | Halaman `/privacy` terbuka tanpa login |
 | T-74 | Logo dan warna | 1024 × 1024, lolos pedoman merek Pi |
 | T-75 | Daftar periksa listing dan keamanan | Semua tercentang |

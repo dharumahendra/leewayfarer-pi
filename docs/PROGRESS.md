@@ -39,7 +39,7 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [x] T-21 Data kota (6 dari 10, sisanya ditunda karena izin data)
 - [x] T-22 Kurs dan harga Pi
 - [~] T-23 Layar pertama (selesai di laptop, belum dilihat di HP)
-- [ ] T-24 Rincian biaya
+- [~] T-24 Rincian biaya (selesai di laptop, belum dilihat di HP)
 - [ ] T-25 Bonus Pi
 
 **Hari 3**
@@ -120,3 +120,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** T-21 selesai untuk enam kota: Tokyo, Osaka, Singapura, Hong Kong, Taipei, Sydney. Angkanya dari statistik resmi belanja turis (file 08 bagian 10). Bangkok, Seoul, Kuala Lumpur, dan Istanbul ditunda karena izin datanya. Perkiraan harga tiket masih kosong untuk semua kota. **Langkah berikutnya untuk kode:** T-22, butuh database Neon dari user.
 - **27 Des, malam:** kode T-22 selesai: tabel `fx_rates` dan `pi_prices`, `GET /api/rates/:currency`, `GET /api/pi-price`, dan `/api/health` dengan umur kurs. Sumber yang mati sudah dites dengan tiruan: angka terakhir tetap dipakai. Database Staging dibuat di Neon (Singapura, paket gratis) dan sudah tersambung ke Staging. **Langkah berikutnya untuk kode:** T-23.
 - **27 Des, malam:** T-23 selesai di laptop: layar pertama dalam dua bahasa, target berubah saat diketik, dan garis haluan menunjukkan lebih cepat atau lebih lambat. Dites di Chrome selebar 360 piksel, termasuk saat kurs gagal diambil. Harga tiket dibiarkan kosong karena belum ada sumbernya. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-24, termasuk sumber angka biaya kota yang wajib tampil.
+- **27 Des, malam:** T-24 selesai di laptop: rincian target, semua angka bisa diubah, sumber dan lisensi data kota tampil, dan tombol perbarui kurs. Aplikasi sekarang punya 10 bahasa (D-26). Harga tiket dari API gratis menjadi Q-17. **Menunggu:** deploy Staging, lalu dilihat di iPhone. **Langkah berikutnya untuk kode:** T-25.

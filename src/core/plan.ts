@@ -18,6 +18,22 @@ export function calculateTarget(cost: TripCost): number {
   return roundUpTo(base * (1 + cost.bufferPct / 100), 1_000);
 }
 
+export interface CostParts {
+  foreignIdr: number;
+  flightIdr: number;
+  otherIdr: number;
+  /** The buffer plus the rounding of the target, so the parts always add up. */
+  bufferIdr: number;
+  targetIdr: number;
+}
+
+export function calculateCostParts(cost: TripCost): CostParts {
+  const { flightIdr, otherIdr } = cost;
+  const targetIdr = calculateTarget(cost);
+  const foreignIdr = Math.round(cost.dailyCostForeign * cost.days * cost.rate);
+  return { foreignIdr, flightIdr, otherIdr, bufferIdr: targetIdr - foreignIdr - flightIdr - otherIdr, targetIdr };
+}
+
 export interface PlanInput {
   targetIdr: number;
   /** Opening savings plus every recorded deposit. */

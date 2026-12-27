@@ -73,7 +73,7 @@ leewayfarer/
 │  │  └─ db/                 skema dan migrasi Drizzle
 │  ├─ client/pi.ts           satu-satunya tempat memanggil window.Pi
 │  ├─ cities.ts, currencies.ts  daftar kota dan mata uang yang diterima
-│  └─ i18n/                  id.json dan en.json
+│  └─ i18n/                  satu file per bahasa, 10 bahasa
 ├─ scripts/daily.ts          tugas harian
 └─ tests/
 ```

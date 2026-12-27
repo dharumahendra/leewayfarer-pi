@@ -28,7 +28,7 @@ Tipe, lint, tes hitungan, tes API, build, dan pencarian pola kunci rahasia. Kode
 1. Syarat lulus kebutuhannya terpenuhi.
 2. Ada tes untuk hitungan dan pembayaran.
 3. Sudah dibuka di HP, bukan hanya di laptop.
-4. Teksnya ada dalam dua bahasa.
+4. Teksnya ada di semua bahasa (D-26).
 5. Dokumennya diperbarui.
 6. Dicentang di [PROGRESS.md](PROGRESS.md).
 
@@ -45,5 +45,5 @@ Tipe, lint, tes hitungan, tes API, build, dan pencarian pola kunci rahasia. Kode
 |---|---|
 | Dokumen dan obrolan tim | Indonesia |
 | Kode, nama cabang, pesan commit | Inggris |
-| Aplikasi | Indonesia dan Inggris |
+| Aplikasi | 10 bahasa (D-26) |
 | Video, deskripsi, dan submit | Inggris |

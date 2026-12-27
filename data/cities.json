@@ -1,7 +1,7 @@
 [
   {
     "id": "tokyo",
-    "name": { "id": "Tokyo", "en": "Tokyo" },
+    "name": { "id": "Tokyo", "en": "Tokyo", "zh": "东京", "hi": "टोक्यो", "es": "Tokio", "ar": "طوكيو", "fr": "Tokyo", "bn": "টোকিও", "pt": "Tóquio", "ur": "ٹوکیو" },
     "currency": "JPY",
     "dailyCost": { "hemat": 18700, "sedang": 30800 },
     "flightIdrEstimate": null,
@@ -19,7 +19,7 @@
   },
   {
     "id": "osaka",
-    "name": { "id": "Osaka", "en": "Osaka" },
+    "name": { "id": "Osaka", "en": "Osaka", "zh": "大阪", "hi": "ओसाका", "es": "Osaka", "ar": "أوساكا", "fr": "Osaka", "bn": "ওসাকা", "pt": "Osaka", "ur": "اوساکا" },
     "currency": "JPY",
     "dailyCost": { "hemat": 14600, "sedang": 25800 },
     "flightIdrEstimate": null,
@@ -37,7 +37,7 @@
   },
   {
     "id": "singapore",
-    "name": { "id": "Singapura", "en": "Singapore" },
+    "name": { "id": "Singapura", "en": "Singapore", "zh": "新加坡", "hi": "सिंगापुर", "es": "Singapur", "ar": "سنغافورة", "fr": "Singapour", "bn": "সিঙ্গাপুর", "pt": "Singapura", "ur": "سنگاپور" },
     "currency": "SGD",
     "dailyCost": { "hemat": 176, "sedang": 264 },
     "flightIdrEstimate": null,
@@ -67,7 +67,7 @@
   },
   {
     "id": "hong-kong",
-    "name": { "id": "Hong Kong", "en": "Hong Kong" },
+    "name": { "id": "Hong Kong", "en": "Hong Kong", "zh": "香港", "hi": "हांगकांग", "es": "Hong Kong", "ar": "هونغ كونغ", "fr": "Hong Kong", "bn": "হংকং", "pt": "Hong Kong", "ur": "ہانگ کانگ" },
     "currency": "HKD",
     "dailyCost": { "hemat": null, "sedang": 1780 },
     "flightIdrEstimate": null,
@@ -97,7 +97,7 @@
   },
   {
     "id": "taipei",
-    "name": { "id": "Taipei", "en": "Taipei" },
+    "name": { "id": "Taipei", "en": "Taipei", "zh": "台北", "hi": "ताइपे", "es": "Taipéi", "ar": "تايبيه", "fr": "Taipei", "bn": "তাইপেই", "pt": "Taipé", "ur": "تائی پے" },
     "currency": "TWD",
     "dailyCost": { "hemat": 4350, "sedang": 5930 },
     "flightIdrEstimate": null,
@@ -118,7 +118,7 @@
   },
   {
     "id": "sydney",
-    "name": { "id": "Sydney", "en": "Sydney" },
+    "name": { "id": "Sydney", "en": "Sydney", "zh": "悉尼", "hi": "सिडनी", "es": "Sídney", "ar": "سيدني", "fr": "Sydney", "bn": "সিডনি", "pt": "Sydney", "ur": "سڈنی" },
     "currency": "AUD",
     "dailyCost": { "hemat": null, "sedang": 157 },
     "flightIdrEstimate": null,

@@ -4,6 +4,7 @@ import { z } from "zod";
 import raw from "../../data/cities.json";
 import { roundUpTo } from "@/core/rounding";
 import en from "@/i18n/en.json";
+import { LOCALES } from "@/i18n";
 import id from "@/i18n/id.json";
 
 const isoDate = z.iso.date();
@@ -11,7 +12,7 @@ const link = z.url({ protocol: /^https$/ });
 
 const citySchema = z.strictObject({
   id: z.string().regex(/^[a-z]+(-[a-z]+)*$/),
-  name: z.strictObject({ id: z.string().min(1), en: z.string().min(1) }),
+  name: z.record(z.enum(LOCALES), z.string().min(1)),
   currency: z.string().regex(/^[A-Z]{3}$/),
   dailyCost: z.strictObject({
     hemat: z.number().int().positive().nullable(),

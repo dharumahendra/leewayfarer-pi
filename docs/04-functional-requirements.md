@@ -22,7 +22,7 @@ Prioritas: **Wajib** (tidak ada berarti tidak submit), **Penting** (dikerjakan s
 | FR-ACC-02 | Server memeriksa identitas ke Pi sebelum membuat sesi | Wajib | Token palsu ditolak dengan kode 401 |
 | FR-ACC-03 | Isian sebelum login ikut tersimpan setelah login | Wajib | User tidak perlu mengisi ulang |
 | FR-ACC-04 | User bisa menghapus akun dan datanya | Wajib | Setelah dihapus, tidak ada catatan keuangan yang tersisa di database |
-| FR-ACC-05 | Bahasa Indonesia dan Inggris bisa dipilih | Wajib | Semua layar tersedia dalam dua bahasa |
+| FR-ACC-05 | Sepuluh bahasa bisa dipilih: Indonesia, Inggris, Mandarin, Hindi, Spanyol, Arab, Prancis, Bengali, Portugis, Urdu | Wajib | Semua layar tersedia dalam semua bahasa itu |
 
 ## C. Setoran tabungan (SAV)
 

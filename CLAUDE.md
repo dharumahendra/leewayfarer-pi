@@ -16,7 +16,7 @@ Perencana tabungan ke luar negeri di Pi Network, untuk Pi Next Hackathon. Batas 
 - `Pi.authenticate` hanya dipanggil setelah user menekan tombol.
 - Bonus Pi tidak pernah mengurangi target, dan selalu disertai peringatan perkiraan.
 - Anggota grup hanya menerima persentase, tidak pernah rupiah.
-- Setiap teks ada di `src/i18n/id.json` dan `src/i18n/en.json`.
+- Setiap teks ada di semua file bahasa di `src/i18n/` (10 bahasa, D-26).
 - Ubah `docs/07-interfaces.md` sebelum mengubah bentuk API.
 - Setelah 2 Januari 2027 malam: hanya perbaikan, tanpa fitur baru.
 

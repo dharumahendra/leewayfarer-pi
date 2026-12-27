@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { isPiEnvironment, signIn } from "@/client/pi";
-import type { MessageKey } from "@/i18n";
+import type { MessageKey, Translate } from "@/i18n";
 
 type SignInState =
   | { step: "idle" }
@@ -9,7 +9,7 @@ type SignInState =
   | { step: "failed"; message: MessageKey };
 
 // T-31 turns this into "Save this trip". Until then it only signs in.
-export function SignIn({ t }: { t: (key: MessageKey, values?: Record<string, string>) => string }) {
+export function SignIn({ t }: { t: Translate }) {
   const [state, setState] = useState<SignInState>({ step: "idle" });
 
   async function handleSignIn() {

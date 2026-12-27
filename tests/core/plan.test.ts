@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, daysBetween, daysInMonth, jakartaDate } from "@/core/dates";
 import { calculatePiBonus } from "@/core/pi-bonus";
-import { calculatePercent, calculatePlan, calculateTarget, shouldSendRateAlert, simulateRate } from "@/core/plan";
+import { calculateCostParts, calculatePercent, calculatePlan, calculateTarget, shouldSendRateAlert, simulateRate } from "@/core/plan";
 
 // Example A in docs/08-calculation-rules.md.
 const cost = {
@@ -136,5 +136,27 @@ describe("dates", () => {
 
   it("rejects impossible dates", () => {
     expect(() => daysBetween("2027-02-30", "2027-03-01")).toThrow(RangeError);
+  });
+});
+
+describe("cost parts", () => {
+  const cost = { dailyCostForeign: 8_000, days: 5, rate: 113.76, flightIdr: 4_500_000, otherIdr: 473_000, bufferPct: 5 };
+
+  it("splits example A", () => {
+    expect(calculateCostParts(cost)).toEqual({
+      foreignIdr: 4_550_400,
+      flightIdr: 4_500_000,
+      otherIdr: 473_000,
+      bufferIdr: 476_600,
+      targetIdr: 10_000_000,
+    });
+  });
+
+  it.each([0, 5, 20])("always adds up to the target, with a buffer of %d%%", (bufferPct) => {
+    for (const rate of [113.76, 557.49, 14_180.333]) {
+      const parts = calculateCostParts({ ...cost, dailyCostForeign: 157, rate, bufferPct });
+      expect(parts.foreignIdr + parts.flightIdr + parts.otherIdr + parts.bufferIdr).toBe(parts.targetIdr);
+      expect(parts.bufferIdr).toBeGreaterThanOrEqual(0);
+    }
   });
 });

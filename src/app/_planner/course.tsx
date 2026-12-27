@@ -6,7 +6,7 @@ const LAND_MIN_PCT = 14;
 function Label({ at, children }: { at: number; children: string }) {
   const side = at > 50 ? { right: `${100 - at}%` } : { left: `${at}%` };
   return (
-    <span className="absolute whitespace-nowrap" style={side}>
+    <span dir="auto" className="absolute whitespace-nowrap" style={side}>
       {children}
     </span>
   );
@@ -20,7 +20,7 @@ export function Course(props: { daysLeft: number; daysToReach: number; departLab
   const slide = "motion-safe:transition-all motion-safe:duration-300";
 
   return (
-    <div aria-hidden className="flex flex-col gap-1">
+    <div aria-hidden dir="ltr" className="flex flex-col gap-1">
       <div className="relative h-6">
         <Label at={coast}>{props.departLabel}</Label>
       </div>
