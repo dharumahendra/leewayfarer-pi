@@ -1,0 +1,194 @@
+# 07. Antarmuka: API, layanan luar, dan database
+
+Ubah file ini **sebelum** mengubah kodenya.
+
+## Aturan umum API kita
+
+- Semua di bawah `/api`. Bentuk data JSON.
+- Rute berlogin membutuhkan header `Authorization: Bearer <sesi>`.
+- Rupiah dikirim sebagai bilangan bulat. Pi dikirim sebagai teks desimal, misalnya `"10"`.
+- Tanggal `YYYY-MM-DD` waktu Jakarta. Waktu lengkap memakai ISO 8601 UTC.
+- Bentuk error: `{ "error": { "code": "GROUP_FULL", "message": "..." } }`. Layar menerjemahkan dari `code`.
+
+| Kode HTTP | Arti |
+|---|---|
+| 400 | Isian salah |
+| 401 | Belum login atau sesi habis |
+| 402 | Butuh member |
+| 404 | Tidak ada, atau bukan milikmu |
+| 409 | Bentrok, misalnya grup penuh |
+| 429 | Terlalu sering |
+| 502 | Pi atau layanan luar gagal |
+
+## Rute tanpa login
+
+| Rute | Hasil |
+|---|---|
+| `GET /api/health` | Status aplikasi, database, dan umur kurs terakhir |
+| `GET /api/cities` | Daftar kota: nama, mata uang, biaya harian, sumber, tanggal |
+| `GET /api/rates/:currency` | `{ base, quote: "IDR", rate, date }` |
+| `GET /api/pi-price` | `{ idr, usd, fetchedAt, stale }` |
+| `GET /api/groups/:code` | `{ city, month, memberCount, full }`. Tanpa nama |
+| `GET /validation-key.txt` | Isi `PI_VALIDATION_KEY` sebagai teks polos |
+
+## Rute berlogin
+
+### Akun
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `POST /api/auth/pi` | `{ accessToken }` (tanpa sesi) | `{ session, user, membership }` |
+| `GET /api/me` | | `{ user, membership }` |
+| `PATCH /api/me` | `{ locale?, notifications? }` | `{ user }` |
+| `DELETE /api/me` | `{ confirm: true }` | 204 |
+
+`membership`: `{ status: "trial" | "active" | "expired" | "none", until }`
+
+### Perjalanan dan setoran
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `GET /api/trips` | | Daftar perjalanan beserta ringkasannya |
+| `POST /api/trips` | Lihat di bawah | Perjalanan baru. 402 kalau melebihi batas gratis |
+| `GET /api/trips/:id` | | Perjalanan, setoran, dan hasil hitungan |
+| `PATCH /api/trips/:id` | Bagian yang berubah | Perjalanan |
+| `DELETE /api/trips/:id` | | 204 |
+| `POST /api/trips/:id/refresh-rate` | | Perjalanan dengan kurs terbaru |
+| `GET /api/trips/:id/today` | | Batas belanja dan perkiraan. 402 kalau bukan member |
+| `POST /api/trips/:id/savings` | `{ amountIdr, date }` | Setoran dan ringkasan baru |
+| `PATCH` / `DELETE /api/savings/:id` | | Ringkasan baru |
+
+```json
+{
+  "cityId": "osaka",
+  "departDate": "2027-06-05",
+  "days": 5,
+  "dailyCostForeign": 8000,
+  "currency": "JPY",
+  "flightIdr": 4500000,
+  "otherIdr": 473000,
+  "bufferPct": 5,
+  "capacityIdrPerDay": 50000,
+  "openingSavedIdr": 2000000,
+  "piAmount": "500"
+}
+```
+
+### Catatan
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `GET /api/entries?month=2027-01` | | Catatan sebulan dan totalnya |
+| `POST /api/entries` | `{ items: [{ type, amountIdr, category, note, date }] }` | Catatan baru |
+| `PATCH` / `DELETE /api/entries/:id` | | |
+| `GET` / `POST /api/recurring` | `{ type, amountIdr, category, note, startMonth }` | |
+| `PATCH` / `DELETE /api/recurring/:id` | | |
+
+Teks `kopi 20rb` dibaca di HP oleh `core/quick-entry.ts`, lalu hasilnya yang dikirim.
+
+### Perjalanan bareng
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `POST /api/trips/:id/group` | | `{ code, inviteUrl }` |
+| `GET /api/groups/:id/progress` | | `[{ memberId, username, percent, behind, isMe }]` |
+| `POST /api/groups/:id/nudge` | `{ memberId }` | 204, atau 429 kalau sudah hari ini |
+| `DELETE /api/groups/:id/members/me` | | 204 |
+
+Bergabung tidak punya rute sendiri. Keanggotaan dibuat ketika pesanan `group_join` selesai.
+
+### Pembayaran
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `POST /api/orders` | `{ product: "member_30d" }` atau `{ product: "group_join", groupCode }` | `{ orderId, amount, memo, metadata }` |
+| `GET /api/orders` | | Riwayat pembayaran |
+| `POST /api/payments/approve` | `{ paymentId }` | 204 |
+| `POST /api/payments/complete` | `{ paymentId, txid }` | `{ membership }` atau `{ groupId }` |
+| `POST /api/payments/cancel` | `{ paymentId }` | 204 |
+| `POST /api/payments/incomplete` | `{ paymentId, txid? }` (**tanpa sesi**) | 204 |
+
+`incomplete` dipanggil Pi saat login sedang berjalan, jadi sesi belum ada. Server tidak memercayai isinya. Server mengambil data pembayaran itu dari Pi, mencocokkan dengan pesanan kita, lalu menyelesaikan atau membatalkannya.
+
+## Pi Platform API
+
+Alamat dasar `https://api.minepi.com/v2`. **Terbukti** dari dokumentasi Pi, 27 Desember 2026.
+
+| Panggilan | Header | Kapan |
+|---|---|---|
+| `GET /me` | `Authorization: Bearer <accessToken user>` | Login |
+| `GET /payments/{id}` | `Authorization: Key <PI_NETWORK_API_KEY>` | Sebelum menyetujui, dan saat memulihkan |
+| `POST /payments/{id}/approve` | sama | Setelah pesanan cocok |
+| `POST /payments/{id}/complete`, isi `{ txid }` | sama | Setelah user membayar |
+| `POST /payments/{id}/cancel` | sama | Pembayaran tertunda tanpa transaksi |
+| `POST /in_app_notifications/notify`, isi `{ notifications: [{ title, body, user_uid, subroute }] }` | sama | Notifikasi. Maksimal 256 per permintaan dan 48 per user per 24 jam |
+
+## Kurs: Frankfurter
+
+Gratis dan tanpa kunci. **Terbukti** dites 27 Desember 2026.
+
+```text
+GET https://api.frankfurter.dev/v2/rates?base=JPY&quotes=IDR
+[{"date":"2026-12-27","base":"JPY","quote":"IDR","rate":113.76}]
+```
+
+- Minta dengan `base` mata uang asing, bukan `base=IDR`, supaya angkanya tidak kehilangan ketelitian.
+- Pakai baris dengan `date` terbaru. Tanggalnya kadang satu hari di depan waktu Jakarta.
+- Mata uang yang sudah dites: JPY, KRW, SGD, MYR, THB, HKD, TWD, TRY, AUD, SAR, USD.
+- Riwayat: tambahkan `&from=2026-12-01&to=2026-12-27`.
+
+## Harga Pi: CoinGecko
+
+**Terbukti** dites tanpa kunci, 27 Desember 2026.
+
+```text
+GET https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=idr,usd&include_last_updated_at=true
+{"pi-network":{"idr":1050.04,"usd":0.056953,"last_updated_at":1798364490}}
+```
+
+- Diambil server, paling sering sekali per jam, lalu disimpan. HP tidak pernah memanggilnya langsung.
+- Wajib mencantumkan sumber, misalnya "Price data by CoinGecko".
+- **Belum jelas:** paket gratisnya tidak mencantumkan izin komersial, sedangkan paket berbayarnya mencantumkan. Lihat Q-07.
+
+## Biaya kota: `data/cities.json`
+
+Disusun sendiri. Tidak ada API gratis yang cocok (Numbeo mulai $260 per bulan).
+
+```json
+{
+  "id": "osaka",
+  "name": { "id": "Osaka", "en": "Osaka" },
+  "currency": "JPY",
+  "dailyCost": { "hemat": null, "sedang": null },
+  "flightIdrEstimate": null,
+  "sources": [{ "label": "", "url": "", "readOn": "" }]
+}
+```
+
+Daftar awal: Tokyo, Osaka, Seoul, Singapura, Kuala Lumpur, Bangkok, Hong Kong, Taipei, Istanbul, Sydney. **Kota tanpa sumber tidak boleh tampil.** Pengisiannya tugas T-21.
+
+## Database
+
+Kolom bertanda 🔒 dienkripsi.
+
+| Tabel | Kolom penting |
+|---|---|
+| `users` | `id`, `pi_uid` (unik), `username`, `locale`, `home_currency` (IDR), `notifications`, `trial_started_at`, `member_until`, `created_at` |
+| `trial_claims` | `uid_hmac` (unik), `trial_started_at`. Tetap ada setelah akun dihapus (D-24) |
+| `trips` | `id`, `user_id`, `city_id`, `city_name`, `currency`, `depart_date`, `days`, `daily_cost_foreign`, `flight_idr` 🔒, `other_idr` 🔒, `buffer_pct`, `capacity_idr` 🔒, `opening_saved_idr` 🔒, `pi_amount` 🔒, `rate_used`, `rate_date`, `alert_base_target` 🔒, `group_id`, `paid_via_group`, `created_at` |
+| `savings` | `id`, `trip_id`, `amount_idr` 🔒, `date` |
+| `entries` | `id`, `user_id`, `type` (masuk/keluar), `amount_idr` 🔒, `category`, `note` 🔒, `date` |
+| `recurring` | `id`, `user_id`, `type`, `amount_idr` 🔒, `category`, `note` 🔒, `start_month`, `end_month` |
+| `groups` | `id`, `code` (unik), `owner_id`, `city_id`, `depart_date`, `created_at` |
+| `group_members` | `group_id`, `user_id`, `trip_id`, `start_percent`, `joined_at` |
+| `nudges` | `group_id`, `from_user`, `to_user`, `date` (unik bersama) |
+| `orders` | `id`, `user_id`, `product`, `amount_pi`, `group_id`, `status`, `created_at`, `completed_at` |
+| `payments` | `payment_id` (unik), `order_id`, `txid`, `network`, `status`, `raw`, `updated_at` |
+| `fx_rates` | `base`, `quote`, `date` (unik bersama), `rate`, `fetched_at` |
+| `pi_prices` | `fetched_at`, `idr`, `usd` |
+| `job_runs` | `job`, `date` (unik bersama), `status`, `detail`, `started_at`, `finished_at` |
+| `notifications` | `user_id`, `kind`, `date` (unik bersama), `sent_at` |
+
+Karena jumlah uang dienkripsi, penjumlahan dilakukan di kode, bukan di SQL. Untuk satu user datanya kecil, jadi ini cukup.
+
+Saat akun dihapus: semua baris milik user dihapus, kecuali `orders`, `payments`, dan `trial_claims`. Pada `orders` dan `payments`, `user_id` dikosongkan, dan `user_uid` di kolom `raw` dibuang.

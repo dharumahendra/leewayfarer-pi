@@ -1,0 +1,65 @@
+# 15. Keputusan dan pertanyaan
+
+Cara pakai:
+
+- Keputusan baru: tambah baris `D-xx` beserta alasannya.
+- Mengubah keputusan: jangan dihapus. Tulis "diganti oleh D-xx".
+- Pertanyaan terjawab: tulis jawabannya dan tandai selesai.
+
+## Keputusan yang sudah disepakati
+
+| No | Keputusan | Alasan | Yang ditolak |
+|---|---|---|---|
+| D-01 | Aplikasi hanya menghitung, tidak menyimpan uang atau Pi | Tidak menanggung risiko uang orang, dan harga Pi sangat bergejolak | Menabung dalam Pi di aplikasi |
+| D-02 | Target selalu dari rupiah. Pi hanya bonus | Rencana aman walau Pi jatuh ke nol | Target dalam Pi |
+| D-03 | Member 30 hari dibayar dengan Pi | Memberi alasan membayar yang berulang | 1 Pi per perjalanan, 1 Pi per hari |
+| D-04 | Mencatat gratis dan riwayat tidak pernah dikunci | Pencatatan adalah kebiasaan yang ingin dibentuk. Aplikasi lain mendapat ulasan buruk karena mengunci riwayat | Mencatat hanya untuk member |
+| D-05 | Perjalanan bareng: 1 Pi untuk bergabung, kemajuan dalam persen | Pi dipakai di luar member, dan privasi terjaga | Menampilkan rupiah |
+| D-06 | Data harga dari API dan data yang disusun sendiri | Tidak ada waktu mengumpulkan data dari pengguna Pi | Data dari Pioneer |
+| D-07 | Fokus utama: target perjalanan, bukan pencatatan keuangan | Pencatatan akan berhadapan langsung dengan Pi Finance | Aplikasi keuangan lengkap |
+| D-08 | KYC diurus sendiri dan tidak dianggap halangan | Keputusan 27 Desember 2026 | |
+| D-21 | Nama aplikasi: Leewayfarer | Maknanya cocok dengan target yang mengikuti kurs dan ruang belanja harian. Tidak ditemukan produk dengan nama sama | Wayfarer dan Leeway (sudah dipakai aplikasi perjalanan dan anggaran), Air Finance, Roaster Fi, dan nama dengan kata "Pi" (dilarang pedoman merek Pi) |
+| D-22 | Deploy di Vercel dulu, dengan alamat `*.vercel.app`. Domain sendiri dibeli mendekati batas submit | Keputusan 27 Desember 2026. Lihat [hosting.md](hosting.md) untuk syarat paketnya | Railway (D-10) |
+| D-23 | Dikerjakan satu orang | Keputusan 27 Desember 2026 | |
+| D-24 | Hapus akun tidak mengulang masa coba. Server menyimpan sidik (HMAC) dari `pi_uid` dan tanggal masa cobanya, tanpa data lain | Pi tidak memberikan status KYC ke aplikasi, jadi `uid` satu-satunya penanda. `uid` berubah kalau user mencabut izin, jadi pencegahannya tidak sempurna | Memeriksa lewat KYC (tidak tersedia) |
+| D-25 | Repo GitHub publik sejak awal | Keputusan 27 Desember 2026 | Privat sampai submit |
+
+## Keputusan yang diusulkan di dokumen ini
+
+Berlaku sampai dibantah. Semuanya ditulis saat menyusun dokumen, 27 Desember 2026.
+
+| No | Keputusan | Alasan | Yang ditolak |
+|---|---|---|---|
+| **D-09** | **Catatan keuangan disimpan di server, dalam bentuk terenkripsi. Mengubah rencana awal yang ingin menyimpannya di HP** | Di iPhone, data di HP bisa hilang saat aplikasi ditutup (dokumentasi Pi dan WebKit). Ganti HP juga menghapus riwayat | Hanya di HP |
+| D-10 | Semua di-deploy di Railway. **Diganti oleh D-22** | Aplikasi, database, dan tugas harian di satu tempat. Paket gratis Vercel hanya untuk pemakaian non-komersial | Vercel, VPS |
+| D-11 | Satu proyek Next.js untuk tampilan dan API | Satu domain, satu deploy | Dua proyek |
+| D-12 | Empat fitur dari Money Lover diambil: catatan cepat, catatan rutin, batas belanja, perkiraan mundur. Ringkasan mingguan kalau sempat | Keempatnya langsung mendukung tanggal berangkat | Fitur Money Lover lainnya |
+| D-13 | User gratis memperbarui kurs dengan tombol, member otomatis | Semua orang merasakan inti produknya. Member membayar kemudahan | Kurs hanya untuk member |
+| D-14 | Harga awal 10 Pi per 30 hari, coba gratis 7 hari | Sekitar Rp10.500. Tebakan, diuji 3 Januari | 20 Pi |
+| D-15 | Dua bahasa, tetapi mata uang asal hanya rupiah | Juri membaca Inggris, user pertama di Indonesia | Banyak mata uang asal |
+| D-16 | Biaya kota disusun sendiri dan semua angkanya bisa diubah user | Tidak ada API gratis yang cocok | Numbeo, Amadeus |
+| D-17 | Harga tiket diisi user, dengan angka awal dari data kita | Data tiket gratis untuk rute Indonesia belum terbukti | Travelpayouts di versi pertama |
+| D-18 | Pembuat perjalanan bareng tidak membayar, hanya teman yang bergabung | Yang mengajak tidak perlu dihalangi | Semua membayar |
+| D-19 | Dua aplikasi Pi: Staging dan Production, dibuat di hari pertama | Tidak bisa diubah belakangan, dan dompet perlu waktu | Staging saja dulu |
+| D-20 | Aplikasi Pi, bukan SoloHost | Perjalanan bareng butuh banyak user, sedangkan SoloHost hanya bisa dibuka pemiliknya | SoloHost |
+
+## Pertanyaan terbuka
+
+| No | Pertanyaan | Kenapa penting | Cara menjawab | Paling lambat |
+|---|---|---|---|---|
+| Q-01 | Nama aplikasi | Dipakai di domain, logo, dan konsol | **Selesai:** Leewayfarer, lihat D-21 | 27 Des |
+| Q-02 | Apakah submit mensyaratkan aplikasi sudah **Listed**, KYC selesai, atau dompet disetujui? | Menentukan lanjut atau tidak | **Terjawab 27 Des** dari konsol: aplikasi Production sudah di-deploy, listing **sudah diajukan** (tidak perlu disetujui), dan tautan video tersimpan. Aturan listing Pi mewajibkan KYC selesai **sebelum** mengajukan listing. Dompet tidak disebut | 28 Des |
+| Q-03 | Berapa lama persetujuan dompet Production? | Pembayaran asli untuk video | Ajukan dan tanyakan | 28 Des |
+| Q-04 | Siapa yang KYC, dan apakah Fast Track cukup untuk developer? | Syarat listing | Coba, lalu lihat status di konsol | 28 Des |
+| Q-05 | Apakah alamat PiNet keluar tepat setelah verifikasi domain? | Syarat submit | T-11. Panduan terbaru menulis iya | 28 Des |
+| Q-06 | Seberapa sering user iPhone harus login ulang? | Kenyamanan harian | T-12 | 28 Des |
+| Q-07 | Apakah paket gratis CoinGecko boleh untuk aplikasi yang menerima bayaran? | Paket berbayarnya mencantumkan izin komersial, yang gratis tidak | Tanya dukungan CoinGecko. Kalau tidak boleh: user mengisi harga sendiri, atau cari sumber lain | 2 Jan |
+| Q-08 | Apakah orang mau membayar 10 Pi? | Belum pernah diuji | Uji 3 Januari | 3 Jan |
+| Q-09 | Siapa anggota tim dan berapa jam per hari? | Pembagian tugas | **Terjawab:** satu orang, lihat D-23. Jam per hari belum ditentukan | 28 Des |
+| Q-10 | Dari mana angka biaya harian setiap kota? | Kepercayaan pada target | T-21: situs pariwisata resmi, ditulis tanggal bacanya | 29 Des |
+| Q-11 | Nilai `sandbox` untuk Staging yang sudah di-deploy? | Login bisa gagal | T-10 dan T-11 | 28 Des |
+| Q-12 | Apakah tautan sumber ke CoinGecko melanggar aturan "jangan mengarahkan ke luar"? | Listing | Tanya di Discord Pi. Kemungkinan kecil dipermasalahkan | 3 Jan |
+| Q-13 | Berapa anggaran per bulan setelah lomba? | Railway berbayar | Diputuskan tim, lihat [hosting.md](hosting.md) | 10 Jan |
+| Q-14 | Domain Production yang dibeli? | Dibutuhkan T-14, dan sulit diganti setelah terdaftar di Pi | `leewayfarer.com`, `.app`, dan `.finance` kosong saat dicek 27 Desember 2026. **Sementara:** `leewayfarer.vercel.app` (D-22). Kriteria penilaian tidak menyebut domain. Kalau membeli, paling lambat sebelum listing diajukan, karena ganti domain berarti verifikasi ulang | 3 Jan |
+| Q-16 | Kalau user menghapus akun lalu mendaftar lagi, apakah ia mendapat masa coba baru? FR-MEM-01 menulis "sekali per akun", tetapi hapus akun membuang semua jejaknya | Masa coba bisa diulang terus | **Terjawab:** tidak boleh, lihat D-24 | 30 Des |
+| Q-15 | Apakah nama Leewayfarer bebas dari merek dagang orang lain? | Belum pernah dicek | Cari di pangkalan data merek DJKI dan USPTO | 4 Jan |

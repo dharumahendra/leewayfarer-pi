@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: only .env.example may be committed
+.env
+.env.*
+!.env.example
+
+# test output
+test-results/
+playwright-report/
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+{
+  "home.tagline": "How much should I put aside today so I can still leave on time?",
+  "home.mathOnly": "Your money stays in your own account. We only do the math.",
+  "signIn.button": "Sign in with Pi",
+  "signIn.loading": "Waiting for Pi…",
+  "signIn.done": "Hello, {username}.",
+  "signIn.failed": "Could not sign in. Please try again in a moment.",
+  "signIn.openInPiBrowser": "Open Leewayfarer in Pi Browser to sign in."
+}

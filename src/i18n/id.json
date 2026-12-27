@@ -1,0 +1,9 @@
+{
+  "home.tagline": "Berapa yang harus kusisihkan hari ini supaya tetap berangkat?",
+  "home.mathOnly": "Uangmu tetap di rekeningmu sendiri. Kami hanya menghitung.",
+  "signIn.button": "Masuk dengan Pi",
+  "signIn.loading": "Menunggu Pi…",
+  "signIn.done": "Halo, {username}.",
+  "signIn.failed": "Belum bisa masuk. Coba lagi sebentar lagi.",
+  "signIn.openInPiBrowser": "Buka Leewayfarer di Pi Browser untuk masuk."
+}

@@ -1,0 +1,108 @@
+# Kemajuan
+
+Satu tempat untuk melihat posisi proyek. Diperbarui setiap hari kerja.
+
+Terakhir diperbarui: 27 Desember 2026
+
+Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
+
+## Titik periksa
+
+| Tanggal | Yang harus sudah ada | Status |
+|---|---|---|
+| Sen 28 Des | Login, bayar Test Pi, dan PiNet terbukti jalan | belum |
+| Sel 29 Des, pagi | Keputusan lanjut atau berhenti | belum |
+| Jum 1 Jan | Inti selesai di HP sungguhan | belum |
+| Sab 2 Jan, malam | Fitur dibekukan | belum |
+| Min 3 Jan | 3 sampai 5 orang sudah mencoba | belum |
+| Sel 5 Jan, malam | Terkirim | belum |
+
+## Tugas
+
+**Hari 0**
+- [x] T-01 Nama
+- [ ] T-02 Akun Pi dan pendaftaran hackathon
+- [ ] T-03 KYC
+- [~] T-04 Repo, Vercel, domain
+- [x] T-05 Pindahkan folder
+
+**Hari 1**
+- [~] T-10 Rangka dan login di Sandbox
+- [ ] T-11 Deploy Staging dan PiNet
+- [ ] T-12 Uji Android dan iPhone
+- [ ] T-13 Pembayaran Test Pi pertama
+- [ ] T-14 Aplikasi Production dan pengajuan dompet
+- [x] T-15 Baca form submit
+
+**Hari 2**
+- [x] T-20 Modul hitungan
+- [ ] T-21 Data kota
+- [ ] T-22 Kurs dan harga Pi
+- [ ] T-23 Layar pertama
+- [ ] T-24 Rincian biaya
+- [ ] T-25 Bonus Pi
+
+**Hari 3**
+- [ ] T-30 Akun dan sesi
+- [ ] T-31 Simpan perjalanan
+- [ ] T-32 Setoran
+- [ ] T-33 Catatan cepat
+- [ ] T-34 Catatan rutin
+- [ ] T-35 Hapus akun
+
+**Hari 4**
+- [ ] T-40 Pesanan
+- [ ] T-41 Setujui dan selesaikan
+- [ ] T-42 Pembayaran tertunda
+- [ ] T-43 Layar member
+
+**Hari 5**
+- [ ] T-50 Batas belanja
+- [ ] T-51 Perkiraan mundur
+- [ ] T-52 Tugas harian
+
+**Hari 6**
+- [ ] T-53 Notifikasi
+- [ ] T-54 Simulasi dan perjalanan kedua
+- [ ] T-55 Kota lain
+- [ ] T-60 Buat grup
+- [ ] T-61 Bergabung
+- [ ] T-62 Kemajuan grup
+- [ ] T-63 Ingatkan teman
+
+**Hari 7**
+- [ ] T-70 Orang lain mencoba
+- [ ] T-71 Perbaikan
+- [ ] T-72 Bahasa Inggris
+- [ ] T-73 Kebijakan privasi
+- [ ] T-74 Logo dan warna
+- [ ] T-75 Daftar periksa
+
+**Hari 8 dan 9**
+- [ ] T-80 Production
+- [ ] T-81 Video
+- [ ] T-82 Gambar dan teks
+- [ ] T-83 Listing
+- [ ] T-84 Submit
+
+## Penghambat
+
+| Tanggal | Penghambat | Tugas | Siapa | Status |
+|---|---|---|---|---|
+| 27 Des | Nama belum dipilih | T-01 | | selesai: Leewayfarer |
+| 27 Des | KYC harus selesai sebelum listing diajukan, dan listing adalah syarat submit | T-03 | | terbuka |
+
+## Hasil pembuktian
+
+Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
+
+| Tanggal | Yang dites | Di mana | Hasil |
+|---|---|---|---|
+| 27 Des | Token palsu dikirim ke `POST /api/auth/pi` | Server production di laptop, Pi Platform asli | Ditolak dengan 401 |
+| 27 Des | Header `/` | Server production di laptop | `frame-ancestors` sesuai file 09, tanpa `X-Frame-Options` |
+
+## Catatan harian
+
+- **27 Des:** dokumen selesai ditulis dan nama dipilih: Leewayfarer.
+- **27 Des, malam:** dokumen dipindah ke `docs/` dan `CLAUDE.md` ke akar proyek. Repo Git lokal dibuat, belum ada commit dan belum ada di GitHub. T-20 selesai: semua contoh di file 08 menjadi tes. T-10 sebagian: rangka Next.js, header bingkai, `/validation-key.txt`, dan pemeriksaan token ke `GET /v2/me` sudah jalan di laptop. Yang tersisa: daftar aplikasi Staging, lalu login sungguhan di Sandbox.
+- **27 Des, malam:** repo publik dibuat di GitHub. Keputusan D-22 sampai D-25 dicatat: Vercel dulu, dikerjakan sendiri, masa coba tidak bisa diulang, repo publik. Syarat submit sudah dibaca (T-15).
