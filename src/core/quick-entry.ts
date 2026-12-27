@@ -1,4 +1,5 @@
 // docs/08-calculation-rules.md, section 9.
+import { toLatinDigits } from "./digits";
 
 export const CATEGORIES = [
   "food",
@@ -26,7 +27,7 @@ export type QuickEntry =
     }
   | { ok: false; text: string; reason: "missing_amount" | "too_large" };
 
-const SEPARATOR = /,\s+|;|\r?\n|\s+(?:dan|and)\s+/i;
+const SEPARATOR = /,\s+|[;،؛，、；]|\r?\n|\s+(?:dan|and)\s+/i;
 const AMOUNT = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)(?:\s*(ribu|rb|k|juta|jt)(?![a-z]))?/gi;
 const INCOME = /^\s*\+|\b(?:gaji|bonus|terima|masuk|salary|income)\b/i;
 
@@ -118,7 +119,7 @@ function parsePart(text: string): QuickEntry {
 }
 
 export function parseQuickEntry(input: string): QuickEntry[] {
-  return input
+  return toLatinDigits(input)
     .split(SEPARATOR)
     .map((part) => part.trim().replace(/,$/, ""))
     .filter((part) => part !== "")

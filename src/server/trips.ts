@@ -41,6 +41,25 @@ function toTrip(row: TripRow): Trip {
   };
 }
 
+function toColumns(id: string, input: TripInput, rate: FxRate & { base: Currency }) {
+  const hide = (column: string, value: number | string) => encrypt(String(value), place("trips", id, column));
+  return {
+    cityId: input.cityId,
+    currency: rate.base,
+    departDate: input.departDate,
+    days: input.days,
+    dailyCostForeign: input.dailyCostForeign,
+    flightIdr: hide("flightIdr", input.flightIdr),
+    otherIdr: hide("otherIdr", input.otherIdr),
+    bufferPct: input.bufferPct,
+    capacityIdr: hide("capacityIdr", input.capacityIdrPerDay),
+    openingSavedIdr: hide("openingSavedIdr", input.openingSavedIdr),
+    piAmount: hide("piAmount", input.piAmount),
+    rateUsed: rate.rate,
+    rateDate: rate.date,
+  };
+}
+
 function toSaving(row: SavingRow): Saving {
   return { id: row.id, amountIdr: Number(decrypt(row.amountIdr, place("savings", row.id, "amountIdr"))), date: row.date };
 }
@@ -63,26 +82,9 @@ export async function saveTrip(
     if (!canAddTrip(toAccount(user, now).membership, existing?.count ?? 0)) return null;
 
     const id = randomUUID();
-    const hide = (column: string, value: number | string) => encrypt(String(value), place("trips", id, column));
     const [row] = await tx
       .insert(trips)
-      .values({
-        id,
-        userId,
-        cityId: input.cityId,
-        currency: rate.base,
-        departDate: input.departDate,
-        days: input.days,
-        dailyCostForeign: input.dailyCostForeign,
-        flightIdr: hide("flightIdr", input.flightIdr),
-        otherIdr: hide("otherIdr", input.otherIdr),
-        bufferPct: input.bufferPct,
-        capacityIdr: hide("capacityIdr", input.capacityIdrPerDay),
-        openingSavedIdr: hide("openingSavedIdr", input.openingSavedIdr),
-        piAmount: hide("piAmount", input.piAmount),
-        rateUsed: rate.rate,
-        rateDate: rate.date,
-      })
+      .values({ id, userId, ...toColumns(id, input, rate) })
       .returning();
     if (!row) throw new Error("Trip was not stored");
 
@@ -91,12 +93,28 @@ export async function saveTrip(
   });
 }
 
+const own = (user: User, tripId: string) => and(eq(trips.id, tripId), eq(trips.userId, user.id));
+
+/** Replaces the whole plan. Savings stay. False when the trip is not theirs. */
+export async function updateTrip(
+  db: Database,
+  user: User,
+  tripId: string,
+  input: TripInput,
+  rate: FxRate & { base: Currency },
+): Promise<boolean> {
+  const values = toColumns(tripId, input, rate);
+  return (await db.update(trips).set(values).where(own(user, tripId)).returning({ id: trips.id })).length > 0;
+}
+
+/** Deletes the trip with its savings. False when the trip is not theirs. */
+export async function deleteTrip(db: Database, user: User, tripId: string): Promise<boolean> {
+  return (await db.delete(trips).where(own(user, tripId)).returning({ id: trips.id })).length > 0;
+}
+
 /** The trip row, or null when it does not exist or belongs to someone else. */
 async function findTrip(db: Database, user: User, tripId: string): Promise<TripRow | null> {
-  const [row] = await db
-    .select()
-    .from(trips)
-    .where(and(eq(trips.id, tripId), eq(trips.userId, user.id)));
+  const [row] = await db.select().from(trips).where(own(user, tripId));
   return row ?? null;
 }
 
@@ -151,7 +169,7 @@ export async function setTripRate(db: Database, user: User, tripId: string, rate
   const changed = await db
     .update(trips)
     .set({ rateUsed: rate.rate, rateDate: rate.date })
-    .where(and(eq(trips.id, tripId), eq(trips.userId, user.id), eq(trips.currency, rate.base as Currency)))
+    .where(and(own(user, tripId), eq(trips.currency, rate.base as Currency)))
     .returning({ id: trips.id });
   return changed.length > 0;
 }

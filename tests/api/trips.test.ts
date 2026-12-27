@@ -6,7 +6,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, PATCH } from "@/app/api/savings/[id]/route";
 import { POST as REFRESH } from "@/app/api/trips/[id]/refresh-rate/route";
-import { GET as GET_TRIP } from "@/app/api/trips/[id]/route";
+import { DELETE as DELETE_TRIP, GET as GET_TRIP, PATCH as EDIT_TRIP } from "@/app/api/trips/[id]/route";
 import { POST as ADD_SAVING } from "@/app/api/trips/[id]/savings/route";
 import { GET, POST } from "@/app/api/trips/route";
 import { addDays, DAY_MS, jakartaDate } from "@/core/dates";
@@ -301,6 +301,52 @@ describe("trip summary and savings", () => {
       targetIdr: 10_239_000,
       trip: { rate: 119.448, rateDate: "2026-12-28" },
     });
+  });
+});
+
+describe("changing and deleting a trip", () => {
+  it("replaces the plan, takes the latest rate, and keeps the savings", async () => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    await call(ADD_SAVING, session, tripId, { amountIdr: 1_000_000, date: today });
+    await db
+      .insert(schema.fxRates)
+      .values({ base: "TWD", quote: "IDR", date: "2026-12-28", rate: 560, fetchedAt: new Date() });
+
+    const input = { ...osaka, cityId: "taipei", days: 3, dailyCostForeign: 1_000, openingSavedIdr: 0, piAmount: "0" };
+    const detail = await detailOf(call(EDIT_TRIP, session, tripId, input));
+    expect(detail).toMatchObject({ trip: { ...input, id: tripId, currency: "TWD", rate: 560 }, savedIdr: 1_000_000 });
+    expect(await detailOf(call(GET_TRIP, session, tripId))).toEqual(detail);
+  });
+
+  it("answers 400 for a wrong plan and changes nothing", async () => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    expect((await call(EDIT_TRIP, session, tripId, { ...osaka, departDate: today })).status).toBe(400);
+    expect((await detailOf(call(GET_TRIP, session, tripId))).trip).toMatchObject(osaka);
+  });
+
+  it("deletes the trip with its savings, which frees the one free place", async () => {
+    const session = await newSession();
+    const tripId = await newTrip(session);
+    await call(ADD_SAVING, session, tripId, { amountIdr: 1_000, date: today });
+    await setTrialStart(8);
+    expect((await save(session)).status).toBe(402);
+    expect((await call(DELETE_TRIP, session, tripId)).status).toBe(204);
+    expect(await db.select().from(schema.savings)).toEqual([]);
+    expect((await call(GET_TRIP, session, tripId)).status).toBe(404);
+    expect(await (await save(session)).json()).toMatchObject({ membership: { status: "expired" } });
+  });
+
+  it("refuses another user, a missing session, and an id that is not one", async () => {
+    const tripId = await newTrip(await newSession("u-1"));
+    const budi = await newSession("u-2");
+    for (const route of [EDIT_TRIP, DELETE_TRIP]) {
+      expect((await call(route, budi, tripId, osaka)).status).toBe(404);
+      expect((await call(route, budi, "nonsense", osaka)).status).toBe(404);
+      expect((await call(route, null, tripId, osaka)).status).toBe(401);
+    }
+    expect(await db.select().from(schema.trips)).toHaveLength(1);
   });
 });
 

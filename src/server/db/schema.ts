@@ -1,5 +1,6 @@
 // Tables are added with the task that needs them. The full list is in docs/07-interfaces.md.
 import { boolean, date, index, integer, numeric, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { Category } from "@/core/quick-entry";
 import type { Currency } from "@/currencies";
 
 export const users = pgTable("users", {
@@ -59,6 +60,24 @@ export const savings = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.tripId)],
+);
+
+/** Only src/server/entries.ts reads and writes these. Amount and note are encrypted. */
+export const entries = pgTable(
+  "entries",
+  {
+    id: uuid().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text().$type<"income" | "expense">().notNull(),
+    amountIdr: text("amount_idr").notNull(),
+    category: text().$type<Category>().notNull(),
+    note: text().notNull(),
+    date: date({ mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index().on(table.userId, table.date)],
 );
 
 export const rateLimits = pgTable("rate_limits", {

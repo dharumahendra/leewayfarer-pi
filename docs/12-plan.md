@@ -54,6 +54,7 @@ Pemilik tugas ditulis di [13-team-workflow.md](13-team-workflow.md). Kemajuan di
 | T-33 | Catatan cepat | FR-LOG-01, 02 |
 | T-34 | Catatan rutin dan daftar bulanan | FR-LOG-03 s.d. 05 |
 | T-35 | Hapus akun | FR-ACC-04 |
+| T-36 | Ubah dan hapus perjalanan | FR-PLN-08 |
 
 ## Hari 4: Kamis, 31 Desember. Pembayaran
 

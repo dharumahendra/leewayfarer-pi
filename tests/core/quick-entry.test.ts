@@ -66,6 +66,14 @@ describe("quick entry", () => {
     expect(parseQuickEntry("   ")).toEqual([]);
   });
 
+  it("reads the digits and commas of every keyboard we support", () => {
+    const amounts = (text: string) => parseQuickEntry(text).map((entry) => entry.ok && [entry.note, entry.amountIdr]);
+    expect(amounts("قهوة ٢٠٠٠٠، غداء ٣٥٠٠٠")).toEqual([["قهوة", 20_000], ["غداء", 35_000]]);
+    expect(amounts("چائے ۲۰k؛ کھانا ۳۵k")).toEqual([["چائے", 20_000], ["کھانا", 35_000]]);
+    expect(amounts("咖啡２０k，午饭35k、水5k")).toEqual([["咖啡", 20_000], ["午饭", 35_000], ["水", 5_000]]);
+    expect(amounts("चाय २०k, কফি ৩৫k")).toEqual([["चाय", 20_000], ["কফি", 35_000]]);
+  });
+
   it("matches category words whole and falls back to other", () => {
     expect(parseQuickEntry("hadiah 50rb")).toMatchObject([{ category: "other" }]);
     expect(parseQuickEntry("airdrop 50rb")).toMatchObject([{ category: "other" }]);

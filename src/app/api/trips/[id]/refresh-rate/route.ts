@@ -1,7 +1,8 @@
 import { errorResponse } from "@/server/http";
 import { getRate } from "@/server/rates";
-import { notFound, tripResponse, withUserAndId, type IdContext } from "@/server/trip-routes";
+import { tripResponse } from "@/server/trip-routes";
 import { getTripCurrency, setTripRate } from "@/server/trips";
+import { notFound, withUserAndId, type IdContext } from "@/server/user-routes";
 
 export async function POST(request: Request, context: IdContext): Promise<Response> {
   return withUserAndId(request, context, async (db, user, tripId) => {

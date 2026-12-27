@@ -167,7 +167,9 @@ User yang tidak aktif boleh punya 1 perjalanan. User yang aktif, termasuk di mas
 
 ## 9. Membaca catatan cepat
 
-Bagian dipisah oleh koma yang diikuti spasi, titik koma, baris baru, atau kata "dan" / "and".
+Bagian dipisah oleh koma yang diikuti spasi, titik koma, baris baru, atau kata "dan" / "and". Koma dan titik koma Arab dan Mandarin (`،` `؛` `，` `、` `；`) juga memisahkan, dengan atau tanpa spasi.
+
+Angka dari papan ketik Arab, Urdu, Hindi, Bengali, dan Mandarin dibaca sebagai 0 sampai 9. Ini berlaku untuk semua kolom jumlah.
 
 | Ditulis | Dibaca |
 |---|---|

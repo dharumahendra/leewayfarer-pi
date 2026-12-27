@@ -1,34 +1,50 @@
-// What the trip and savings routes share: who is asking, which id, and the answer with a fresh summary.
+// What the trip and savings routes share: reading the body, and the answer with a fresh summary.
 import { z } from "zod";
+import { CITIES } from "@/cities";
 import { jakartaDate } from "@/core/dates";
-import { MAX_AMOUNT, type SavingInput } from "@/trip";
-import { currentUser, type User } from "./accounts";
-import { getDb, type Database } from "./db";
+import type { Currency } from "@/currencies";
+import { MAX_AMOUNT, MAX_BUFFER_PCT, MAX_DAYS, type SavingInput, type TripInput } from "@/trip";
+import type { User } from "./accounts";
+import type { Database } from "./db";
 import { errorResponse } from "./http";
+import { getRate, type FxRate } from "./rates";
 import { readTrip } from "./trips";
-
-export interface IdContext {
-  params: Promise<{ id: string }>;
-}
-
-export const notFound = () => errorResponse("NOT_FOUND", "Not found in your account");
-
-/** Runs `handle` for the signed-in user. An id that cannot exist is answered like one that does not. */
-export async function withUserAndId(
-  request: Request,
-  context: IdContext,
-  handle: (db: Database, user: User, id: string) => Promise<Response>,
-): Promise<Response> {
-  const db = getDb();
-  const user = await currentUser(db, request);
-  if (!user) return errorResponse("UNAUTHORIZED", "Sign in first");
-  const id = z.uuid().safeParse((await context.params).id);
-  return id.success ? handle(db, user, id.data) : notFound();
-}
+import { notFound } from "./user-routes";
 
 export async function tripResponse(db: Database, user: User, tripId: string, status = 200): Promise<Response> {
   const detail = await readTrip(db, user, tripId);
   return detail ? Response.json(detail, { status }) : notFound();
+}
+
+const idr = z.int().min(0).max(MAX_AMOUNT);
+const tripSchema = z.object({
+  cityId: z.string().refine((id) => CITIES.some((city) => city.id === id)),
+  departDate: z.iso.date().refine((date) => date > jakartaDate(new Date())),
+  days: z.int().min(1).max(MAX_DAYS),
+  dailyCostForeign: z.number().min(0).max(MAX_AMOUNT),
+  flightIdr: idr,
+  otherIdr: idr,
+  bufferPct: z.int().min(0).max(MAX_BUFFER_PCT),
+  capacityIdrPerDay: idr,
+  openingSavedIdr: idr,
+  piAmount: z.string().regex(/^\d{1,16}(\.\d{1,7})?$/),
+}) satisfies z.ZodType<TripInput>;
+
+/** Reads a trip from the body and adds the latest rate of its city, or answers what is wrong. */
+export async function parseTrip(
+  db: Database,
+  request: Request,
+): Promise<{ input: TripInput; rate: FxRate & { base: Currency } } | Response> {
+  const body = tripSchema.safeParse(await request.json().catch(() => null));
+  if (!body.success) {
+    // Names of the fields only. The values are private.
+    const fields = [...new Set(body.error.issues.map((issue) => issue.path[0] ?? "body"))].join(", ");
+    return errorResponse("INVALID_INPUT", `Check these fields: ${fields}`);
+  }
+  const { currency } = CITIES.find((city) => city.id === body.data.cityId)!;
+  const rate = await getRate(db, currency);
+  if (!rate) return errorResponse("SOURCE_UNAVAILABLE", "No exchange rate yet. Try again.");
+  return { input: body.data, rate: { ...rate, base: currency } };
 }
 
 const savingSchema = z.object({

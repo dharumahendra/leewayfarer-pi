@@ -1,94 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CITIES } from "@/cities";
-import { ApiError, isSignedIn, signInOrExplain } from "@/client/session";
+import { ApiError, signInOrExplain } from "@/client/session";
 import { addSaving, changeSaving, deleteSaving, fetchTrip, refreshTripRate } from "@/client/trips";
 import { daysBetween, jakartaDate } from "@/core/dates";
-import { translate, type MessageKey, type Translate } from "@/i18n";
+import { translate, type Locale, type MessageKey, type Translate } from "@/i18n";
 import { formatDate, formatDays, formatIdr, formatNumber, formatUnit } from "@/i18n/format";
 import type { TripDetail } from "@/trip";
 import { BonusBox } from "../../_ui/bonus-box";
+import { Gate } from "../../_ui/gate";
 import { useLocale } from "../../_ui/locale";
 import { Screen } from "../../_ui/screen";
+import { rememberTrip, Tabs } from "../../_ui/tabs";
+import { EditTrip } from "./edit-trip";
 import { Progress } from "./progress";
 import { SavingForm } from "./saving-form";
 
 const loadProblem = (error: unknown): MessageKey =>
   error instanceof ApiError && error.status === 404 ? "trip.notFound" : "trip.loadFailed";
 
-/** S-02. After opening the address directly there is no session yet, so it starts with a sign-in button. */
+/** S-02. */
 export function TripScreen({ id }: { id: string }) {
   const locale = useLocale();
   const t: Translate = (key, values) => translate(locale, key, values);
-  const [detail, setDetail] = useState<TripDetail | null>(null);
-  const [loading, setLoading] = useState(isSignedIn);
-  const [problem, setProblem] = useState<MessageKey | null>(null);
-
-  useEffect(() => {
-    if (!isSignedIn()) return;
-    let ignore = false;
-    fetchTrip(id)
-      .then(
-        (loaded) => !ignore && setDetail(loaded),
-        (error: unknown) => !ignore && setProblem(loadProblem(error)),
-      )
-      .finally(() => !ignore && setLoading(false));
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
-
-  async function handleOpen() {
-    setLoading(true);
-    setProblem(null);
-    const refused = await signInOrExplain();
-    if (refused) {
-      setProblem(refused);
-    } else {
-      await fetchTrip(id).then(setDetail, (error: unknown) => setProblem(loadProblem(error)));
-    }
-    setLoading(false);
-  }
-
-  if (detail) {
-    return (
-      <Screen locale={locale}>
-        <Trip locale={locale} t={t} detail={detail} onChange={setDetail} />
-      </Screen>
-    );
-  }
-
+  const load = useCallback(() => fetchTrip(id), [id]);
   return (
-    <Screen locale={locale}>
-      <section className="flex flex-col items-start gap-4 px-4 py-6">
-        <p role="status">{t(loading ? "trip.loading" : (problem ?? "trip.signIn"))}</p>
-        {!loading && problem !== "trip.notFound" && (
-          <button
-            type="button"
-            onClick={handleOpen}
-            className="min-h-12 rounded-md bg-deep px-4 py-2 font-semibold text-white"
-          >
-            {t(problem === "trip.loadFailed" ? "rate.retry" : "trip.signInButton")}
-          </button>
-        )}
-        {!loading && <NewTripLink t={t} />}
-      </section>
-    </Screen>
-  );
-}
-
-function NewTripLink({ t }: { t: Translate }) {
-  return (
-    <Link href="/" className="min-h-11 content-center underline underline-offset-4">
-      {t("trip.new")}
-    </Link>
+    <Gate
+      locale={locale}
+      t={t}
+      texts={{ signIn: "trip.signIn", loading: "trip.loading" }}
+      load={load}
+      explain={loadProblem}
+    >
+      {(detail, setDetail) => <Trip locale={locale} t={t} detail={detail} onChange={setDetail} />}
+    </Gate>
   );
 }
 
 function Trip(props: {
-  locale: ReturnType<typeof useLocale>;
+  locale: Locale;
   t: Translate;
   detail: TripDetail;
   onChange: (detail: TripDetail) => void;
@@ -96,9 +48,17 @@ function Trip(props: {
   const { locale, t, detail } = props;
   const { trip, plan, today } = detail;
   const idr = (value: number) => formatIdr(locale, value);
+  const [planOpen, setPlanOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [rateStep, setRateStep] = useState<MessageKey | "refreshing" | null>(null);
+
+  useEffect(() => rememberTrip(trip.id), [trip.id]);
+
+  function showPlan(open: boolean) {
+    setPlanOpen(open);
+    window.scrollTo(0, 0);
+  }
 
   /** Every change answers with the whole new summary, so the numbers move without loading the page again. */
   async function change(request: () => Promise<TripDetail>, failed: MessageKey): Promise<MessageKey | null> {
@@ -148,8 +108,24 @@ function Trip(props: {
     );
   }
 
+  if (planOpen) {
+    return (
+      <EditTrip
+        locale={locale}
+        t={t}
+        detail={detail}
+        onSaved={(saved) => {
+          props.onChange(saved);
+          setRateStep(null);
+          showPlan(false);
+        }}
+        onCancel={() => showPlan(false)}
+      />
+    );
+  }
+
   return (
-    <>
+    <Screen locale={locale}>
       <section className="px-4 pt-2 pb-5">
         <h1 className="text-[1.75rem] leading-tight font-bold">{city}</h1>
         <p>
@@ -267,8 +243,14 @@ function Trip(props: {
           <p>{t("save.trial", { date: formatDate(locale, jakartaDate(new Date(until))) })}</p>
         )}
         <p>{t("home.mathOnly")}</p>
-        <NewTripLink t={t} />
+        <button type="button" onClick={() => showPlan(true)} className="min-h-11 underline underline-offset-4">
+          {t("edit.open")}
+        </button>
+        <Link href="/" className="min-h-11 content-center underline underline-offset-4">
+          {t("trip.new")}
+        </Link>
       </footer>
-    </>
+      <Tabs t={t} current="trip" />
+    </Screen>
   );
 }

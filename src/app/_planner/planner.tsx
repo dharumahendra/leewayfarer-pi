@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CITIES, type CostLevel } from "@/cities";
 import { addDays, daysBetween, jakartaDate, type IsoDate } from "@/core/dates";
 import { calculateCostParts, calculatePlan, calculateRemaining } from "@/core/plan";
 import { translate, type MessageKey, type Translate } from "@/i18n";
 import { formatDate, formatDays, formatIdr, formatUnit, parseDecimal } from "@/i18n/format";
-import { DEFAULT_BUFFER_PCT, MAX_DAYS, type TripInput } from "@/trip";
+import { DEFAULT_BUFFER_PCT, MAX_DAYS, type Trip, type TripInput } from "@/trip";
 import { Course } from "../_ui/course";
 import { DateField, MoneyField, SelectField, StepperField } from "../_ui/fields";
 import { useLocale } from "../_ui/locale";
@@ -36,10 +36,37 @@ const never = () => () => {};
 // The page is prerendered, so anything that depends on the visitor is read only in the browser.
 const useToday = () => useSyncExternalStore(never, () => jakartaDate(new Date()), () => null);
 
-export function Planner() {
+export interface Editing {
+  trip: Trip;
+  /** Recorded deposits. They count, but are changed on the trip screen. */
+  depositsIdr: number;
+  renderActions: (trip: TripInput | null) => ReactNode;
+}
+
+function fromTrip(trip: Trip): typeof SAMPLE {
+  const daily = trip.dailyCostForeign;
+  const ours = CITIES.find((city) => city.id === trip.cityId)?.dailyCost;
+  const level: CostLevel = ours?.hemat === daily ? "hemat" : "sedang";
+  return {
+    cityId: trip.cityId,
+    level,
+    departDate: trip.departDate,
+    days: trip.days,
+    dailyCostForeign: ours?.[level] === daily ? null : daily,
+    flightIdr: trip.flightIdr,
+    otherIdr: trip.otherIdr,
+    bufferPct: trip.bufferPct,
+    capacityIdr: trip.capacityIdrPerDay,
+    savedIdr: trip.openingSavedIdr,
+    piAmount: Number(trip.piAmount) > 0 ? trip.piAmount.replace(/\.?0+$/, "") : "",
+  };
+}
+
+/** S-01, and the same form again to change a saved trip. */
+export function Planner({ editing }: { editing?: Editing }) {
   const today = useToday();
   const locale = useLocale();
-  const [trip, setTrip] = useState(SAMPLE);
+  const [trip, setTrip] = useState(() => (editing ? fromTrip(editing.trip) : SAMPLE));
   const [detailOpen, setDetailOpen] = useState(false);
 
   const t: Translate = (key, values) => translate(locale, key, values);
@@ -53,6 +80,7 @@ export function Planner() {
   const departDate = trip.departDate ?? (today ? addDays(today, SAMPLE_DAYS_AHEAD) : "");
   const { rate, failed, retry, refresh, refreshStep } = useRate(city.currency);
   const dailyCost = trip.dailyCostForeign ?? city.dailyCost[level] ?? city.dailyCost.sedang;
+  const savedIdr = trip.savedIdr + (editing?.depositsIdr ?? 0);
   const parts =
     rate &&
     calculateCostParts({
@@ -115,7 +143,7 @@ export function Planner() {
     if (!departDate || daysBetween(todayDate, departDate) <= 0) return <p>{t("plan.datePassed")}</p>;
     const plan = calculatePlan({
       targetIdr,
-      savedIdr: trip.savedIdr,
+      savedIdr,
       capacityIdrPerDay: trip.capacityIdr,
       today: todayDate,
       departDate,
@@ -149,8 +177,8 @@ export function Planner() {
   return (
     <Screen locale={locale}>
       <section className="flex flex-col gap-4 px-4 pt-2 pb-6">
-        <h1 className="text-[1.75rem] leading-tight font-bold">{t("home.question")}</h1>
-        <p>{t("home.sample")}</p>
+        <h1 className="text-[1.75rem] leading-tight font-bold">{t(editing ? "edit.open" : "home.question")}</h1>
+        <p>{t(editing ? "edit.hint" : "home.sample")}</p>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4">
           <SelectField
             label={t("field.city")}
@@ -187,7 +215,7 @@ export function Planner() {
             onChange={(capacityIdr) => change({ capacityIdr })}
           />
           <MoneyField
-            label={t("field.saved")}
+            label={t(editing ? "saving.opening" : "field.saved")}
             value={trip.savedIdr}
             locale={locale}
             onChange={(savedIdr) => change({ savedIdr })}
@@ -224,18 +252,14 @@ export function Planner() {
         locale={locale}
         t={t}
         amountText={trip.piAmount}
-        remainingIdr={parts ? calculateRemaining(parts.targetIdr, trip.savedIdr) : null}
+        remainingIdr={parts ? calculateRemaining(parts.targetIdr, savedIdr) : null}
         capacityIdrPerDay={trip.capacityIdr}
         onChange={(piAmount) => change({ piAmount })}
       />
 
       <footer className="flex flex-col gap-4 px-4 py-6">
         <p>{t("home.mathOnly")}</p>
-        <SaveTrip
-          locale={locale}
-          t={t}
-          trip={toSave}
-        />
+        {editing ? editing.renderActions(toSave) : <SaveTrip locale={locale} t={t} trip={toSave} />}
       </footer>
     </Screen>
   );

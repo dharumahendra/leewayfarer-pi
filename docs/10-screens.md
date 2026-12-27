@@ -4,7 +4,7 @@ Rancangan isi dan perilaku, bukan desain akhir. Semua layar dirancang untuk leba
 
 ## Navigasi
 
-Tiga tab di bawah: **Rencana**, **Catatan**, **Teman**. Pengaturan dibuka dari ikon di pojok kanan atas.
+Tiga tab di bawah: **Rencana**, **Catatan**, **Teman**. Tabnya ada di S-02 dan S-03, dan **Teman** muncul setelah T-60. **Rencana** membuka perjalanan yang terakhir dilihat. Pengaturan dibuka dari ikon di pojok kanan atas.
 
 | No | Layar | Tanpa login | Alamat |
 |---|---|---|---|
@@ -92,6 +92,7 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 | Belum ada pemasukan rutin | "Isi gajimu dulu supaya batas belanja bisa dihitung" |
 | Catatan kurang dari 7 hari | "Catat 4 hari lagi untuk melihat perkiraan" |
 | Target tercapai | Ucapan singkat dan tautan membuat perjalanan baru |
+| **Ubah perjalanan** | Formulir S-01 yang sudah terisi. Menyimpan juga memakai kurs terbaru, dan setoran tidak berubah. Hapus ditanya dulu di layar, tanpa dialog browser |
 | Tanggal berangkat hari ini atau sudah lewat | "Tanggal berangkatmu sudah tiba atau lewat." |
 | Sudah menabung hari ini | Jumlah yang dicatat hari ini ditulis di bawah angka hari ini |
 | Alamat dibuka langsung, atau sesi hilang | Tombol masuk dengan Pi, lalu perjalanannya terbuka |
@@ -119,6 +120,8 @@ Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum dita
 ```
 
 - Kolom isian langsung aktif saat layar dibuka.
+- Batalkan tetap ada sampai catatan berikutnya ditulis. Yang tidak terbaca tetap di kolom isian, beserta alasannya. Jumlah yang ditebak ribuan diberi tanda "cek lagi".
+- Total, bulan lain, dan catatan rutin dikerjakan di T-34.
 - Bulan lama selalu bisa dibuka, member atau bukan.
 
 ## S-04. Member

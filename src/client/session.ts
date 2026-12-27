@@ -40,5 +40,5 @@ export async function callApi<T>(method: "GET" | "POST" | "PATCH" | "DELETE", pa
   });
   if (response.status === 401) session = null;
   if (!response.ok) throw new ApiError(response.status, path);
-  return response.json();
+  return response.status === 204 ? (undefined as T) : response.json();
 }

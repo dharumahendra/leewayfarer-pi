@@ -13,6 +13,7 @@ Prioritas: **Wajib** (tidak ada berarti tidak submit), **Penting** (dikerjakan s
 | FR-PLN-05 | User gratis memperbarui kurs dengan menekan tombol | Wajib | Tanggal kurs dan target berubah setelah ditekan |
 | FR-PLN-06 | Aplikasi menampilkan setoran harian yang dibutuhkan dan perkiraan tanggal tercapai | Wajib | Terlihat selisih harinya dengan tanggal berangkat |
 | FR-PLN-07 | Pilihan "Kota lain" dengan mata uang dan biaya yang diisi sendiri | Penting | Kota di luar daftar bisa disimpan |
+| FR-PLN-08 | Perjalanan yang tersimpan bisa diubah dan dihapus | Wajib | Setoran tetap ada setelah perjalanan diubah. Penghapusan ditanya dulu |
 
 ## B. Akun (ACC)
 

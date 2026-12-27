@@ -57,7 +57,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | `GET /api/trips` | | `{ trips: [{ id, cityId, departDate, percent }] }`, terbaru dulu |
 | `POST /api/trips` | Lihat di bawah | 201 `{ trip, membership }`. 402 `MEMBER_REQUIRED` kalau melebihi batas gratis |
 | `GET /api/trips/:id` | | **Ringkasan**, lihat di bawah |
-| `PATCH /api/trips/:id` | Bagian yang berubah | Perjalanan |
+| `PATCH /api/trips/:id` | Sama seperti `POST /api/trips`, semua isian | Ringkasan baru. Kursnya ikut diperbarui |
 | `DELETE /api/trips/:id` | | 204 |
 | `POST /api/trips/:id/refresh-rate` | | Ringkasan dengan kurs terbaru |
 | `GET /api/trips/:id/today` | | Batas belanja dan perkiraan. 402 kalau bukan member |
@@ -89,11 +89,14 @@ Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya
 
 | Rute | Isi | Hasil |
 |---|---|---|
-| `GET /api/entries?month=2027-01` | | Catatan sebulan dan totalnya |
-| `POST /api/entries` | `{ items: [{ type, amountIdr, category, note, date }] }` | Catatan baru |
-| `PATCH` / `DELETE /api/entries/:id` | | |
+| `GET /api/entries?month=2027-01` | | `{ month, entries: [{ id, type, amountIdr, category, note, date }] }`, terbaru dulu. Tanpa `month`: bulan ini |
+| `POST /api/entries` | `{ items: [{ type, amountIdr, category, note, date }] }` | 201 `{ entries }`, urut seperti yang ditulis. Kalau satu salah, tidak ada yang disimpan |
+| `PATCH /api/entries/:id` | `{ type, amountIdr, category, note, date }` | `{ entry }` |
+| `DELETE /api/entries/:id` | | 204 |
 | `GET` / `POST /api/recurring` | `{ type, amountIdr, category, note, startMonth }` | |
 | `PATCH` / `DELETE /api/recurring/:id` | | |
+
+`type`: `income` atau `expense`. `category`: `food`, `transport`, `shopping`, `bills`, `entertainment`, `health`, `other`. `amountIdr` 1 sampai 1.000.000.000. `date` paling lambat hari ini waktu Jakarta.
 
 Teks `kopi 20rb` dibaca di HP oleh `core/quick-entry.ts`, lalu hasilnya yang dikirim.
 
@@ -223,7 +226,7 @@ Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris
 | `trial_claims` | `uid_hmac` (unik), `trial_started_at`. Tetap ada setelah akun dihapus (D-24) |
 | `trips` | `id`, `user_id`, `city_id`, `city_name`, `currency`, `depart_date`, `days`, `daily_cost_foreign`, `flight_idr` 🔒, `other_idr` 🔒, `buffer_pct`, `capacity_idr` 🔒, `opening_saved_idr` 🔒, `pi_amount` 🔒, `rate_used`, `rate_date`, `alert_base_target` 🔒, `group_id`, `paid_via_group`, `created_at` |
 | `savings` | `id`, `trip_id`, `amount_idr` 🔒, `date` |
-| `entries` | `id`, `user_id`, `type` (masuk/keluar), `amount_idr` 🔒, `category`, `note` 🔒, `date` |
+| `entries` | `id`, `user_id`, `type` (`income`/`expense`), `amount_idr` 🔒, `category`, `note` 🔒, `date`, `created_at` |
 | `recurring` | `id`, `user_id`, `type`, `amount_idr` 🔒, `category`, `note` 🔒, `start_month`, `end_month` |
 | `groups` | `id`, `code` (unik), `owner_id`, `city_id`, `depart_date`, `created_at` |
 | `group_members` | `group_id`, `user_id`, `trip_id`, `start_percent`, `joined_at` |
