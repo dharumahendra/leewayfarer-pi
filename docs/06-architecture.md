@@ -72,6 +72,7 @@ leewayfarer/
 │  │  ├─ crypto.ts           enkripsi jumlah uang
 │  │  └─ db/                 skema dan migrasi Drizzle
 │  ├─ client/pi.ts           satu-satunya tempat memanggil window.Pi
+│  ├─ cities.ts, currencies.ts  daftar kota dan mata uang yang diterima
 │  └─ i18n/                  id.json dan en.json
 ├─ scripts/daily.ts          tugas harian
 └─ tests/

@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { CITIES } from "@/cities";
+import { CURRENCIES } from "@/currencies";
+import { formatDate, formatIdr, formatUnit, parseIdr } from "@/i18n/format";
+
+describe("format", () => {
+  it("writes rupiah the way each language separates thousands", () => {
+    expect(formatIdr("id", 10_000_000)).toBe("Rp10.000.000");
+    expect(formatIdr("en", 10_000_000)).toBe("Rp10,000,000");
+    expect(formatIdr("id", 113.76, 2)).toBe("Rp113,76");
+  });
+
+  it("writes dates without shifting the day", () => {
+    expect(formatDate("id", "2027-06-05")).toBe("5 Jun 2027");
+    expect(formatDate("en", "2026-12-27", false)).toBe("27 Dec");
+  });
+
+  it("names one unit of a currency", () => {
+    expect(formatUnit("JPY")).toBe("¥1");
+    expect(formatUnit("SGD")).toBe("SGD 1");
+  });
+});
+
+describe("parseIdr", () => {
+  it.each([
+    ["2.000.000", 2_000_000],
+    ["Rp2,000,000", 2_000_000],
+    ["", 0],
+    ["abc", 0],
+    ["-5000", 5_000],
+    ["1234567890123456", 123_456_789_012],
+  ])("reads %j as %d", (text, value) => expect(parseIdr(text)).toBe(value));
+});
+
+it("has a rate for the currency of every city", () => {
+  for (const city of CITIES) expect(CURRENCIES, city.id).toContain(city.currency);
+});

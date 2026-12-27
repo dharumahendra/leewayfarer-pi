@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+/* Sea, sand, and a ship's side lights: green for on course, red for late. The final palette is decided in T-74. */
+@theme {
+  --font-sans: var(--font-overpass), system-ui, sans-serif;
+  --color-deep: #10293b;
+  --color-shallow: #edf4f7;
+  --color-strait: #8fb4c6;
+  --color-line: #55798c;
+  --color-sand: #ead9ab;
+  --color-starboard: #0a6b4b;
+  --color-port: #b4232a;
+}
