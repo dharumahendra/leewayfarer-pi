@@ -85,7 +85,7 @@ window.Pi.init({ version: '2.0', sandbox: process.env.NEXT_PUBLIC_PI_SANDBOX ===
 
 - Skrip wajib ada di semua lingkungan. Pi Browser tidak menyediakannya sendiri.
 - `sandbox: true` hanya untuk Sandbox di laptop. `false` di Production.
-- Untuk Staging yang sudah di-deploy dan dibuka di Pi Browser, dugaan kami `false`. **Belum terbukti**, diuji di T-10.
+- Untuk Staging yang sudah di-deploy dan dibuka di Pi Browser, nilainya `false`. **Terbukti** 27 Desember 2026 di iPhone.
 - Jangan memakai pustaka pembungkus sebagai pengganti SDK.
 
 ## 7. Login

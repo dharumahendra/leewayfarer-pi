@@ -51,13 +51,13 @@ Berlaku sampai dibantah. Semuanya ditulis saat menyusun dokumen, 27 Desember 202
 | Q-02 | Apakah submit mensyaratkan aplikasi sudah **Listed**, KYC selesai, atau dompet disetujui? | Menentukan lanjut atau tidak | **Terjawab 27 Des** dari konsol: aplikasi Production sudah di-deploy, listing **sudah diajukan** (tidak perlu disetujui), dan tautan video tersimpan. Aturan listing Pi mewajibkan KYC selesai **sebelum** mengajukan listing. Dompet tidak disebut | 28 Des |
 | Q-03 | Berapa lama persetujuan dompet Production? | Pembayaran asli untuk video | Ajukan dan tanyakan | 28 Des |
 | Q-04 | Siapa yang KYC, dan apakah Fast Track cukup untuk developer? | Syarat listing | Coba, lalu lihat status di konsol | 28 Des |
-| Q-05 | Apakah alamat PiNet keluar tepat setelah verifikasi domain? | Syarat submit | T-11. Panduan terbaru menulis iya | 28 Des |
+| Q-05 | Apakah alamat PiNet keluar tepat setelah verifikasi domain? | Syarat submit | **Terjawab 27 Des:** iya, `pi_url` langsung keluar untuk Staging tanpa listing | 28 Des |
 | Q-06 | Seberapa sering user iPhone harus login ulang? | Kenyamanan harian | T-12 | 28 Des |
 | Q-07 | Apakah paket gratis CoinGecko boleh untuk aplikasi yang menerima bayaran? | Paket berbayarnya mencantumkan izin komersial, yang gratis tidak | Tanya dukungan CoinGecko. Kalau tidak boleh: user mengisi harga sendiri, atau cari sumber lain | 2 Jan |
 | Q-08 | Apakah orang mau membayar 10 Pi? | Belum pernah diuji | Uji 3 Januari | 3 Jan |
 | Q-09 | Siapa anggota tim dan berapa jam per hari? | Pembagian tugas | **Terjawab:** satu orang, lihat D-23. Jam per hari belum ditentukan | 28 Des |
 | Q-10 | Dari mana angka biaya harian setiap kota? | Kepercayaan pada target | T-21: situs pariwisata resmi, ditulis tanggal bacanya | 29 Des |
-| Q-11 | Nilai `sandbox` untuk Staging yang sudah di-deploy? | Login bisa gagal | T-10 dan T-11 | 28 Des |
+| Q-11 | Nilai `sandbox` untuk Staging yang sudah di-deploy? | Login bisa gagal | **Terjawab 27 Des:** `false`. Login berhasil di Pi Browser iPhone | 28 Des |
 | Q-12 | Apakah tautan sumber ke CoinGecko melanggar aturan "jangan mengarahkan ke luar"? | Listing | Tanya di Discord Pi. Kemungkinan kecil dipermasalahkan | 3 Jan |
 | Q-13 | Berapa anggaran per bulan setelah lomba? | Railway berbayar | Diputuskan tim, lihat [hosting.md](hosting.md) | 10 Jan |
 | Q-14 | Domain Production yang dibeli? | Dibutuhkan T-14, dan sulit diganti setelah terdaftar di Pi | `leewayfarer.com`, `.app`, dan `.finance` kosong saat dicek 27 Desember 2026. **Sementara:** `leewayfarer.vercel.app` (D-22). Kriteria penilaian tidak menyebut domain. Kalau membeli, paling lambat sebelum listing diajukan, karena ganti domain berarti verifikasi ulang | 3 Jan |

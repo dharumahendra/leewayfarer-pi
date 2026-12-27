@@ -10,7 +10,7 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 
 | Tanggal | Yang harus sudah ada | Status |
 |---|---|---|
-| Sen 28 Des | Login, bayar Test Pi, dan PiNet terbukti jalan | belum |
+| Sen 28 Des | Login, bayar Test Pi, dan PiNet terbukti jalan | selesai 27 Des di iPhone, Android belum |
 | Sel 29 Des, pagi | Keputusan lanjut atau berhenti | belum |
 | Jum 1 Jan | Inti selesai di HP sungguhan | belum |
 | Sab 2 Jan, malam | Fitur dibekukan | belum |
@@ -27,11 +27,11 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [x] T-05 Pindahkan folder
 
 **Hari 1**
-- [~] T-10 Rangka dan login di Sandbox
+- [x] T-10 Rangka dan login (dibuktikan di Pi Browser, bukan Sandbox)
 - [~] T-11 Deploy Staging dan PiNet
-- [ ] T-12 Uji Android dan iPhone
-- [ ] T-13 Pembayaran Test Pi pertama
-- [ ] T-14 Aplikasi Production dan pengajuan dompet
+- [~] T-12 Uji Android dan iPhone
+- [x] T-13 Pembayaran Test Pi pertama
+- [~] T-14 Aplikasi Production dan pengajuan dompet
 - [x] T-15 Baca form submit
 
 **Hari 2**
@@ -91,6 +91,8 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 |---|---|---|---|---|
 | 27 Des | Nama belum dipilih | T-01 | | selesai: Leewayfarer |
 | 27 Des | KYC harus selesai sebelum listing diajukan, dan listing adalah syarat submit | T-03 | | terbuka |
+| 27 Des | Pi menolak pendaftaran aplikasi Staging: email akun Pi belum terverifikasi | T-02, T-10 | | selesai: memakai akun Pi baru |
+| 27 Des | Ada dua akun Pi milik satu orang. Pi hanya membolehkan satu, dan bisa jadi masalah saat KYC | T-02, T-03 | | terbuka |
 
 ## Hasil pembuktian
 
@@ -101,6 +103,9 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 | 27 Des | Token palsu dikirim ke `POST /api/auth/pi` | Server production di laptop, Pi Platform asli | Ditolak dengan 401 |
 | 27 Des | Header `/` | Server production di laptop | `frame-ancestors` sesuai file 09, tanpa `X-Frame-Options` |
 | 27 Des | Layar pertama tanpa login, header, dan penolakan token palsu | https://leewayfarer-staging.vercel.app | Lulus |
+| 27 Des | Verifikasi domain Staging lewat `/validation-key.txt` | Konsol Pi (MCP) | Lulus. `pi_url` langsung keluar tanpa listing: https://leewayfarerstagi2234.pinet.com |
+| 27 Des | Login Pi sungguhan di Staging | iPhone, Pi Browser | Lulus, dilaporkan user. Memakai `sandbox: false` |
+| 27 Des | Pembayaran 1 Test Pi lewat `/test-payment` | iPhone, Pi Browser | Lulus. Layar menampilkan selesai (dilaporkan user), 1 Test Pi masuk ke dompet aplikasi di blockchain Testnet pukul 22.26 WIB, dan konsol Pi mencatat `process_transaction` |
 
 ## Catatan harian
 
@@ -108,3 +113,6 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** dokumen dipindah ke `docs/` dan `CLAUDE.md` ke akar proyek. Repo Git lokal dibuat, belum ada commit dan belum ada di GitHub. T-20 selesai: semua contoh di file 08 menjadi tes. T-10 sebagian: rangka Next.js, header bingkai, `/validation-key.txt`, dan pemeriksaan token ke `GET /v2/me` sudah jalan di laptop. Yang tersisa: daftar aplikasi Staging, lalu login sungguhan di Sandbox.
 - **27 Des, malam:** repo publik dibuat di GitHub. Keputusan D-22 sampai D-25 dicatat: Vercel dulu, dikerjakan sendiri, masa coba tidak bisa diulang, repo publik. Syarat submit sudah dibaca (T-15).
 - **27 Des, malam:** Staging hidup di https://leewayfarer-staging.vercel.app. Server MCP Pi sudah tersambung dan login, tetapi alatnya baru muncul setelah Claude Code dibuka ulang. **Langkah berikutnya:** daftarkan aplikasi `Leewayfarer (Staging)` di Testnet dengan `development_url` `http://localhost:3000`, uji login di Sandbox, lalu isi `frontend_url` dan verifikasi domain.
+- **27 Des, malam:** aplikasi `Leewayfarer (Staging)` terdaftar di Testnet (ID di `.pi-onboard.json`), `PI_VALIDATION_KEY` dipasang di Vercel, dan domain terverifikasi. **Langkah berikutnya:** coba login di Pi Browser lewat `pi_url`, lalu buat dompet aplikasi Staging untuk T-13.
+- **27 Des, malam:** login di iPhone berhasil. Halaman uji `/test-payment` dan rutenya siap untuk T-13, hanya di Staging. **Menunggu user:** dompet aplikasi Staging, lalu `PI_NETWORK_API_KEY` di Vercel dan deploy ulang.
+- **27 Des, malam:** T-13 selesai, pembayaran Test Pi pertama berhasil. Aplikasi Production `Leewayfarer` terdaftar di Mainnet dan tersambung ke Staging. **Menunggu user:** pengajuan dompet Production (T-14) dan KYC (T-03). **Langkah berikutnya untuk kode:** T-21 sampai T-23.

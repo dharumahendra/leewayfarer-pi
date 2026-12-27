@@ -5,5 +5,13 @@
   "signIn.loading": "Waiting for Pi…",
   "signIn.done": "Hello, {username}.",
   "signIn.failed": "Could not sign in. Please try again in a moment.",
-  "signIn.openInPiBrowser": "Open Leewayfarer in Pi Browser to sign in."
+  "signIn.openInPiBrowser": "Open Leewayfarer in Pi Browser to sign in.",
+  "testPayment.title": "Payment test",
+  "testPayment.note": "Sends 1 Test Pi, which has no value. It exists only in the test version and unlocks nothing.",
+  "testPayment.button": "Pay 1 Test Pi",
+  "testPayment.loading": "Waiting for Pi…",
+  "testPayment.memo": "Leewayfarer payment test",
+  "testPayment.completed": "Success. The 1 Test Pi payment is complete.",
+  "testPayment.cancelled": "The payment was cancelled.",
+  "testPayment.failed": "The payment failed. Please try again in a moment."
 }

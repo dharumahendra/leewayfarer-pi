@@ -110,6 +110,14 @@ Bergabung tidak punya rute sendiri. Keanggotaan dibuat ketika pesanan `group_joi
 
 `incomplete` dipanggil Pi saat login sedang berjalan, jadi sesi belum ada. Server tidak memercayai isinya. Server mengambil data pembayaran itu dari Pi, mencocokkan dengan pesanan kita, lalu menyelesaikan atau membatalkannya.
 
+### Uji pembayaran (T-13, hanya Staging)
+
+| Rute | Isi | Hasil |
+|---|---|---|
+| `POST /api/test-payment` | `{ action: "approve", paymentId }`, `{ action: "complete", paymentId, txid }`, atau `{ action: "incomplete", paymentId }` (tanpa sesi) | `{ status: "approved" \| "completed" \| "cancelled" }` |
+
+Membuktikan alur bayar sebelum ada database. Selalu 1 Test Pi dan tidak memberi hak apa pun. Data pembayaran diambil dari Pi, lalu arah, jumlah, jaringan, dan `metadata`-nya dicocokkan. Menjawab 404 kalau `APP_ENV` bukan `staging`, dan 409 kalau pembayarannya tidak cocok atau sudah dibatalkan. Halaman `/test-payment` dan rute ini **dihapus setelah T-41 dan T-42 selesai**.
+
 ## Pi Platform API
 
 Alamat dasar `https://api.minepi.com/v2`. **Terbukti** dari dokumentasi Pi, 27 Desember 2026.

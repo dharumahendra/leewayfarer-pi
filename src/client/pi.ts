@@ -1,4 +1,5 @@
 // The only file that touches window.Pi. See docs/09-pi-development-guide.md.
+import { TEST_PAYMENT_AMOUNT, TEST_PAYMENT_METADATA } from "@/test-payment";
 
 interface PiPayment {
   identifier: string;
@@ -11,6 +12,15 @@ interface PiSdk {
     scopes: string[],
     onIncompletePaymentFound: (payment: PiPayment) => void,
   ): Promise<{ accessToken: string }>;
+  createPayment(
+    data: { amount: number; memo: string; metadata: object },
+    callbacks: {
+      onReadyForServerApproval: (paymentId: string) => void;
+      onReadyForServerCompletion: (paymentId: string, txid: string) => void;
+      onCancel: (paymentId: string) => void;
+      onError: (error: Error, payment?: PiPayment) => void;
+    },
+  ): void;
 }
 
 declare global {
@@ -37,8 +47,38 @@ export function isPiEnvironment(): boolean {
 }
 
 function handleIncompletePayment(payment: PiPayment): void {
-  // T-42 sends this to POST /api/payments/incomplete.
-  console.warn("Incomplete Pi payment found", payment.identifier);
+  // T-42 sends this to POST /api/payments/incomplete. Until then only test payments exist.
+  postTestPayment({ action: "incomplete", paymentId: payment.identifier }).catch((error: unknown) =>
+    console.warn("Incomplete Pi payment is still open", error),
+  );
+}
+
+async function postTestPayment(body: object): Promise<void> {
+  const response = await fetch("/api/test-payment", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`Test payment step failed with status ${response.status}`);
+}
+
+/** T-13 proof. Call after signIn(). Pi repeats a failed server step by itself, so those only get logged. */
+export function payTest(memo: string): Promise<"completed" | "cancelled"> {
+  return new Promise((resolve, reject) => {
+    getSdk().createPayment(
+      { amount: TEST_PAYMENT_AMOUNT, memo, metadata: TEST_PAYMENT_METADATA },
+      {
+        onReadyForServerApproval: (paymentId) => {
+          postTestPayment({ action: "approve", paymentId }).catch(console.warn);
+        },
+        onReadyForServerCompletion: (paymentId, txid) => {
+          postTestPayment({ action: "complete", paymentId, txid }).then(() => resolve("completed"), console.warn);
+        },
+        onCancel: () => resolve("cancelled"),
+        onError: reject,
+      },
+    );
+  });
 }
 
 /** Call only from a click handler. Pi blocks visitors in a normal browser as soon as this runs. */

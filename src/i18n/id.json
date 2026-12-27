@@ -5,5 +5,13 @@
   "signIn.loading": "Menunggu Pi…",
   "signIn.done": "Halo, {username}.",
   "signIn.failed": "Belum bisa masuk. Coba lagi sebentar lagi.",
-  "signIn.openInPiBrowser": "Buka Leewayfarer di Pi Browser untuk masuk."
+  "signIn.openInPiBrowser": "Buka Leewayfarer di Pi Browser untuk masuk.",
+  "testPayment.title": "Uji pembayaran",
+  "testPayment.note": "Mengirim 1 Test Pi yang tidak bernilai. Hanya ada di versi uji dan tidak membuka fitur apa pun.",
+  "testPayment.button": "Bayar 1 Test Pi",
+  "testPayment.loading": "Menunggu Pi…",
+  "testPayment.memo": "Uji pembayaran Leewayfarer",
+  "testPayment.completed": "Berhasil. Pembayaran 1 Test Pi selesai.",
+  "testPayment.cancelled": "Pembayaran dibatalkan.",
+  "testPayment.failed": "Pembayaran gagal. Coba lagi sebentar lagi."
 }
