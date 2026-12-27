@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expectedPercent, groupPercent, isBehind } from "@/core/group";
-import { extendMembership, getMembership } from "@/core/membership";
+import { canAddTrip, extendMembership, getMembership } from "@/core/membership";
 
 describe("group progress", () => {
   const member = { startPercent: 20, joinedDate: "2027-01-01", departDate: "2027-04-11", today: "2027-02-20" };
@@ -43,6 +43,15 @@ describe("membership", () => {
       status: "active",
       until: day("2027-02-01"),
     });
+  });
+
+  it("allows one trip for free, and more in the trial or membership", () => {
+    const allowed = (status: "none" | "expired" | "trial" | "active") =>
+      [0, 1, 5].map((count) => canAddTrip({ status, until: null }, count));
+    expect(allowed("none")).toEqual([true, false, false]);
+    expect(allowed("expired")).toEqual([true, false, false]);
+    expect(allowed("trial")).toEqual([true, true, true]);
+    expect(allowed("active")).toEqual([true, true, true]);
   });
 
   it("adds 30 days from today, the old end date, or the end of the trial", () => {

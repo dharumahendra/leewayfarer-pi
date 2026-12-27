@@ -1,5 +1,6 @@
 // Tables are added with the task that needs them. The full list is in docs/07-interfaces.md.
-import { boolean, date, integer, numeric, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, numeric, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { Currency } from "@/currencies";
 
 export const users = pgTable("users", {
   id: uuid().primaryKey().defaultRandom(),
@@ -13,6 +14,38 @@ export const users = pgTable("users", {
   memberUntil: timestamp("member_until", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Outlives the account, so deleting it does not give a second trial (D-24). */
+export const trialClaims = pgTable("trial_claims", {
+  uidHmac: text("uid_hmac").primaryKey(),
+  trialStartedAt: timestamp("trial_started_at", { withTimezone: true }).notNull(),
+});
+
+/** Text columns for amounts are encrypted. Only src/server/trips.ts reads and writes them. */
+export const trips = pgTable(
+  "trips",
+  {
+    id: uuid().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    cityId: text("city_id").notNull(),
+    currency: text().$type<Currency>().notNull(),
+    departDate: date("depart_date", { mode: "string" }).notNull(),
+    days: integer().notNull(),
+    dailyCostForeign: numeric("daily_cost_foreign", { mode: "number" }).notNull(),
+    flightIdr: text("flight_idr").notNull(),
+    otherIdr: text("other_idr").notNull(),
+    bufferPct: integer("buffer_pct").notNull(),
+    capacityIdr: text("capacity_idr").notNull(),
+    openingSavedIdr: text("opening_saved_idr").notNull(),
+    piAmount: text("pi_amount").notNull(),
+    rateUsed: numeric("rate_used", { mode: "number" }).notNull(),
+    rateDate: date("rate_date", { mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.userId)],
+);
 
 export const rateLimits = pgTable("rate_limits", {
   key: text().primaryKey(),

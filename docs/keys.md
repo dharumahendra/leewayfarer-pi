@@ -18,7 +18,7 @@
 | `PI_VALIDATION_KEY` | Isi `/validation-key.txt` | Hasil verifikasi domain | `web` |
 | `DATABASE_URL` | Sambungan database | Neon → proyek → Connect, dengan *Connection pooling* menyala | `web`, `cron-daily` |
 | `SESSION_SECRET` | Menandatangani sesi | Dibuat acak, 32 byte | `web` |
-| `DATA_ENCRYPTION_KEY` | Mengenkripsi jumlah uang dan catatan | Dibuat acak, 32 byte | `web`, `cron-daily` |
+| `DATA_ENCRYPTION_KEY` | Mengenkripsi jumlah uang dan catatan, dan membuat sidik masa coba. Laptop dan Staging memakai nilai yang sama, karena database-nya sama | Dibuat acak, 32 byte | `web`, `cron-daily` |
 | `CRON_SECRET` | Memastikan hanya Vercel Cron yang memanggil tugas harian | Dibuat acak, 32 byte | `web` |
 | `COINGECKO_DEMO_KEY` | Harga Pi (boleh kosong) | Akun CoinGecko | `web`, `cron-daily` |
 
@@ -56,7 +56,7 @@ Kunci pribadi dompet **tidak** dipasang di server. Menerima pembayaran tidak mem
 |---|---|
 | `PI_NETWORK_API_KEY` | Buat kunci baru di konsol, pasang di Railway, deploy ulang. Kunci lama langsung mati, jadi pembayaran terhenti sampai deploy selesai |
 | `SESSION_SECRET` | Ganti. Semua user harus login lagi |
-| `DATA_ENCRYPTION_KEY` | Jangan langsung diganti, karena data lama tidak akan terbaca. Enkripsi ulang dengan skrip, lalu buang kunci lama |
+| `DATA_ENCRYPTION_KEY` | Jangan langsung diganti, karena data lama tidak akan terbaca. Enkripsi ulang dengan skrip, lalu buang kunci lama. Sidik masa coba milik akun yang sudah dihapus tidak bisa dibuat ulang |
 | `DATABASE_URL` | Ganti kata sandi database di Railway |
 | Kunci pribadi dompet | Pindahkan Pi ke dompet lain dan hubungi tim Pi |
 

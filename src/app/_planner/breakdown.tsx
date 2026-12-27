@@ -4,12 +4,10 @@ import type { Rate } from "@/client/rates";
 import type { CostParts } from "@/core/plan";
 import type { Locale, Translate } from "@/i18n";
 import { currencySign, formatDate, formatDays, formatIdr, formatPeriod, formatUnit } from "@/i18n/format";
+import { DEFAULT_BUFFER_PCT, MAX_BUFFER_PCT } from "@/trip";
 import { MoneyField, StepperField } from "./fields";
 import { OutLink } from "./out-link";
 import type { RefreshStep } from "./use-rate";
-
-export const MAX_BUFFER_PCT = 20;
-export const DEFAULT_BUFFER_PCT = 5;
 
 const button = "min-h-11 self-start rounded-md border border-line bg-white px-4 disabled:opacity-60";
 

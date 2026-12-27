@@ -1,6 +1,7 @@
 export type ErrorCode =
   | "INVALID_INPUT"
   | "UNAUTHORIZED"
+  | "MEMBER_REQUIRED"
   | "NOT_FOUND"
   | "PAYMENT_MISMATCH"
   | "RATE_LIMITED"
@@ -10,6 +11,7 @@ export type ErrorCode =
 const STATUS: Record<ErrorCode, number> = {
   INVALID_INPUT: 400,
   UNAUTHORIZED: 401,
+  MEMBER_REQUIRED: 402,
   NOT_FOUND: 404,
   PAYMENT_MISMATCH: 409,
   RATE_LIMITED: 429,

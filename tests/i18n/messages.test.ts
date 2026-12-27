@@ -16,8 +16,8 @@ describe.each(LOCALES)("messages in %s", (locale) => {
 });
 
 it("isolates values in right-to-left text only", () => {
-  expect(translate("ar", "signIn.done", { username: "rani" })).toContain("\u2068rani\u2069");
-  expect(translate("en", "signIn.done", { username: "rani" })).toBe("Hello, rani.");
+  expect(translate("ar", "plan.departLabel", { date: "5 Jun" })).toContain("\u20685 Jun\u2069");
+  expect(translate("en", "plan.departLabel", { date: "5 Jun" })).toBe("Leaving 5 Jun");
 });
 
 it.each([

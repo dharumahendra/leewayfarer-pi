@@ -163,6 +163,8 @@ perpanjangan  = maks(sekarang, member_until) + 30 hari
 
 Membayar saat masa coba masih berjalan: 30 hari dihitung dari akhir masa coba, supaya user tidak rugi.
 
+User yang tidak aktif boleh punya 1 perjalanan. User yang aktif, termasuk di masa coba, boleh punya lebih dari satu.
+
 ## 9. Membaca catatan cepat
 
 Bagian dipisah oleh koma yang diikuti spasi, titik koma, baris baru, atau kata "dan" / "and".

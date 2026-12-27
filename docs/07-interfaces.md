@@ -55,7 +55,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | Rute | Isi | Hasil |
 |---|---|---|
 | `GET /api/trips` | | Daftar perjalanan beserta ringkasannya |
-| `POST /api/trips` | Lihat di bawah | Perjalanan baru. 402 kalau melebihi batas gratis |
+| `POST /api/trips` | Lihat di bawah | 201 `{ trip, membership }`. 402 `MEMBER_REQUIRED` kalau melebihi batas gratis |
 | `GET /api/trips/:id` | | Perjalanan, setoran, dan hasil hitungan |
 | `PATCH /api/trips/:id` | Bagian yang berubah | Perjalanan |
 | `DELETE /api/trips/:id` | | 204 |
@@ -70,7 +70,6 @@ Ubah file ini **sebelum** mengubah kodenya.
   "departDate": "2027-06-05",
   "days": 5,
   "dailyCostForeign": 8000,
-  "currency": "JPY",
   "flightIdr": 4500000,
   "otherIdr": 473000,
   "bufferPct": 5,
@@ -79,6 +78,10 @@ Ubah file ini **sebelum** mengubah kodenya.
   "piAmount": "500"
 }
 ```
+
+Mata uang dan kurs tidak dikirim dari HP. Server mengambilnya dari kota dan dari `fx_rates`. `trip` berisi isian di atas ditambah `id`, `currency`, `rate`, dan `rateDate`. `departDate` harus setelah hari ini waktu Jakarta.
+
+Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya.
 
 ### Catatan
 
@@ -210,7 +213,7 @@ Jangan memakai BudgetYourTrip: syaratnya melarang pengambilan otomatis dan pemak
 
 ## Database
 
-Kolom bertanda 🔒 dienkripsi.
+Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris dan kolomnya, jadi tidak bisa dibaca kalau dipindah. Tabel dan kolom dibuat bersama tugas yang memakainya: `city_name` di T-55, `alert_base_target` di T-53, `group_id` dan `paid_via_group` di T-60.
 
 | Tabel | Kolom penting |
 |---|---|

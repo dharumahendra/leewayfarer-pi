@@ -55,7 +55,7 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 - Bahasa awal mengikuti bahasa HP kalau ada di 10 bahasa kita, selain itu Inggris. Arab dan Urdu ditulis dari kanan ke kiri, tetapi garis haluan tetap dari kiri ke kanan.
 - Angka berubah saat isian berubah. Tidak ada tombol "Hitung".
 - Rincian: biaya di sana, kurs, tiket, biaya lain, cadangan. Semua bisa diubah, dan setiap angka punya sumber atau tulisan "Isianmu". Mengganti kota atau gaya mengembalikan biaya harian ke angka kita.
-- Tombol simpan memicu login. Sampai T-31 selesai, tombolnya masih "Masuk dengan Pi" karena belum menyimpan apa pun. Di browser biasa, tombolnya menjadi **Buka di Pi Browser**.
+- Tombol simpan memicu login, lalu langsung menyimpan isian di layar. Di browser biasa, login tidak dipanggil dan muncul ajakan membuka Pi Browser. Setelah tersimpan, tombolnya diganti kota dan tanggal yang tersimpan, dan akhir masa coba.
 
 ## S-02. Rencana hari ini
 

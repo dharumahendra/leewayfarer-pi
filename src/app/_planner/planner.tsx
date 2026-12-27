@@ -5,15 +5,14 @@ import { CITIES, type CostLevel } from "@/cities";
 import { addDays, daysBetween, jakartaDate, type IsoDate } from "@/core/dates";
 import { calculateCostParts, calculatePlan, calculateRemaining } from "@/core/plan";
 import { isRtl, LOCALES, pickLocale, translate, type Locale, type MessageKey, type Translate } from "@/i18n";
-import { formatDate, formatDays, formatIdr, formatUnit } from "@/i18n/format";
-import { Breakdown, DEFAULT_BUFFER_PCT } from "./breakdown";
+import { formatDate, formatDays, formatIdr, formatUnit, parseDecimal } from "@/i18n/format";
+import { DEFAULT_BUFFER_PCT, MAX_DAYS, type TripInput } from "@/trip";
+import { Breakdown } from "./breakdown";
 import { Course } from "./course";
 import { DateField, MoneyField, SelectField, StepperField } from "./fields";
 import { PiBonus } from "./pi-bonus";
-import { SignIn } from "./sign-in";
+import { SaveTrip } from "./save-trip";
 import { useRate } from "./use-rate";
-
-const MAX_DAYS = 90;
 
 // A sample trip, so the first visit shows real numbers. The ticket is optional and starts empty (D-27).
 const SAMPLE = {
@@ -66,6 +65,22 @@ export function Planner() {
       otherIdr: trip.otherIdr,
       bufferPct: trip.bufferPct,
     });
+
+  const toSave: TripInput | null =
+    today && departDate && daysBetween(today, departDate) > 0
+      ? {
+          cityId: city.id,
+          departDate,
+          days: trip.days,
+          dailyCostForeign: dailyCost,
+          flightIdr: trip.flightIdr,
+          otherIdr: trip.otherIdr,
+          bufferPct: trip.bufferPct,
+          capacityIdrPerDay: trip.capacityIdr,
+          openingSavedIdr: trip.savedIdr,
+          piAmount: parseDecimal(trip.piAmount).toFixed(7),
+        }
+      : null;
 
   function renderResult() {
     if (failed) {
@@ -234,7 +249,12 @@ export function Planner() {
 
       <footer className="flex flex-col gap-4 px-4 py-6">
         <p>{t("home.mathOnly")}</p>
-        <SignIn t={t} />
+        <SaveTrip
+          locale={locale}
+          t={t}
+          cityName={(id) => CITIES.find((option) => option.id === id)?.name[locale] ?? id}
+          trip={toSave}
+        />
       </footer>
     </main>
   );

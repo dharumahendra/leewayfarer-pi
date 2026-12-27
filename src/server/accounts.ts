@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { getMembership, type Membership } from "@/core/membership";
+import { trialFingerprint } from "./crypto";
 import type { Database } from "./db";
-import { users } from "./db/schema";
+import { trialClaims, users } from "./db/schema";
 import type { PiUser } from "./pi";
 import { readSession } from "./session";
 
@@ -31,6 +32,18 @@ export async function openAccount(db: Database, piUser: PiUser): Promise<User> {
     .returning();
   if (!user) throw new Error("Account was not stored");
   return user;
+}
+
+/** Starts the trial once per Pi account. An account that was deleted and made again keeps its old start. */
+export async function startTrial(db: Database, user: User, now = new Date()): Promise<User> {
+  if (user.trialStartedAt) return user;
+  const uidHmac = trialFingerprint(user.piUid);
+  await db.insert(trialClaims).values({ uidHmac, trialStartedAt: now }).onConflictDoNothing();
+  const [claim] = await db.select().from(trialClaims).where(eq(trialClaims.uidHmac, uidHmac));
+  if (!claim) throw new Error("Trial claim was not stored");
+  const { trialStartedAt } = claim;
+  await db.update(users).set({ trialStartedAt }).where(eq(users.id, user.id));
+  return { ...user, trialStartedAt };
 }
 
 /** The signed-in user, or null when there is no valid session or the account is gone. */

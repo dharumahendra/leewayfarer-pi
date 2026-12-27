@@ -2,6 +2,7 @@
 import { DAY_MS } from "./dates";
 
 export const MEMBER_DAYS = 30;
+export const FREE_TRIPS = 1;
 
 export interface MembershipRecord {
   trialStartedAt: Date | null;
@@ -25,6 +26,10 @@ export function getMembership(record: MembershipRecord, now: Date, trialDays: nu
   const ends = [record.memberUntil, trialUntil].filter((d) => d !== null).map((d) => d.getTime());
   if (ends.length === 0) return { status: "none", until: null };
   return { status: "expired", until: new Date(Math.max(...ends)) };
+}
+
+export function canAddTrip(membership: Membership, tripCount: number): boolean {
+  return membership.status === "active" || membership.status === "trial" || tripCount < FREE_TRIPS;
 }
 
 /** New `memberUntil` after one payment. Time left in the trial or membership is never lost. */
