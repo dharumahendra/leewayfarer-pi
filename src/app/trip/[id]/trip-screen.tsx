@@ -17,6 +17,7 @@ import { rememberTrip, Tabs } from "../../_ui/tabs";
 import { EditTrip } from "./edit-trip";
 import { Progress } from "./progress";
 import { SavingForm } from "./saving-form";
+import { SpendingBox } from "./spending-box";
 
 const loadProblem = (error: unknown): MessageKey =>
   error instanceof ApiError && error.status === 404 ? "trip.notFound" : "trip.loadFailed";
@@ -173,6 +174,9 @@ function Trip(props: {
           </button>
         )}
       </section>
+
+      {/* A trip that is read-only already explains what a membership does. */}
+      {!readOnly && <SpendingBox locale={locale} t={t} spending={detail.spending} />}
 
       <section className="px-4 py-6">
         <h2 className="pb-2 text-xl font-semibold">{t("saving.list")}</h2>

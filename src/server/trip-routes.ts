@@ -8,12 +8,14 @@ import type { User } from "./accounts";
 import type { Database } from "./db";
 import { errorResponse } from "./http";
 import { getRate, type FxRate } from "./rates";
+import { readSpending } from "./spending";
 import { readTrip } from "./trips";
 import { notFound } from "./user-routes";
 
 export async function tripResponse(db: Database, user: User, tripId: string, status = 200): Promise<Response> {
   const detail = await readTrip(db, user, tripId);
-  return detail ? Response.json(detail, { status }) : notFound();
+  if (!detail) return notFound();
+  return Response.json({ ...detail, spending: await readSpending(db, user) }, { status });
 }
 
 const idr = z.int().min(0).max(MAX_AMOUNT);

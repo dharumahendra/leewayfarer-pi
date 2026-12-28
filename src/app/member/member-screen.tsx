@@ -142,7 +142,10 @@ export function MemberScreen({ offer }: { offer: MemberOffer }) {
       <section className="flex flex-col gap-3 px-4 pt-2 pb-5">
         <h1 className="text-[1.75rem] leading-tight font-bold">{t("member.title")}</h1>
         {renderStatus()}
-        <p>{t("member.trips")}</p>
+        <ul className="flex list-disc flex-col gap-2 ps-5">
+          <li>{t("member.spending")}</li>
+          <li>{t("member.trips")}</li>
+        </ul>
         <p>{t("member.free")}</p>
       </section>
 

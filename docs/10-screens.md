@@ -101,7 +101,7 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 | Sudah menabung hari ini | Jumlah yang dicatat hari ini ditulis di bawah angka hari ini |
 | Alamat dibuka langsung, atau sesi hilang | Tombol masuk dengan Pi, lalu perjalanannya terbuka |
 
-Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum ditampilkan sebelum bisa dipakai. Setoran ditampilkan sebagai daftar, dengan tabungan awal di baris terakhir.
+Perkiraan di batas belanja selalu menyebut kotanya, karena dihitung untuk perjalanan terdekat, yang belum tentu perjalanan di layar. Setoran ditampilkan sebagai daftar, dengan tabungan awal di baris terakhir.
 
 ## S-03. Catatan
 
@@ -131,7 +131,7 @@ Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum dita
 
 ## S-04. Member
 
-- Isi member memakai kata sehari-hari, dan **hanya yang sudah bisa dipakai**. Sekarang satu baris: lebih dari satu perjalanan. Barisnya bertambah bersama T-50 sampai T-54. Di bawahnya tertulis apa yang tetap gratis.
+- Isi member memakai kata sehari-hari, dan **hanya yang sudah bisa dipakai**. Sekarang dua baris: lebih dari satu perjalanan, dan batas belanja dengan perkiraannya. Barisnya bertambah bersama T-52 sampai T-54. Di bawahnya tertulis apa yang tetap gratis.
 - Dibuka dari S-02, dan dari S-01 saat batas gratis tercapai. Isi dan harga terlihat tanpa login. Tombol bayar muncul setelah login, supaya member yang masih aktif melihat statusnya dulu.
 - Di Staging tertulis bahwa pembayarannya memakai Test Pi yang tidak bernilai.
 - Harga, lama 30 hari, dan tanggal habis kalau membayar sekarang.

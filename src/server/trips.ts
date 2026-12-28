@@ -1,9 +1,9 @@
 // The only file that reads and writes trips and savings. Amounts are encrypted, so sums are made here, not in SQL.
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
-import { jakartaDate } from "@/core/dates";
+import { jakartaDate, type IsoDate } from "@/core/dates";
 import { canAddTrip, FREE_TRIPS, isActive } from "@/core/membership";
-import { calculatePercent, calculatePlan, calculateTarget } from "@/core/plan";
+import { calculatePercent, calculatePlan, calculateTarget, type Plan } from "@/core/plan";
 import type { Currency } from "@/currencies";
 import type { Saving, SavingInput, Trip, TripDetail, TripInput, TripSummary } from "@/trip";
 import { startTrial, toAccount, type User } from "./accounts";
@@ -141,17 +141,37 @@ async function findTrip(db: Database, user: User, tripId: string): Promise<TripR
   return row ?? null;
 }
 
-/** Trips of one user, newest first. */
-export async function listTrips(db: Database, user: User): Promise<TripSummary[]> {
+/** Trips of one user with what was saved for them, newest first. */
+async function loadTrips(db: Database, user: User): Promise<{ trip: Trip; savedIdr: number }[]> {
   const rows = await db.select().from(trips).where(eq(trips.userId, user.id)).orderBy(desc(trips.createdAt));
   if (rows.length === 0) return [];
   const tripIds = rows.map((row) => row.id);
   const savingRows = await db.select().from(savings).where(inArray(savings.tripId, tripIds));
   return rows.map((row) => {
     const trip = toTrip(row);
-    const saved = trip.openingSavedIdr + sum(savingRows.filter((saving) => saving.tripId === row.id).map(toSaving));
+    const deposits = savingRows.filter((saving) => saving.tripId === row.id).map(toSaving);
+    return { trip, savedIdr: trip.openingSavedIdr + sum(deposits) };
+  });
+}
+
+/** Trips of one user, newest first. */
+export async function listTrips(db: Database, user: User): Promise<TripSummary[]> {
+  return (await loadTrips(db, user)).map(({ trip, savedIdr }) => {
     const { id, cityId, departDate } = trip;
-    return { id, cityId, departDate, percent: calculatePercent(saved, calculateTarget(trip)) };
+    return { id, cityId, departDate, percent: calculatePercent(savedIdr, calculateTarget(trip)) };
+  });
+}
+
+/** How every trip of one user stands today. */
+export async function listPlans(
+  db: Database,
+  user: User,
+  today: IsoDate,
+): Promise<{ cityId: string; departDate: IsoDate; plan: Plan }[]> {
+  return (await loadTrips(db, user)).map(({ trip, savedIdr }) => {
+    const { cityId, departDate, capacityIdrPerDay } = trip;
+    const plan = calculatePlan({ targetIdr: calculateTarget(trip), savedIdr, capacityIdrPerDay, today, departDate });
+    return { cityId, departDate, plan };
   });
 }
 
@@ -160,7 +180,7 @@ export async function readTrip(
   user: User,
   tripId: string,
   now = new Date(),
-): Promise<(Omit<TripDetail, "membership"> & { membership: ReturnType<typeof toAccount>["membership"] }) | null> {
+): Promise<(Omit<TripDetail, "membership" | "spending"> & { membership: ReturnType<typeof toAccount>["membership"] }) | null> {
   const row = await findTrip(db, user, tripId);
   if (!row) return null;
   const savingRows = await db

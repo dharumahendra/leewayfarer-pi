@@ -1,4 +1,5 @@
 // What a trip is made of. Shared by the screens and the server.
+import type { Spending } from "@/core/budget";
 import type { IsoDate } from "@/core/dates";
 import type { Membership } from "@/core/membership";
 import type { Plan } from "@/core/plan";
@@ -63,4 +64,6 @@ export interface TripDetail {
   membership: { status: Membership["status"]; until: string | null };
   /** The membership ended, and this is not the one trip that stays free. */
   readOnly: boolean;
+  /** Null without a membership. Counts every trip, so it is the same for each of them. */
+  spending: Spending | null;
 }

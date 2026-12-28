@@ -1,7 +1,7 @@
 // The only file that reads and writes entries. Amounts and notes are encrypted.
 import { randomUUID } from "node:crypto";
 import { and, between, desc, eq } from "drizzle-orm";
-import { daysInMonth } from "@/core/dates";
+import { daysInMonth, type IsoDate } from "@/core/dates";
 import type { Entry, EntryInput } from "@/entry";
 import type { User } from "./accounts";
 import { decrypt, encrypt } from "./crypto";
@@ -32,7 +32,11 @@ const toEntry = ({ id, type, amountIdr, category, note, date }: EntryRow): Entry
 /** Entries of one month ("2027-01"), newest first. */
 export async function listEntries(db: Database, user: User, month: string): Promise<Entry[]> {
   const first = `${month}-01`;
-  const last = `${month}-${daysInMonth(first)}`;
+  return listEntriesBetween(db, user, first, `${month}-${daysInMonth(first)}`);
+}
+
+/** Entries from `first` to `last`, both included, newest first. */
+export async function listEntriesBetween(db: Database, user: User, first: IsoDate, last: IsoDate): Promise<Entry[]> {
   const rows = await db
     .select()
     .from(entries)

@@ -60,7 +60,6 @@ Ubah file ini **sebelum** mengubah kodenya.
 | `PATCH /api/trips/:id` | Sama seperti `POST /api/trips`, semua isian | Ringkasan baru. Kursnya ikut diperbarui |
 | `DELETE /api/trips/:id` | | 204 |
 | `POST /api/trips/:id/refresh-rate` | | Ringkasan dengan kurs terbaru |
-| `GET /api/trips/:id/today` | | Batas belanja dan perkiraan. 402 kalau bukan member |
 | `POST /api/trips/:id/savings` | `{ amountIdr, date }` | 201, ringkasan baru |
 | `PATCH` / `DELETE /api/savings/:id` | `{ amountIdr, date }` untuk `PATCH` | Ringkasan baru |
 
@@ -83,7 +82,7 @@ Mata uang dan kurs tidak dikirim dari HP. Server mengambilnya dari kota dan dari
 
 Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya.
 
-**Ringkasan:** `{ trip, savings: [{ id, amountIdr, date }], today, targetIdr, savedIdr, savedTodayIdr, plan, membership, readOnly }`. `readOnly`: masa member habis dan ini bukan perjalanan tertua, jadi hanya bisa dilihat dan dihapus. Mengubah perjalanan, setoran, atau kursnya dijawab 402 `MEMBER_REQUIRED`. `savings` terbaru dulu. `plan` adalah hasil `calculatePlan` di `src/core/plan.ts`. Jumlah setoran minimal Rp1, dan tanggalnya paling lambat hari ini waktu Jakarta. Setoran atau perjalanan milik orang lain dijawab 404, sama seperti yang tidak ada.
+**Ringkasan:** `{ trip, savings: [{ id, amountIdr, date }], today, targetIdr, savedIdr, savedTodayIdr, plan, membership, readOnly, spending }`. `spending`: batas belanja dan perkiraan dari `calculateSpending` di `src/core/budget.ts`, `{ budget, pace: { cityId, result } }`, atau `null` kalau bukan member. Isinya sama di setiap perjalanan, karena dihitung dari semuanya. `readOnly`: masa member habis dan ini bukan perjalanan tertua, jadi hanya bisa dilihat dan dihapus. Mengubah perjalanan, setoran, atau kursnya dijawab 402 `MEMBER_REQUIRED`. `savings` terbaru dulu. `plan` adalah hasil `calculatePlan` di `src/core/plan.ts`. Jumlah setoran minimal Rp1, dan tanggalnya paling lambat hari ini waktu Jakarta. Setoran atau perjalanan milik orang lain dijawab 404, sama seperti yang tidak ada.
 
 ### Catatan
 

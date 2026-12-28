@@ -1,5 +1,6 @@
 // docs/08-calculation-rules.md, sections 5 and 6.
 import { addDays, dayOfMonth, daysBetween, daysInMonth, type IsoDate } from "./dates";
+import type { Plan } from "./plan";
 import { roundDownTo, roundUpTo } from "./rounding";
 
 export interface DailyBudgetInput {
@@ -18,7 +19,10 @@ export interface DailyBudgetInput {
 export type DailyBudget =
   /** No recurring income yet: ask for it, never show a guess. */
   | { status: "needs_income" }
+  /** More is spent than the whole month allows, today included. */
   | { status: "over"; overByIdr: number }
+  /** Nothing left for today. Null on the last day of the month, because a new count starts tomorrow (D-33). */
+  | { status: "used_up"; tomorrowIdr: number | null }
   | { status: "ok"; limitIdr: number; leftTodayIdr: number };
 
 export function calculateDailyBudget(input: DailyBudgetInput): DailyBudget {
@@ -31,11 +35,15 @@ export function calculateDailyBudget(input: DailyBudgetInput): DailyBudget {
     input.recurringExpenseIdr -
     input.neededPerDayIdr * monthDays -
     input.spentBeforeTodayIdr;
-  if (available < 0) return { status: "over", overByIdr: -available };
+  const afterToday = available - input.spentTodayIdr;
+  if (afterToday < 0) return { status: "over", overByIdr: -afterToday };
 
   const daysRemaining = monthDays - dayOfMonth(input.today) + 1;
   const limitIdr = roundDownTo(available / daysRemaining, 1_000);
-  return { status: "ok", limitIdr, leftTodayIdr: limitIdr - input.spentTodayIdr };
+  const leftTodayIdr = limitIdr - input.spentTodayIdr;
+  if (leftTodayIdr > 0 || input.spentTodayIdr === 0) return { status: "ok", limitIdr, leftTodayIdr };
+  const tomorrowIdr = daysRemaining > 1 ? roundDownTo(afterToday / (daysRemaining - 1), 1_000) : null;
+  return { status: "used_up", tomorrowIdr };
 }
 
 export const PACE_WINDOW_DAYS = 14;
@@ -90,4 +98,55 @@ export function forecastPace(input: PaceInput): Pace {
     daysToReach,
     daysLate: daysToReach - daysBetween(input.today, input.departDate),
   };
+}
+
+export interface SpendingInput {
+  /** The recurring items that count this month. */
+  recurring: readonly { type: "income" | "expense"; amountIdr: number }[];
+  /** From the 1st of the month, or from the start of the pace window when that is earlier, up to today. */
+  entries: readonly LoggedEntry[];
+  /** Every trip of the user. */
+  trips: readonly { cityId: string; departDate: IsoDate; plan: Plan }[];
+  today: IsoDate;
+}
+
+export interface Spending {
+  budget: DailyBudget;
+  /** For the nearest trip that still needs money. Null when there is none. */
+  pace: { cityId: string; result: Pace } | null;
+}
+
+/** The limit counts every trip, so it is the same whichever trip is on the screen. */
+export function calculateSpending({ recurring, entries, trips, today }: SpendingInput): Spending {
+  const sum = (list: readonly { type: string; amountIdr: number }[], type: "income" | "expense") =>
+    list.reduce((total, item) => (item.type === type ? total + item.amountIdr : total), 0);
+  const recurringIncomeIdr = sum(recurring, "income");
+  const recurringExpenseIdr = sum(recurring, "expense");
+  const thisMonth = entries.filter((entry) => entry.date.slice(0, 7) === today.slice(0, 7));
+  const otherIncomeIdr = sum(thisMonth, "income");
+
+  const needed = trips.map(({ plan }) => (plan.status === "active" ? plan.neededPerDayIdr : 0));
+  const budget = calculateDailyBudget({
+    recurringIncomeIdr,
+    otherIncomeIdr,
+    recurringExpenseIdr,
+    neededPerDayIdr: needed.reduce((total, value) => total + value, 0),
+    spentBeforeTodayIdr: sum(thisMonth.filter((entry) => entry.date < today), "expense"),
+    spentTodayIdr: sum(thisMonth.filter((entry) => entry.date === today), "expense"),
+    today,
+  });
+
+  const [nearest] = trips
+    .filter(({ plan }) => plan.status === "active")
+    .sort((a, b) => a.departDate.localeCompare(b.departDate));
+  if (!nearest) return { budget, pace: null };
+  const result = forecastPace({
+    remainingIdr: nearest.plan.remainingIdr,
+    incomeIdr: recurringIncomeIdr + otherIncomeIdr,
+    recurringExpenseIdr,
+    entries,
+    today,
+    departDate: nearest.departDate,
+  });
+  return { budget, pace: { cityId: nearest.cityId, result } };
 }
