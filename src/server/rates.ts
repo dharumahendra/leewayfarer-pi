@@ -9,6 +9,8 @@ import { fxRates, piPrices } from "./db/schema";
 const TIMEOUT_MS = 5_000;
 const REFRESH_AFTER_MS = 3_600_000;
 const RETRY_AFTER_MS = 60_000;
+/** With nothing stored the visitor sees no numbers at all, so one short stall must not last a minute. */
+const RETRY_EMPTY_AFTER_MS = 5_000;
 
 export type FxRate = typeof fxRates.$inferSelect;
 export type PiPrice = typeof piPrices.$inferSelect;
@@ -74,7 +76,7 @@ export async function refreshPiPrice(db: Database, now = new Date()): Promise<Pi
   return row;
 }
 
-// Per server instance: shares one running request, and leaves a source alone for a minute after an attempt.
+// Per server instance: shares one running request, and leaves a source alone for a while after an attempt.
 const running = new Map<string, Promise<unknown>>();
 const lastAttempt = new Map<string, number>();
 
@@ -88,7 +90,8 @@ async function storedOrFresh<T extends { fetchedAt: Date }>(
 
   let request = running.get(key) as Promise<T> | undefined;
   if (!request) {
-    if (now.getTime() - (lastAttempt.get(key) ?? -Infinity) < RETRY_AFTER_MS) return stored ?? null;
+    const wait = stored ? RETRY_AFTER_MS : RETRY_EMPTY_AFTER_MS;
+    if (now.getTime() - (lastAttempt.get(key) ?? -Infinity) < wait) return stored ?? null;
     lastAttempt.set(key, now.getTime());
     request = refresh().finally(() => running.delete(key));
     running.set(key, request);

@@ -1,5 +1,7 @@
 // docs/08-calculation-rules.md, section 9.
+import type { Locale } from "@/i18n";
 import { toLatinDigits } from "./digits";
+import { AND, WORDS, type Kind } from "./quick-entry-words";
 
 export const CATEGORIES = [
   "food",
@@ -27,40 +29,54 @@ export type QuickEntry =
     }
   | { ok: false; text: string; reason: "missing_amount" | "too_large" };
 
-const SEPARATOR = /,\s+|[;،؛，、；]|\r?\n|\s+(?:dan|and)\s+/i;
 const AMOUNT = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)(?:\s*(ribu|rb|k|juta|jt)(?![a-z]))?/gi;
-const INCOME = /^\s*\+|\b(?:gaji|bonus|terima|masuk|salary|income)\b/i;
 
-const KEYWORDS: Record<Exclude<Category, "other">, readonly string[]> = {
-  food: [
-    "makan", "makanan", "minum", "minuman", "kopi", "teh", "sarapan", "jajan", "nasi", "bakso", "mie", "ayam",
-    "snack", "food", "coffee", "tea", "breakfast", "lunch", "dinner", "meal", "groceries",
-  ],
-  transport: [
-    "bensin", "parkir", "tol", "ojek", "ojol", "gojek", "grab", "taksi", "bus", "kereta", "krl", "mrt", "angkot",
-    "transport", "fuel", "petrol", "parking", "toll", "taxi", "train",
-  ],
-  shopping: ["belanja", "baju", "celana", "sepatu", "tas", "shopping", "clothes", "shoes", "bag"],
-  bills: [
-    "tagihan", "listrik", "air", "pulsa", "kuota", "internet", "wifi", "kos", "kontrakan", "cicilan", "bill", "bills",
-    "electricity", "water", "rent", "installment",
-  ],
-  entertainment: [
-    "hiburan", "nonton", "bioskop", "film", "game", "konser", "netflix", "spotify", "movie", "cinema", "concert",
-  ],
-  health: ["obat", "dokter", "apotek", "vitamin", "klinik", "medicine", "doctor", "pharmacy", "clinic", "gym"],
-};
+const separator = (locale: Locale) =>
+  new RegExp(`,\\s+|[;،؛，、；]|\\r?\\n|\\s+(?:${AND.en}|${AND.id}|${AND[locale]})\\s+`, "i");
 
-const CATEGORY_BY_WORD = new Map<string, Category>(
-  Object.entries(KEYWORDS).flatMap(([category, words]) => words.map((word) => [word, category as Category] as const)),
+/**
+ * Makes different spellings of one word equal: "Café" and "cafe", "फ़िल्म" and "फिल्म", "أكل" and "اكل".
+ * The marks removed are Latin accents, the Hindi and Bengali dot below, and Arabic vowels and hamza.
+ */
+const simplify = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u093c\u09bc\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/ى|ی/g, "ي")
+    .replace(/ک/g, "ك")
+    .replace(/ة|ہ|ھ/g, "ه");
+
+const KIND_BY_WORD = new Map(
+  Object.entries(WORDS).map(([locale, kinds]) => [
+    locale as Locale,
+    new Map(
+      Object.entries(kinds).flatMap(([kind, words]) =>
+        words.split(" ").map((word) => [simplify(word), kind as Kind] as const),
+      ),
+    ),
+  ]),
 );
+const CHINESE_WORDS = [...KIND_BY_WORD.get("zh")!].sort(([a], [b]) => b.length - a.length);
 
-function guessCategory(note: string): Category {
-  for (const word of note.toLowerCase().split(/[^\p{L}]+/u)) {
-    const category = CATEGORY_BY_WORD.get(word);
-    if (category) return category;
+function findKind(note: string, locale: Locale): Kind | undefined {
+  const text = simplify(note);
+  // Vowel signs of Hindi and Bengali are marks, not letters.
+  const words = text.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+
+  // One word can mean different things ("air" is water in Indonesian), so the user's language goes first, then English.
+  for (const language of new Set<Locale>([locale, "en", ...KIND_BY_WORD.keys()])) {
+    if (language === "zh") {
+      const found = CHINESE_WORDS.find(([word]) => text.includes(word));
+      if (found) return found[1];
+      continue;
+    }
+    const kinds = KIND_BY_WORD.get(language)!;
+    const found = words.map((word) => kinds.get(word) ?? kinds.get(word.replace(/s$|^ال/, ""))).filter(Boolean);
+    // "Food bonus" is income, whatever comes first.
+    if (found.length > 0) return found.includes("income") ? "income" : found[0];
   }
-  return "other";
 }
 
 function toNumber(digits: string, unit: string | undefined): number {
@@ -96,7 +112,7 @@ function findAmounts(text: string): Amount[] {
   });
 }
 
-function parsePart(text: string): QuickEntry {
+function parsePart(text: string, locale: Locale): QuickEntry {
   // With several numbers ("2 kopi 20rb"), prefer one that carries a unit, then the largest.
   const [amount] = findAmounts(text).sort((a, b) => Number(b.hasUnit) - Number(a.hasUnit) || b.value - a.value);
   if (!amount) return { ok: false, text, reason: "missing_amount" };
@@ -106,22 +122,24 @@ function parsePart(text: string): QuickEntry {
     .replace(/^\s*[+-]/, "")
     .replace(/\s+/g, " ")
     .trim();
-  const isIncome = INCOME.test(text);
+  const kind = findKind(note, locale);
+  const isIncome = text.startsWith("+") || kind === "income";
   return {
     ok: true,
     text,
     type: isIncome ? "income" : "expense",
     amountIdr: amount.value,
-    category: isIncome ? "other" : guessCategory(note),
+    category: isIncome || !kind ? "other" : (kind as Category),
     note,
     needsReview: amount.guessed,
   };
 }
 
-export function parseQuickEntry(input: string): QuickEntry[] {
+/** `locale` is the language of the screen. Words of the other languages are recognised too. */
+export function parseQuickEntry(input: string, locale: Locale = "en"): QuickEntry[] {
   return toLatinDigits(input)
-    .split(SEPARATOR)
+    .split(separator(locale))
     .map((part) => part.trim().replace(/,$/, ""))
     .filter((part) => part !== "")
-    .map(parsePart);
+    .map((part) => parsePart(part, locale));
 }

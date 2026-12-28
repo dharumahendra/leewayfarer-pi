@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseQuickEntry } from "@/core/quick-entry";
+import { CATEGORIES, parseQuickEntry } from "@/core/quick-entry";
+import { LOCALES, translate } from "@/i18n";
 
 describe("quick entry", () => {
   it("matches the documented sentences", () => {
@@ -72,6 +73,56 @@ describe("quick entry", () => {
     expect(amounts("چائے ۲۰k؛ کھانا ۳۵k")).toEqual([["چائے", 20_000], ["کھانا", 35_000]]);
     expect(amounts("咖啡２０k，午饭35k、水5k")).toEqual([["咖啡", 20_000], ["午饭", 35_000], ["水", 5_000]]);
     expect(amounts("चाय २०k, কফি ৩৫k")).toEqual([["चाय", 20_000], ["কফি", 35_000]]);
+  });
+
+  describe.each(LOCALES)("in %s", (locale) => {
+    it("guesses the example on the screen", () => {
+      expect(parseQuickEntry(translate(locale, "entry.placeholder"), locale)).toMatchObject([
+        { category: "food", amountIdr: 20_000 },
+        { category: "food", amountIdr: 35_000 },
+      ]);
+    });
+
+    it("knows the names of the categories and of income", () => {
+      for (const category of CATEGORIES.filter((name) => name !== "other")) {
+        const name = translate(locale, `category.${category}`);
+        expect(parseQuickEntry(`${name} 5k`, locale), name).toMatchObject([{ type: "expense", category }]);
+      }
+      expect(parseQuickEntry(`${translate(locale, "entry.income")} 5k`, locale)).toMatchObject([{ type: "income" }]);
+    });
+  });
+
+  it.each([
+    ["zh", "星巴克咖啡 30k", "food"],
+    ["zh", "交水费 90k", "bills"],
+    ["hi", "बिजली का बिल 90k", "bills"],
+    ["hi", "फ़िल्म 50k", "entertainment"],
+    ["es", "Médico 90k", "health"],
+    ["ar", "القهوة 20k", "food"],
+    ["ar", "ادوية 20k", "health"],
+    ["fr", "essence 50k", "transport"],
+    ["bn", "ওষুধ 50k", "health"],
+    ["pt", "remédios 50k", "health"],
+    ["ur", "بجلی 90k", "bills"],
+    ["id", "air 90k", "bills"],
+    ["en", "xyz 90k", "other"],
+  ] as const)("in %s, %s is %s", (locale, text, category) => {
+    expect(parseQuickEntry(text, locale)).toMatchObject([{ type: "expense", category }]);
+  });
+
+  it("falls back to English, then to the other languages", () => {
+    expect(parseQuickEntry("lunch 20k, bensin 20k, cena 20k", "ar")).toMatchObject([
+      { category: "food" },
+      { category: "transport" },
+      { category: "food" },
+    ]);
+    expect(parseQuickEntry("pain 20k", "fr")).toMatchObject([{ category: "food" }]);
+  });
+
+  it("splits on the word for 'and' of the user's language", () => {
+    expect(parseQuickEntry("café 20k y taxi 35k", "es")).toHaveLength(2);
+    expect(parseQuickEntry("कॉफ़ी 20k और बस 5k", "hi")).toMatchObject([{ category: "food" }, { category: "transport" }]);
+    expect(parseQuickEntry("vitamin e 50rb", "id")).toMatchObject([{ note: "vitamin e", category: "health" }]);
   });
 
   it("matches category words whole and falls back to other", () => {

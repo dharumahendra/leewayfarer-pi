@@ -101,12 +101,23 @@ describe("exchange rate", () => {
   });
 
   it("waits a minute before it asks a broken source again", async () => {
+    mockJson([jpy(113.76)]);
+    await rates.refreshRate(db, "JPY", NOW);
+    const fetchMock = mockSource(down);
+    await rates.getRate(db, "JPY", later(HOUR));
+    await rates.getRate(db, "JPY", later(HOUR + 59_000));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    mockJson([jpy(114)]);
+    expect(await rates.getRate(db, "JPY", later(HOUR + 60_000))).toMatchObject({ rate: 114 });
+  });
+
+  it("asks again after five seconds when nothing is stored", async () => {
     const fetchMock = mockSource(down);
     expect(await rates.getRate(db, "JPY", NOW)).toBeNull();
-    expect(await rates.getRate(db, "JPY", later(59_000))).toBeNull();
+    expect(await rates.getRate(db, "JPY", later(4_999))).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     mockJson([jpy(113.76)]);
-    expect(await rates.getRate(db, "JPY", later(60_000))).toMatchObject({ rate: 113.76 });
+    expect(await rates.getRate(db, "JPY", later(5_000))).toMatchObject({ rate: 113.76 });
   });
 });
 

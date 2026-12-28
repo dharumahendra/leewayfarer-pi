@@ -181,8 +181,10 @@ Angka dari papan ketik Arab, Urdu, Hindi, Bengali, dan Mandarin dibaca sebagai 0
 | `kopi` | Tidak disimpan, minta jumlahnya |
 
 - Angka di bawah 1.000 tanpa akhiran dianggap ribuan dan diberi tanda.
-- Kata pemasukan: gaji, bonus, terima, masuk, salary, income, atau tanda `+`.
-- Kategori ditebak dari daftar kata: Makan, Transportasi, Belanja, Tagihan, Hiburan, Kesehatan, Lainnya. Tidak dikenali menjadi Lainnya.
+- Pemasukan dikenali dari tanda `+` di depan, atau dari kata seperti gaji, bonus, salary, dan income.
+- Kategori ditebak dari daftar kata dalam 10 bahasa di `src/core/quick-entry-words.ts`: Makan, Transportasi, Belanja, Tagihan, Hiburan, Kesehatan. Tidak dikenali menjadi Lainnya.
+- Urutan mencari: bahasa yang dipakai user, lalu Inggris, lalu bahasa lain. HP dengan bahasa di luar 10 itu memakai Inggris.
+- Kata "dan" dari bahasa yang dipakai user juga memisahkan, misalnya `y` di Spanyol.
 - Jumlah maksimal per catatan Rp1.000.000.000.
 - Kalau ada beberapa angka (`2 kopi 20rb`), dipilih yang punya akhiran, lalu yang terbesar.
 

@@ -68,7 +68,7 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
 
   function handleAdd(event: FormEvent) {
     event.preventDefault();
-    const parts = parseQuickEntry(text);
+    const parts = parseQuickEntry(text, locale);
     if (parts.length === 0) return;
     const read = parts.filter((part) => part.ok);
     const unread = parts.filter((part) => !part.ok);
