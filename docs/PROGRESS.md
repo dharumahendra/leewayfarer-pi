@@ -48,12 +48,12 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [~] T-32 Setoran (ada di Staging, belum dicoba di HP)
 - [~] T-33 Catatan cepat (ada di Staging, belum dicoba di HP)
 - [~] T-34 Catatan rutin dan total bulanan (ada di Staging, belum dicoba di HP)
-- [~] T-35 Hapus akun (selesai di laptop, belum di Staging)
+- [~] T-35 Hapus akun (ada di Staging, belum dicoba di HP)
 - [~] T-36 Ubah dan hapus perjalanan (ada di Staging, belum dicoba di HP)
 
 **Hari 4**
-- [ ] T-40 Pesanan
-- [ ] T-41 Setujui dan selesaikan
+- [~] T-40 Pesanan (selesai di laptop, belum di Staging)
+- [~] T-41 Setujui dan selesaikan (selesai di laptop dengan Pi tiruan, belum di Staging)
 - [ ] T-42 Pembayaran tertunda
 - [ ] T-43 Layar member
 
@@ -129,3 +129,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **28 Des:** T-32 sudah di Staging. T-33 dan T-36 selesai di laptop: `/entries` membaca `kopi 20rb, makan 35rb`, bisa dibatalkan, diubah, dan dihapus, dan bagian yang tidak terbaca tetap di kolom isian. Perjalanan bisa diubah dan dihapus, dan setorannya tetap ada setelah diubah. Jumlah dan keterangan catatan dienkripsi. Angka dari papan ketik Arab, Urdu, Hindi, Bengali, dan Mandarin ikut terbaca, tetapi tebakan kategori baru mengenal kata Indonesia dan Inggris. **Menunggu:** migrasi `0004_entries` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-34.
 - **28 Des, siang:** T-33 dan T-36 sudah di Staging, dengan kategori otomatis dalam 10 bahasa. T-34 selesai di laptop: catatan rutin diisi sekali, total masuk dan keluar per bulan, dan bulan lama selalu bisa dibuka. Mengubah catatan rutin tidak mengubah total bulan sebelumnya. Kurs yang gagal diambil saat belum ada kurs tersimpan sekarang dicoba lagi setelah 5 detik, bukan 60. **Menunggu:** migrasi `0005_recurring` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-35.
 - **28 Des, siang:** T-34 sudah di Staging. T-35 selesai di laptop: layar `/settings` dengan **Hapus akunku**, yang meminta user mengetik kata HAPUS dalam bahasanya. Tes memeriksa semua tabel setelah penghapusan, jadi tabel baru ikut terperiksa. Yang tersisa hanya penanda masa coba (D-24). Tidak ada migrasi untuk T-35. **Untuk T-40:** `orders` dan `payments` harus mengosongkan `user_id`, bukan ikut terhapus. **Untuk T-73:** kebijakan privasi menulis cadangan 6 hari (Railway), padahal database Staging ada di Neon. **Langkah berikutnya untuk kode:** T-40.
+- **28 Des, sore:** T-35 sudah di Staging. T-40 dan T-41 selesai di laptop: harga dari server, member 30 hari hanya setelah `complete` dari Pi, dan aman dipanggil berulang. Satu pesanan hanya bisa dibayar satu pembayaran. Tes 1 sampai 6 di file 11 sudah ada, dengan Pi tiruan. **Belum terbukti:** pembayaran Test Pi sungguhan lewat rute ini, karena layar bayarnya baru dibuat di T-43. **Menunggu:** migrasi `0006_orders` di database Staging **sebelum** deploy. **Untuk T-42:** pembayaran yang sudah selesai di Pi tetapi belum tercatat di kita tidak dikirim ulang lewat `onIncompletePayment`, jadi harus diperiksa sendiri saat login. Akun yang dihapus di tengah pembayaran juga perlu ditangani. **Langkah berikutnya untuk kode:** T-42, lalu T-43.

@@ -13,7 +13,7 @@ export interface Account {
   membership: Membership;
 }
 
-function trialDays(): number {
+export function trialDays(): number {
   return Number(process.env.TRIAL_DAYS ?? 7);
 }
 
@@ -48,7 +48,7 @@ export async function startTrial(db: Database, user: User, now = new Date()): Pr
 
 /**
  * Removes the account with everything that belongs to it: the tables refer to users with "on delete cascade".
- * Only the trial claim stays, which holds no name and no uid (D-24).
+ * The trial claim stays, which holds no name and no uid (D-24). So do orders and payments, without their owner.
  */
 export async function deleteAccount(db: Database, user: User): Promise<void> {
   await db.delete(users).where(eq(users.id, user.id));

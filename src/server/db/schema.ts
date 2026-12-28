@@ -1,5 +1,5 @@
 // Tables are added with the task that needs them. The full list is in docs/07-interfaces.md.
-import { boolean, date, index, integer, numeric, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { Category } from "@/core/quick-entry";
 import type { Currency } from "@/currencies";
 
@@ -101,6 +101,37 @@ export const recurring = pgTable(
   },
   (table) => [index().on(table.userId)],
 );
+
+/** Stays without its owner when the account is deleted. Only src/server/payments.ts reads and writes these. */
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    product: text().$type<"member_30d">().notNull(),
+    amountPi: numeric("amount_pi").notNull(),
+    status: text().$type<"created" | "approved" | "completed" | "cancelled" | "failed">().notNull().default("created"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [index().on(table.userId)],
+);
+
+export const payments = pgTable("payments", {
+  /** The identifier that Pi gave it. */
+  paymentId: text("payment_id").primaryKey(),
+  /** Unique: one order takes one payment. */
+  orderId: uuid("order_id")
+    .notNull()
+    .unique()
+    .references(() => orders.id),
+  txid: text(),
+  network: text().notNull(),
+  status: text().$type<"created" | "approved" | "completed" | "cancelled">().notNull().default("created"),
+  /** The last answer from Pi, without the uid of the user. */
+  raw: jsonb().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const rateLimits = pgTable("rate_limits", {
   key: text().primaryKey(),

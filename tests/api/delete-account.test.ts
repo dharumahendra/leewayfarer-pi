@@ -8,6 +8,7 @@ import { jakartaDate } from "@/core/dates";
 import { openAccount, startTrial } from "@/server/accounts";
 import * as schema from "@/server/db/schema";
 import { addEntries } from "@/server/entries";
+import { createOrder } from "@/server/payments";
 import { addRecurring } from "@/server/recurring";
 import { createSession } from "@/server/session";
 import { addSaving, saveTrip } from "@/server/trips";
@@ -44,6 +45,7 @@ async function fullAccount(uid: string) {
   const item = { type: "expense", amountIdr: 1_000, category: "food", note: "kopi" } as const;
   await addEntries(db, user, [{ ...item, date: today }]);
   await addRecurring(db, user, item);
+  await createOrder(db, user, "member_30d");
   return { user, tripId: saved!.trip.id, session: await createSession(user.id) };
 }
 
@@ -63,6 +65,7 @@ afterAll(() => client.close());
 beforeEach(async () => {
   vi.stubEnv("SESSION_SECRET", randomBytes(32).toString("base64"));
   vi.stubEnv("DATA_ENCRYPTION_KEY", randomBytes(32).toString("base64"));
+  await db.delete(schema.orders);
   await db.delete(schema.users);
   await db.delete(schema.trialClaims);
 });
@@ -79,6 +82,7 @@ it("removes every trace of the account, and nothing of another one", async () =>
   for (const trace of [rani.user.id, rani.tripId, "uid-rani"]) expect(text).not.toContain(trace);
   for (const table of ["users", "trips", "savings", "entries", "recurring"]) expect(left[table], table).toHaveLength(1);
   expect(text).toContain(budi.tripId);
+  expect(left.orders).toHaveLength(2); // kept for our records, without the owner
   expect((await GET(request(rani.session).clone())).status).toBe(401);
   expect((await DELETE(request(rani.session, { confirm: true }))).status).toBe(401);
 });

@@ -16,7 +16,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | 401 | Belum login atau sesi habis |
 | 402 | Butuh member |
 | 404 | Tidak ada, atau bukan milikmu |
-| 409 | Bentrok, misalnya grup penuh |
+| 409 | Bentrok, misalnya grup penuh atau pembayaran tidak cocok |
 | 429 | Terlalu sering |
 | 502 | Pi atau layanan luar gagal |
 
@@ -116,12 +116,16 @@ Bergabung tidak punya rute sendiri. Keanggotaan dibuat ketika pesanan `group_joi
 
 | Rute | Isi | Hasil |
 |---|---|---|
-| `POST /api/orders` | `{ product: "member_30d" }` atau `{ product: "group_join", groupCode }` | `{ orderId, amount, memo, metadata }` |
+| `POST /api/orders` | `{ product: "member_30d" }` atau `{ product: "group_join", groupCode }` | 201 `{ orderId, amount }`. 409 `PAYMENTS_CLOSED` kalau `PAYMENTS_ENABLED` bukan `true` |
 | `GET /api/orders` | | Riwayat pembayaran |
 | `POST /api/payments/approve` | `{ paymentId }` | 204 |
 | `POST /api/payments/complete` | `{ paymentId, txid }` | `{ membership }` atau `{ groupId }` |
 | `POST /api/payments/cancel` | `{ paymentId }` | 204 |
 | `POST /api/payments/incomplete` | `{ paymentId, txid? }` (**tanpa sesi**) | 204 |
+
+HP memanggil `Pi.createPayment` dengan `amount` dari pesanan dan `metadata: { orderId }`. Memo ditulis di HP dalam bahasa user, dan server tidak memakainya.
+
+`approve` dan `complete` aman dipanggil berulang. Data pembayaran selalu diambil dari Pi. 409 `PAYMENT_MISMATCH` kalau pembayar, arah, jaringan, pesanan, atau jumlahnya tidak cocok, sudah dibatalkan, atau pesanannya sudah terikat ke pembayaran lain. 404 kalau Pi tidak mengenalnya. 502 `PI_UNAVAILABLE` kalau Pi gagal, dan boleh dicoba lagi. Jaringan yang diterima: `Pi Testnet` kalau `APP_ENV` `staging`, `Pi Network` kalau `production`.
 
 `incomplete` dipanggil Pi saat login sedang berjalan, jadi sesi belum ada. Server tidak memercayai isinya. Server mengambil data pembayaran itu dari Pi, mencocokkan dengan pesanan kita, lalu menyelesaikan atau membatalkannya.
 
@@ -219,7 +223,7 @@ Jangan memakai BudgetYourTrip: syaratnya melarang pengambilan otomatis dan pemak
 
 ## Database
 
-Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris dan kolomnya, jadi tidak bisa dibaca kalau dipindah. Tabel dan kolom dibuat bersama tugas yang memakainya: `city_name` di T-55, `alert_base_target` di T-53, `group_id` dan `paid_via_group` di T-60.
+Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris dan kolomnya, jadi tidak bisa dibaca kalau dipindah. Tabel dan kolom dibuat bersama tugas yang memakainya: `city_name` di T-55, `alert_base_target` di T-53, `group_id` (juga di `orders`) dan `paid_via_group` di T-60.
 
 | Tabel | Kolom penting |
 |---|---|
@@ -233,7 +237,7 @@ Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris
 | `group_members` | `group_id`, `user_id`, `trip_id`, `start_percent`, `joined_at` |
 | `nudges` | `group_id`, `from_user`, `to_user`, `date` (unik bersama) |
 | `orders` | `id`, `user_id`, `product`, `amount_pi`, `group_id`, `status`, `created_at`, `completed_at` |
-| `payments` | `payment_id` (unik), `order_id`, `txid`, `network`, `status`, `raw`, `updated_at` |
+| `payments` | `payment_id` (unik), `order_id` (unik, satu pesanan satu pembayaran), `txid`, `network`, `status`, `raw` (jawaban Pi tanpa `user_uid`), `updated_at` |
 | `fx_rates` | `base`, `quote`, `date` (unik bersama), `rate`, `fetched_at` |
 | `pi_prices` | `fetched_at` (unik), `priced_at`, `idr`, `usd` |
 | `job_runs` | `job`, `date` (unik bersama), `status`, `detail`, `started_at`, `finished_at` |
@@ -242,4 +246,4 @@ Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris
 
 Karena jumlah uang dienkripsi, penjumlahan dilakukan di kode, bukan di SQL. Untuk satu user datanya kecil, jadi ini cukup.
 
-Saat akun dihapus: semua baris milik user dihapus, kecuali `orders`, `payments`, dan `trial_claims`. Pada `orders` dan `payments`, `user_id` dikosongkan, dan `user_uid` di kolom `raw` dibuang.
+Saat akun dihapus: semua baris milik user dihapus, kecuali `orders`, `payments`, dan `trial_claims`. Pada `orders`, `user_id` dikosongkan. `payments` tidak pernah menyimpan `user_uid`.

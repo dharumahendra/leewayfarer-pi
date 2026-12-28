@@ -1,0 +1,331 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as orderRoute } from "@/app/api/orders/route";
+import { POST as approveRoute } from "@/app/api/payments/approve/route";
+import { POST as completeRoute } from "@/app/api/payments/complete/route";
+import { DAY_MS } from "@/core/dates";
+import { deleteAccount, openAccount } from "@/server/accounts";
+import * as schema from "@/server/db/schema";
+import { createSession } from "@/server/session";
+
+const client = new PGlite();
+const db = drizzle({ client, schema });
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+
+type Step = "approve" | "complete";
+
+/** Behaves like Pi: it remembers each payment, and a step changes it. */
+class FakePi {
+  calls: string[] = [];
+  /** The next calls of a step fail. "lost" means that Pi did the work, but the answer never arrived. */
+  failures: Record<Step, ("error" | "lost")[]> = { approve: [], complete: [] };
+  private payments = new Map<string, ReturnType<typeof newPayment>>();
+
+  add(id: string, change: Partial<ReturnType<typeof newPayment>>) {
+    const payment = { ...newPayment(id), ...change };
+    this.payments.set(id, payment);
+    return payment;
+  }
+
+  fetch: typeof fetch = async (url, init) => {
+    const [, id, step] = /\/v2\/payments\/([^/]+)(?:\/(\w+))?$/.exec(String(url)) ?? [];
+    this.calls.push(step ?? "read");
+    const payment = this.payments.get(id ?? "");
+    if (!payment) return new Response(null, { status: 404 });
+    if (step === "approve" || step === "complete") {
+      const failure = this.failures[step].shift();
+      if (failure === "error") return new Response(null, { status: 500 });
+      if (step === "approve") payment.status.developer_approved = true;
+      else {
+        payment.status.developer_completed = true;
+        payment.transaction = { txid: JSON.parse(String(init?.body)).txid };
+      }
+      if (failure === "lost") throw new TypeError("fetch failed");
+    }
+    return Response.json(payment);
+  };
+}
+
+function newPayment(identifier: string) {
+  return {
+    identifier,
+    user_uid: "uid-rani",
+    amount: 10,
+    metadata: {} as unknown,
+    direction: "user_to_app",
+    network: "Pi Testnet",
+    status: {
+      developer_approved: false,
+      transaction_verified: false,
+      developer_completed: false,
+      cancelled: false,
+      user_cancelled: false,
+    },
+    transaction: null as { txid: string } | null,
+  };
+}
+
+let pi: FakePi;
+let session: string;
+
+async function signUp(uid: string) {
+  const user = await openAccount(db, { uid, username: uid });
+  return { user, session: await createSession(user.id) };
+}
+
+function call(route: (request: Request) => Promise<Response>, body: unknown, as: string | null = session) {
+  const headers: HeadersInit = as ? { Authorization: `Bearer ${as}` } : {};
+  return route(new Request("http://localhost/api", { method: "POST", headers, body: JSON.stringify(body) }));
+}
+const order = async (as = session): Promise<{ orderId: string; amount: string }> =>
+  (await call(orderRoute, { product: "member_30d" }, as)).json();
+const approve = (paymentId = "pay-1", as = session) => call(approveRoute, { paymentId }, as);
+const complete = (paymentId = "pay-1", as = session) => call(completeRoute, { paymentId, txid: "tx1" }, as);
+
+/** An order with a payment that the user started in the Pi window. */
+async function startPayment(paymentId = "pay-1", change: Partial<ReturnType<typeof newPayment>> = {}) {
+  const { orderId } = await order();
+  pi.add(paymentId, { metadata: { orderId }, ...change });
+  return orderId;
+}
+
+const rani = async () => (await db.select().from(schema.users)).find((user) => user.piUid === "uid-rani")!;
+const statuses = async () => ({
+  orders: (await db.select().from(schema.orders)).map((row) => row.status),
+  payments: (await db.select().from(schema.payments)).map((row) => row.status),
+});
+/** Full days of membership left, rounded, because the clock runs during the test. */
+const memberDays = async () => {
+  const { memberUntil } = await rani();
+  return memberUntil && Math.round((memberUntil.getTime() - Date.now()) / DAY_MS);
+};
+
+beforeAll(() => migrate(db, { migrationsFolder: "drizzle" }), 30_000);
+afterAll(() => client.close());
+beforeEach(async () => {
+  vi.stubEnv("SESSION_SECRET", randomBytes(32).toString("base64"));
+  vi.stubEnv("APP_ENV", "staging");
+  vi.stubEnv("PAYMENTS_ENABLED", "true");
+  vi.stubEnv("PRICE_MEMBER_PI", "10");
+  vi.stubEnv("TRIAL_DAYS", "7");
+  vi.stubEnv("PI_NETWORK_API_KEY", "server-key");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  await db.delete(schema.payments);
+  await db.delete(schema.orders);
+  await db.delete(schema.users);
+  pi = new FakePi();
+  vi.stubGlobal("fetch", pi.fetch);
+  ({ session } = await signUp("uid-rani"));
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("POST /api/orders", () => {
+  it("takes the price from the server, not from the phone", async () => {
+    vi.stubEnv("PRICE_MEMBER_PI", "12.5");
+    const response = await call(orderRoute, { product: "member_30d", amount: "0.01" });
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ orderId: expect.any(String), amount: "12.5" });
+    expect(await db.select().from(schema.orders)).toMatchObject([
+      { userId: (await rani()).id, product: "member_30d", amountPi: "12.5", status: "created", completedAt: null },
+    ]);
+  });
+
+  it.each(["", "0", "-1", "ten"])("creates nothing with the price %j in the settings", async (price) => {
+    vi.stubEnv("PRICE_MEMBER_PI", price);
+    await expect(call(orderRoute, { product: "member_30d" })).rejects.toThrow("PRICE_MEMBER_PI");
+    expect(await db.select().from(schema.orders)).toEqual([]);
+  });
+
+  it.each([null, {}, { product: "group_join" }, { product: "free" }])("answers 400 for %j", async (body) => {
+    expect((await call(orderRoute, body)).status).toBe(400);
+  });
+
+  it("refuses new orders while payments are closed, but finishes the ones that started", async () => {
+    await startPayment();
+    vi.stubEnv("PAYMENTS_ENABLED", "false");
+    const response = await call(orderRoute, { product: "member_30d" });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "PAYMENTS_CLOSED" } });
+    expect((await approve()).status).toBe(204);
+    expect((await complete()).status).toBe(200);
+  });
+});
+
+describe("paying", () => {
+  it("gives 30 days after Pi completed the payment, and nothing before", async () => {
+    await startPayment();
+    expect((await approve()).status).toBe(204);
+    expect(await statuses()).toEqual({ orders: ["approved"], payments: ["approved"] });
+    expect(await memberDays()).toBeNull();
+
+    const response = await complete();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ membership: { status: "active" } });
+    expect(await memberDays()).toBe(30);
+    expect(await statuses()).toEqual({ orders: ["completed"], payments: ["completed"] });
+    expect((await db.select().from(schema.payments))[0]).toMatchObject({ txid: "tx1", network: "Pi Testnet" });
+    expect(pi.calls).toEqual(["read", "approve", "read", "complete"]);
+  });
+
+  it("gives 30 days once when Pi repeats the calls, also at the same time", async () => {
+    await startPayment();
+    const approvals = await Promise.all([approve(), approve(), approve()]);
+    expect(approvals.map((response) => response.status)).toEqual([204, 204, 204]);
+    const answers = await Promise.all([complete(), complete(), complete()]);
+    expect(answers.map((response) => response.status)).toEqual([200, 200, 200]);
+    expect((await complete()).status).toBe(200);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("does not reopen a completed order when an approval comes late", async () => {
+    await startPayment();
+    await approve();
+    await complete();
+    expect((await approve()).status).toBe(204);
+    expect(await statuses()).toEqual({ orders: ["completed"], payments: ["completed"] });
+  });
+
+  it("adds a second payment after the first, and starts after a running trial", async () => {
+    await db.update(schema.users).set({ trialStartedAt: new Date() });
+    for (const id of ["pay-1", "pay-2"]) {
+      await startPayment(id);
+      await approve(id);
+      await complete(id);
+    }
+    expect(await memberDays()).toBe(7 + 30 + 30);
+  });
+
+  it("keeps the price of the order when the settings change in between", async () => {
+    await startPayment();
+    vi.stubEnv("PRICE_MEMBER_PI", "20");
+    expect((await approve()).status).toBe(204);
+  });
+});
+
+describe("refusing", () => {
+  it.each([
+    ["a changed amount", { amount: 0.01 }],
+    ["another payer", { user_uid: "uid-budi" }],
+    ["the wrong direction", { direction: "app_to_user" }],
+    ["Mainnet on Staging", { network: "Pi Network" }],
+    ["no metadata", { metadata: null }],
+    ["an unknown order", { metadata: { orderId: randomUUID() } }],
+    ["the test payment of T-13", { metadata: { purpose: "t13-payment-proof" } }],
+  ])("refuses %s, without approving or completing at Pi", async (_name, change) => {
+    await startPayment("pay-1", change);
+    expect((await approve()).status).toBe(409);
+    expect((await complete()).status).toBe(409);
+    expect(pi.calls).toEqual(["read", "read"]);
+    expect(await memberDays()).toBeNull();
+  });
+
+  it("refuses Test Pi in Production, and everything in an unknown environment", async () => {
+    await startPayment();
+    for (const environment of ["production", ""]) {
+      vi.stubEnv("APP_ENV", environment);
+      expect((await approve()).status).toBe(409);
+    }
+    vi.stubEnv("APP_ENV", "production");
+    await startPayment("pay-2", { network: "Pi Network" });
+    expect((await approve("pay-2")).status).toBe(204);
+  });
+
+  it("refuses to use the order or the payment of someone else", async () => {
+    const budi = await signUp("uid-budi");
+    const orderId = await startPayment();
+    expect((await approve("pay-1", budi.session)).status).toBe(409);
+    pi.add("pay-2", { user_uid: "uid-budi", metadata: { orderId } });
+    expect((await approve("pay-2", budi.session)).status).toBe(409);
+    expect(pi.calls).not.toContain("approve");
+  });
+
+  it("takes one payment per order", async () => {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-2", { metadata: { orderId } });
+    expect((await approve("pay-2")).status).toBe(409);
+    expect((await complete("pay-2")).status).toBe(409);
+    expect((await complete()).status).toBe(200);
+  });
+
+  it.each(["cancelled", "user_cancelled"] as const)("refuses a payment that is %s", async (flag) => {
+    await startPayment();
+    await approve();
+    const { status } = newPayment("pay-1");
+    const [row] = await db.select().from(schema.orders);
+    pi.add("pay-1", { metadata: { orderId: row!.id }, status: { ...status, developer_approved: true, [flag]: true } });
+    expect((await approve()).status).toBe(409);
+    expect((await complete()).status).toBe(409);
+    expect(await memberDays()).toBeNull();
+  });
+
+  it("gives nothing for a payment that we never approved", async () => {
+    await startPayment();
+    expect((await complete()).status).toBe(409);
+    expect(pi.calls).toEqual(["read"]);
+  });
+
+  it("answers 404 for an unknown payment, 401 without a session, and 400 for a broken id", async () => {
+    expect((await approve("nope")).status).toBe(404);
+    expect((await call(approveRoute, { paymentId: "pay-1" }, null)).status).toBe(401);
+    expect((await call(completeRoute, { paymentId: "pay-1", txid: "tx1" }, null)).status).toBe(401);
+    expect((await call(orderRoute, { product: "member_30d" }, null)).status).toBe(401);
+    pi.calls = [];
+    for (const paymentId of ["../me", "", undefined]) expect((await call(approveRoute, { paymentId })).status).toBe(400);
+    expect((await call(completeRoute, { paymentId: "pay-1" })).status).toBe(400);
+    expect(pi.calls).toEqual([]);
+  });
+});
+
+describe("when Pi fails", () => {
+  it("gives nothing after an error, and works on the next try", async () => {
+    await startPayment();
+    pi.failures = { approve: ["error"], complete: ["error"] };
+    expect((await approve()).status).toBe(502);
+    expect((await approve()).status).toBe(204);
+    expect((await complete()).status).toBe(502);
+    expect(await memberDays()).toBeNull();
+    expect(await statuses()).toEqual({ orders: ["approved"], payments: ["approved"] });
+    expect((await complete()).status).toBe(200);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("gives 30 days once when Pi did the work but its answer was lost", async () => {
+    await startPayment();
+    pi.failures = { approve: ["lost"], complete: ["lost"] };
+    expect((await approve()).status).toBe(502);
+    expect((await approve()).status).toBe(204);
+    expect((await complete()).status).toBe(200);
+    expect((await complete()).status).toBe(200);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("never writes the key or the uid to the log", async () => {
+    await startPayment("pay-1", { amount: 1 });
+    await approve();
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 401 }));
+    expect((await approve()).status).toBe(502);
+    const log = JSON.stringify([vi.mocked(console.error).mock.calls, vi.mocked(console.warn).mock.calls]);
+    expect(log).toContain("pay-1");
+    for (const secret of ["server-key", "uid-rani"]) expect(log).not.toContain(secret);
+  });
+});
+
+it("keeps the payment after the account is deleted, without anything that leads to the user", async () => {
+  await startPayment();
+  await approve();
+  await complete();
+  const user = await rani();
+  await deleteAccount(db, user);
+  const left = { orders: await db.select().from(schema.orders), payments: await db.select().from(schema.payments) };
+  expect(left).toMatchObject({ orders: [{ userId: null, status: "completed" }], payments: [{ txid: "tx1" }] });
+  for (const trace of [user.id, "uid-rani"]) expect(JSON.stringify(left)).not.toContain(trace);
+});
