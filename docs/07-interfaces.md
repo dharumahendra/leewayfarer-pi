@@ -121,7 +121,7 @@ Bergabung tidak punya rute sendiri. Keanggotaan dibuat ketika pesanan `group_joi
 | `POST /api/payments/approve` | `{ paymentId }` | 204 |
 | `POST /api/payments/complete` | `{ paymentId, txid }` | `{ membership }` atau `{ groupId }` |
 | `POST /api/payments/cancel` | `{ paymentId }` | 204 |
-| `POST /api/payments/incomplete` | `{ paymentId, txid? }` (**tanpa sesi**) | 204 |
+| `POST /api/payments/incomplete` | `{ paymentId }` | 204 |
 
 HP memanggil `Pi.createPayment` dengan `amount` dari pesanan dan `metadata: { orderId }`. Memo ditulis di HP dalam bahasa user, dan server tidak memakainya.
 
@@ -129,15 +129,9 @@ HP memanggil `Pi.createPayment` dengan `amount` dari pesanan dan `metadata: { or
 
 **Pembayaran yang terlewat:** kalau Pi sudah menyatakan selesai tetapi kita gagal mencatatnya, Pi tidak melaporkannya lagi. Jadi setiap `POST /api/auth/pi` menanyakan ke Pi paling banyak 5 pembayaran terbaru milik user yang belum selesai, lalu memberi haknya sekali. Kalau pemeriksaan ini gagal, login tetap berhasil dan dicoba lagi di login berikutnya.
 
-`incomplete` dipanggil Pi saat login sedang berjalan, jadi sesi belum ada. Server tidak memercayai isinya. Server mengambil data pembayaran itu dari Pi, mencocokkan dengan pesanan kita, lalu menyelesaikan atau membatalkannya.
+**Pembayaran yang tidak sampai akhir:** `cancel` dan `incomplete` melakukan hal yang sama. Server bertanya ke Pi apakah user sudah membayar. Kalau sudah, pembayarannya diselesaikan dan haknya diberikan. Kalau belum, dibatalkan di Pi, supaya user bisa membayar lagi. Pembayaran tanpa pesanan kita juga dibatalkan.
 
-### Uji pembayaran (T-13, hanya Staging)
-
-| Rute | Isi | Hasil |
-|---|---|---|
-| `POST /api/test-payment` | `{ action: "approve", paymentId }`, `{ action: "complete", paymentId, txid }`, atau `{ action: "incomplete", paymentId }` (tanpa sesi) | `{ status: "approved" \| "completed" \| "cancelled" }` |
-
-Membuktikan alur bayar sebelum ada database. Selalu 1 Test Pi dan tidak memberi hak apa pun. Data pembayaran diambil dari Pi, lalu arah, jumlah, jaringan, dan `metadata`-nya dicocokkan. Menjawab 404 kalau `APP_ENV` bukan `staging`, dan 409 kalau pembayarannya tidak cocok atau sudah dibatalkan. Halaman `/test-payment` dan rute ini **dihapus setelah T-41 dan T-42 selesai**.
+Pi melaporkan pembayaran tertunda saat login masih berjalan, ketika sesi belum ada. HP menahannya, lalu mengirimnya ke `incomplete` setelah login selesai. Kalau akunnya dihapus di tengah pembayaran, pesanannya disambungkan ke akun baru milik `uid` Pi yang sama.
 
 ## Pi Platform API
 

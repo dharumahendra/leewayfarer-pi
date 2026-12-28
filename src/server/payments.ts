@@ -1,12 +1,12 @@
 // Orders and their Pi payments. See docs/07-interfaces.md and docs/09-pi-development-guide.md, section 8.
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { extendMembership, type Membership } from "@/core/membership";
 import { AccountGoneError } from "./trips";
 import { toAccount, trialDays, type User } from "./accounts";
 import type { Database } from "./db";
 import { orders, payments, users } from "./db/schema";
-import { approvePayment, completePayment, fetchPayment, type PiPayment } from "./pi";
+import { approvePayment, cancelPayment, completePayment, fetchPayment, type PiPayment } from "./pi";
 
 type Order = typeof orders.$inferSelect;
 export type Product = Order["product"];
@@ -44,28 +44,43 @@ function expectedNetwork(): string | null {
 
 const metadataSchema = z.object({ orderId: z.uuid() });
 
-/** Reads the payment from Pi, never from the phone, and finds the order it pays for. */
-async function loadPayment(db: Database, user: User, paymentId: string): Promise<{ payment: PiPayment; order: Order }> {
+/** Asks Pi, never the phone. */
+async function readPayment(user: User, paymentId: string): Promise<PiPayment> {
   const payment = await fetchPayment(paymentId);
   if (!payment) throw new UnknownPaymentError();
-
   if (payment.user_uid !== user.piUid) throw new PaymentMismatchError("payer");
   if (payment.direction !== "user_to_app") throw new PaymentMismatchError("direction");
-  if (payment.network !== expectedNetwork()) throw new PaymentMismatchError("network");
-  const metadata = metadataSchema.safeParse(payment.metadata);
-  if (!metadata.success) throw new PaymentMismatchError("metadata");
-  const [order] = await db
-    .select()
-    .from(orders)
-    .where(and(eq(orders.id, metadata.data.orderId), eq(orders.userId, user.id)));
-  if (!order) throw new PaymentMismatchError("order");
-  if (payment.amount !== Number(order.amountPi)) throw new PaymentMismatchError("amount");
-  return { payment, order };
+  return payment;
 }
 
-function refuseCancelled({ status }: PiPayment): void {
-  if (status.cancelled || status.user_cancelled) throw new PaymentMismatchError("cancelled");
+/** The order that a payment of this user names, or null when it is not theirs. */
+async function findOrder(db: Database, user: User, payment: PiPayment): Promise<Order | null> {
+  const metadata = metadataSchema.safeParse(payment.metadata);
+  if (!metadata.success) return null;
+  const [order] = await db.select().from(orders).where(eq(orders.id, metadata.data.orderId));
+  if (!order) return null;
+  if (order.userId === user.id) return order;
+
+  // The account was deleted while this payment was open, and the same Pi user made a new one.
+  if (order.userId !== null || order.status === "completed") return null;
+  if (!(await isPaidBy(db, order, payment.identifier))) return null;
+  const [adopted] = await db
+    .update(orders)
+    .set({ userId: user.id })
+    .where(and(eq(orders.id, order.id), isNull(orders.userId)))
+    .returning();
+  return adopted ?? null;
 }
+
+async function matchOrder(db: Database, user: User, payment: PiPayment): Promise<Order> {
+  if (payment.network !== expectedNetwork()) throw new PaymentMismatchError("network");
+  const order = await findOrder(db, user, payment);
+  if (!order) throw new PaymentMismatchError("order");
+  if (payment.amount !== Number(order.amountPi)) throw new PaymentMismatchError("amount");
+  return order;
+}
+
+const isCancelled = ({ status }: PiPayment) => status.cancelled || status.user_cancelled;
 
 /** What we keep of the answer from Pi. Without the uid, so nothing in it leads back to a deleted account. */
 function toRaw(payment: PiPayment) {
@@ -80,9 +95,10 @@ async function isPaidBy(db: Database, order: Order, paymentId: string): Promise<
 
 /** Lets the user pay. Safe to repeat: Pi calls again when it got no answer. */
 export async function approveOrder(db: Database, user: User, paymentId: string): Promise<void> {
-  const { payment, order } = await loadPayment(db, user, paymentId);
+  const payment = await readPayment(user, paymentId);
+  const order = await matchOrder(db, user, payment);
   if (payment.status.developer_completed) return;
-  refuseCancelled(payment);
+  if (isCancelled(payment) || order.status === "cancelled") throw new PaymentMismatchError("cancelled");
 
   // One order takes one payment. Otherwise a user could pay twice and get one membership.
   await db
@@ -105,19 +121,29 @@ export async function approveOrder(db: Database, user: User, paymentId: string):
   });
 }
 
-/** Tells Pi we are done. Returns only when Pi confirms it. */
-async function completeAtPi(paymentId: string, txid: string): Promise<PiPayment> {
+/** Runs a step at Pi. Returns only when Pi confirms it, also when it did the work but its answer was lost. */
+async function confirmAtPi(
+  paymentId: string,
+  step: () => Promise<PiPayment | null>,
+  isDone: (payment: PiPayment) => boolean,
+): Promise<PiPayment> {
   try {
-    const completed = await completePayment(paymentId, txid);
-    if (completed) return completed;
+    const answer = await step();
+    if (answer) return answer;
   } catch (error) {
-    // Pi may have completed it even though the answer was lost.
     const latest = await fetchPayment(paymentId);
-    if (latest?.status.developer_completed) return latest;
+    if (latest && isDone(latest)) return latest;
     throw error;
   }
   throw new UnknownPaymentError();
 }
+
+const completeAtPi = (paymentId: string, txid: string) =>
+  confirmAtPi(
+    paymentId,
+    () => completePayment(paymentId, txid),
+    (payment) => payment.status.developer_completed,
+  );
 
 /** Gives the user what they paid for, once per order, in one transaction with closing the order. */
 function grant(
@@ -148,9 +174,11 @@ function grant(
   });
 }
 
-/** Closes an order that Pi reports as cancelled, so we stop asking about it. A completed one stays completed. */
-async function markCancelled(db: Database, order: Order, payment: PiPayment, paymentId: string): Promise<void> {
+/** Closes the order of a cancelled payment. A completed order stays, and so does one with another payment. */
+async function markCancelled(db: Database, order: Order, payment: PiPayment): Promise<void> {
   await db.transaction(async (tx) => {
+    const [bound] = await tx.select().from(payments).where(eq(payments.orderId, order.id));
+    if (bound && bound.paymentId !== payment.identifier) return;
     const closed = await tx
       .update(orders)
       .set({ status: "cancelled" })
@@ -160,22 +188,47 @@ async function markCancelled(db: Database, order: Order, payment: PiPayment, pay
     await tx
       .update(payments)
       .set({ status: "cancelled", raw: toRaw(payment), updatedAt: new Date() })
-      .where(eq(payments.paymentId, paymentId));
+      .where(eq(payments.orderId, order.id));
   });
 }
 
-/** Brings one started payment to its end, as far as Pi reports that the user paid or cancelled. */
-async function finishPayment(db: Database, user: User, paymentId: string): Promise<void> {
-  const { payment, order } = await loadPayment(db, user, paymentId);
+/** Completes a payment when the user paid. Safe to repeat. */
+async function finishPaid(db: Database, user: User, payment: PiPayment, txid: string, now: Date): Promise<Membership> {
+  const order = await matchOrder(db, user, payment);
+  const paymentId = payment.identifier;
   if (!(await isPaidBy(db, order, paymentId))) throw new PaymentMismatchError("not approved by us");
-  const { status, transaction } = payment;
-  if (!status.developer_completed && (status.cancelled || status.user_cancelled)) {
-    return markCancelled(db, order, payment, paymentId);
+  const done = payment.status.developer_completed;
+  if (!done && isCancelled(payment)) throw new PaymentMismatchError("cancelled");
+  const completed = done ? payment : await completeAtPi(paymentId, txid);
+  return grant(db, user.id, order, { payment: completed, paymentId, txid }, now);
+}
+
+/**
+ * Ends a payment that did not run to its end: completes it when the user paid, and cancels it when not.
+ * An open payment keeps the user from paying again, so one without an order of ours is cancelled as well.
+ */
+export async function closePayment(db: Database, user: User, paymentId: string): Promise<void> {
+  const payment = await readPayment(user, paymentId);
+  if (payment.transaction) {
+    await finishPaid(db, user, payment, payment.transaction.txid, new Date());
+    return;
   }
-  if (!transaction) return; // The user has not paid yet.
-  const { txid } = transaction;
-  const completed = status.developer_completed ? payment : await completeAtPi(paymentId, txid);
-  await grant(db, user.id, order, { payment: completed, paymentId, txid }, new Date());
+  const cancelled = isCancelled(payment)
+    ? payment
+    : await confirmAtPi(paymentId, () => cancelPayment(paymentId), isCancelled);
+  const order = await findOrder(db, user, payment);
+  if (order) await markCancelled(db, order, cancelled);
+}
+
+/** Looks at one payment that we have not seen the end of. Leaves it open while the user may still pay. */
+async function checkPayment(db: Database, user: User, paymentId: string): Promise<void> {
+  const payment = await readPayment(user, paymentId);
+  if (payment.transaction) {
+    await finishPaid(db, user, payment, payment.transaction.txid, new Date());
+  } else if (isCancelled(payment)) {
+    const order = await findOrder(db, user, payment);
+    if (order) await markCancelled(db, order, payment);
+  }
 }
 
 const MAX_CHECKS = 5;
@@ -197,7 +250,7 @@ export async function recordMissedPayments(db: Database, user: User): Promise<Us
     if (open.length === 0) return user;
     await Promise.all(
       open.map(({ paymentId }) =>
-        finishPayment(db, user, paymentId).catch((error: unknown) =>
+        checkPayment(db, user, paymentId).catch((error: unknown) =>
           console.error(`Payment ${paymentId} is still open: ${error instanceof Error ? error.message : "unknown"}`),
         ),
       ),
@@ -218,15 +271,6 @@ export async function completeOrder(
   txid: string,
   now = new Date(),
 ): Promise<Membership> {
-  const loaded = await loadPayment(db, user, paymentId);
-  const { order } = loaded;
-  if (!(await isPaidBy(db, order, paymentId))) throw new PaymentMismatchError("not approved by us");
-
-  let { payment } = loaded;
-  const realTxid = payment.transaction?.txid ?? txid;
-  if (!payment.status.developer_completed) {
-    refuseCancelled(payment);
-    payment = await completeAtPi(paymentId, realTxid);
-  }
-  return grant(db, user.id, order, { payment, paymentId, txid: realTxid }, now);
+  const payment = await readPayment(user, paymentId);
+  return finishPaid(db, user, payment, payment.transaction?.txid ?? txid, now);
 }

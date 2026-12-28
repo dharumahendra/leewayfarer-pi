@@ -160,13 +160,5 @@
   "city.note.allVisitors": "Termasuk pengunjung yang datang untuk bisnis, keluarga, atau urusan lain.",
   "city.note.partialCategories": "Hanya menginap, makan, dan belanja. Transportasi, tempat wisata, dan hiburan belum termasuk. Tingkat hemat juga tanpa belanja.",
   "city.note.convertedFromUsd": "Sumbernya dalam dolar AS, diubah dengan kurs rata-rata di laporan yang sama.",
-  "city.note.longStays": "Termasuk pelajar dan orang yang tinggal lama. Liburan singkat biasanya lebih mahal per harinya.",
-  "testPayment.title": "Uji pembayaran",
-  "testPayment.note": "Mengirim 1 Test Pi yang tidak bernilai. Hanya ada di versi uji dan tidak membuka fitur apa pun.",
-  "testPayment.button": "Bayar 1 Test Pi",
-  "testPayment.loading": "Menunggu Pi…",
-  "testPayment.memo": "Uji pembayaran Leewayfarer",
-  "testPayment.completed": "Berhasil. Pembayaran 1 Test Pi selesai.",
-  "testPayment.cancelled": "Pembayaran dibatalkan.",
-  "testPayment.failed": "Pembayaran gagal. Coba lagi sebentar lagi."
+  "city.note.longStays": "Termasuk pelajar dan orang yang tinggal lama. Liburan singkat biasanya lebih mahal per harinya."
 }

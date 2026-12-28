@@ -15,9 +15,8 @@ export type Locale = (typeof LOCALES)[number];
 export type MessageKey = keyof typeof id;
 export type Translate = (key: MessageKey, values?: Record<string, string>) => string;
 
-// The type makes a missing key a compile error. The payment test page exists only in Indonesian and English.
-type Messages = Record<Exclude<MessageKey, `testPayment.${string}`>, string>;
-const messages: Record<Locale, Messages & Partial<Record<MessageKey, string>>> = {
+// The type makes a missing key a compile error.
+const messages: Record<Locale, Record<MessageKey, string>> = {
   id,
   en,
   zh,
@@ -35,7 +34,7 @@ export function isRtl(locale: Locale): boolean {
 }
 
 export function translate(locale: Locale, key: MessageKey, values: Record<string, string> = {}): string {
-  return (messages[locale][key] ?? en[key]).replace(/\{(\w+)\}/g, (match, name: string) => {
+  return messages[locale][key].replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = values[name];
     if (value === undefined) return match;
     // Isolate marks keep amounts and dates in one piece inside right-to-left text.

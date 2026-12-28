@@ -4,7 +4,7 @@ File ini berisi semua yang perlu digambar: halaman, fitur di setiap halaman, kea
 
 Dirangkum dari file 01 sampai 15 dan kode per 28 Desember 2026. Kalau berbeda dengan file itu, yang benar file itu.
 
-**Tanda ◇** berarti usulan dari file ini, belum ada di docs. Teks lain di dalam tanda kutip sudah dipakai di aplikasi atau sudah ditetapkan di docs, jadi disalin apa adanya.
+**Tanda ◇** berarti usulan dari file ini, belum ada di docs. Kalau tandanya ada di nama baris atau judul kolom, seluruh isinya usulan. Teks lain di dalam tanda kutip sudah dipakai di aplikasi atau sudah ditetapkan di docs, jadi disalin apa adanya.
 
 ## 1. Ringkasan
 
@@ -18,7 +18,7 @@ Aplikasi hanya menghitung. Uang user tetap di rekeningnya sendiri.
 | Layar penuh tanpa alamat sendiri | 2: **Ubah perjalanan** (dibuka dari S-02) dan **Gerbang masuk** (muncul di halaman yang butuh login) |
 | Tab di bawah | 3: Rencana, Catatan, Teman |
 | Jenis notifikasi HP | 3, dan yang digambar hanya teksnya |
-| Gambar yang dibuat | 53, daftarnya di bagian 11. Wajib 37, Penting 14, Kalau sempat 2 |
+| Gambar yang dibuat | 54, daftarnya di bagian 11. Wajib 40, Penting 13, Kalau sempat 1 |
 
 ### Perintah yang bisa ditempel ke Pencil
 
@@ -89,7 +89,7 @@ Padanan untuk bagian yang sering ada di referensi aplikasi keuangan atau perjala
 | S-08 | Pratinjau undangan | `/join/:code` | Ya | Belum |
 | S-09 | Kebijakan privasi | `/privacy` | Ya | Belum |
 
-Halaman `/test-payment` hanya alat uji dan akan dihapus. Jangan digambar.
+Halaman uji `/test-payment` sudah dihapus.
 
 ### Perpindahan
 
@@ -381,7 +381,7 @@ Sumber dan lisensi adalah syarat pemakaian data. Boleh kecil dan rapi (tetap 16 
 
 ### Ubah perjalanan (dari S-02)
 
-Formulir S-01 yang sudah terisi, dengan perbedaan ini:
+Formulir S-01 yang sudah terisi (S-02k), dengan perbedaan ini:
 
 - Judul "Ubah perjalanan", lalu "Menyimpan juga memakai kurs terbaru. Setoranmu tidak berubah."
 - "Sudah terkumpul" menjadi "Tabungan awal".

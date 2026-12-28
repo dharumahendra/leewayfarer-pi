@@ -138,7 +138,7 @@ window.Pi.createPayment(
 **Yang sering terlewat:**
 
 - Pi memanggil ulang setiap sekitar 10 detik kalau gagal. Semua rute harus aman dipanggil berkali-kali.
-- Pembayaran yang belum tuntas menghalangi pembayaran baru. `onIncompletePayment` muncul saat login, ketika sesi kita belum ada.
+- Pembayaran yang belum tuntas menghalangi pembayaran baru. `onIncompletePayment` muncul saat login, ketika sesi kita belum ada. `client/pi.ts` menahannya sampai login selesai.
 - Kunci API saja tidak cukup. Tanpa dompet aplikasi muncul pesan "App Wallet Misconfigured".
 - Pi tidak bisa dikembalikan ke user di Production. Tulis ini sebelum tombol bayar.
 - Untuk menerima pembayaran, seed dompet **tidak** diperlukan di server. Jangan menyimpannya di sana.

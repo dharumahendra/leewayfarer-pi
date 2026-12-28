@@ -160,13 +160,5 @@
   "city.note.allVisitors": "Includes people who came for business, family, or other reasons.",
   "city.note.partialCategories": "Lodging, food, and shopping only. Transport, sightseeing, and entertainment are not included. The budget level also leaves out shopping.",
   "city.note.convertedFromUsd": "The source is in US dollars, converted at the average rate given in the same report.",
-  "city.note.longStays": "Includes students and long stays. A short holiday usually costs more per day.",
-  "testPayment.title": "Payment test",
-  "testPayment.note": "Sends 1 Test Pi, which has no value. It exists only in the test version and unlocks nothing.",
-  "testPayment.button": "Pay 1 Test Pi",
-  "testPayment.loading": "Waiting for Pi…",
-  "testPayment.memo": "Leewayfarer payment test",
-  "testPayment.completed": "Success. The 1 Test Pi payment is complete.",
-  "testPayment.cancelled": "The payment was cancelled.",
-  "testPayment.failed": "The payment failed. Please try again in a moment."
+  "city.note.longStays": "Includes students and long stays. A short holiday usually costs more per day."
 }

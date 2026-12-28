@@ -6,7 +6,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { POST as signInRoute } from "@/app/api/auth/pi/route";
 import { POST as orderRoute } from "@/app/api/orders/route";
 import { POST as approveRoute } from "@/app/api/payments/approve/route";
+import { POST as cancelRoute } from "@/app/api/payments/cancel/route";
 import { POST as completeRoute } from "@/app/api/payments/complete/route";
+import { POST as incompleteRoute } from "@/app/api/payments/incomplete/route";
 import { DAY_MS } from "@/core/dates";
 import { deleteAccount, openAccount } from "@/server/accounts";
 import * as schema from "@/server/db/schema";
@@ -16,13 +18,13 @@ const client = new PGlite();
 const db = drizzle({ client, schema });
 vi.mock("@/server/db", () => ({ getDb: () => db }));
 
-type Step = "approve" | "complete";
+type Step = "approve" | "complete" | "cancel";
 
 /** Behaves like Pi: it remembers each payment, and a step changes it. */
 class FakePi {
   calls: string[] = [];
   /** The next calls of a step fail. "lost" means that Pi did the work, but the answer never arrived. */
-  failures: Record<Step, ("error" | "lost")[]> = { approve: [], complete: [] };
+  failures: Record<Step, ("error" | "lost")[]> = { approve: [], complete: [], cancel: [] };
   private payments = new Map<string, ReturnType<typeof newPayment>>();
 
   add(id: string, change: Partial<ReturnType<typeof newPayment>>) {
@@ -37,10 +39,11 @@ class FakePi {
     this.calls.push(step ?? "read");
     const payment = this.payments.get(id ?? "");
     if (!payment) return new Response(null, { status: 404 });
-    if (step === "approve" || step === "complete") {
+    if (step === "approve" || step === "complete" || step === "cancel") {
       const failure = this.failures[step].shift();
       if (failure === "error") return new Response(null, { status: 500 });
       if (step === "approve") payment.status.developer_approved = true;
+      else if (step === "cancel") payment.status.cancelled = true;
       else {
         payment.status.developer_completed = true;
         payment.transaction = { txid: JSON.parse(String(init?.body)).txid };
@@ -291,7 +294,7 @@ describe("refusing", () => {
 describe("when Pi fails", () => {
   it("gives nothing after an error, and works on the next try", async () => {
     await startPayment();
-    pi.failures = { approve: ["error"], complete: ["error"] };
+    pi.failures = { approve: ["error"], complete: ["error"], cancel: [] };
     expect((await approve()).status).toBe(502);
     expect((await approve()).status).toBe(204);
     expect((await complete()).status).toBe(502);
@@ -303,7 +306,7 @@ describe("when Pi fails", () => {
 
   it("gives 30 days once when Pi did the work but its answer was lost", async () => {
     await startPayment();
-    pi.failures = { approve: ["lost"], complete: ["lost"] };
+    pi.failures = { approve: ["lost"], complete: ["lost"], cancel: [] };
     expect((await approve()).status).toBe(502);
     expect((await approve()).status).toBe(204);
     expect((await complete()).status).toBe(200);
@@ -370,6 +373,106 @@ describe("a payment that we missed", () => {
     expect(await response.json()).toMatchObject({ membership: { status: "none" } });
     await signIn();
     expect(await memberDays()).toBe(30);
+  });
+});
+
+describe.each([
+  ["cancel", cancelRoute],
+  ["incomplete", incompleteRoute],
+])("POST /api/payments/%s", (_name, route) => {
+  const close = (paymentId = "pay-1", as: string | null = session) => call(route, { paymentId }, as);
+
+  it("cancels at Pi when the user did not pay, and lets them pay again", async () => {
+    await startPayment();
+    await approve();
+    pi.calls = [];
+    expect((await close()).status).toBe(204);
+    expect((await close()).status).toBe(204);
+    expect(pi.calls).toEqual(["read", "cancel", "read"]);
+    expect(await statuses()).toEqual({ orders: ["cancelled"], payments: ["cancelled"] });
+    expect(await memberDays()).toBeNull();
+
+    await startPayment("pay-2");
+    expect((await approve("pay-2")).status).toBe(204);
+    expect((await complete("pay-2")).status).toBe(200);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("completes instead when the user did pay, and gives 30 days once", async () => {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-1", { metadata: { orderId }, transaction: { txid: "tx9" } });
+    pi.calls = [];
+    const answers = await Promise.all([close(), close()]);
+    expect(answers.map((response) => response.status)).toEqual([204, 204]);
+    expect(pi.calls).not.toContain("cancel");
+    expect(await memberDays()).toBe(30);
+    await complete();
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("closes an order that was never approved, which can then not be approved", async () => {
+    const orderId = await startPayment();
+    expect((await close()).status).toBe(204);
+    expect(await statuses()).toEqual({ orders: ["cancelled"], payments: [] });
+    pi.add("pay-2", { metadata: { orderId } });
+    expect((await approve("pay-2")).status).toBe(409);
+  });
+
+  it("leaves an order alone that another payment belongs to", async () => {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-2", { metadata: { orderId } });
+    expect((await close("pay-2")).status).toBe(204);
+    expect(await statuses()).toEqual({ orders: ["approved"], payments: ["approved"] });
+    expect((await complete()).status).toBe(200);
+  });
+
+  it("cancels an open payment that has no order, so it cannot block the user", async () => {
+    pi.add("old", { metadata: { purpose: "t13-payment-proof" }, amount: 1 });
+    expect((await close("old")).status).toBe(204);
+    expect(pi.calls).toEqual(["read", "cancel"]);
+  });
+
+  it("refuses the payment of someone else, and a missing session", async () => {
+    await startPayment();
+    const budi = await signUp("uid-budi");
+    expect((await close("pay-1", budi.session)).status).toBe(409);
+    expect((await close("pay-1", null)).status).toBe(401);
+    expect((await close("nope")).status).toBe(404);
+    expect(pi.calls).not.toContain("cancel");
+  });
+
+  it("changes nothing when Pi fails, and accepts a cancellation whose answer was lost", async () => {
+    await startPayment();
+    await approve();
+    pi.failures.cancel = ["error", "lost"];
+    expect((await close()).status).toBe(502);
+    expect(await statuses()).toEqual({ orders: ["approved"], payments: ["approved"] });
+    expect((await close()).status).toBe(204);
+    expect(await statuses()).toEqual({ orders: ["cancelled"], payments: ["cancelled"] });
+  });
+
+  it("gives the membership to the new account when the old one was deleted while paying", async () => {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-1", { metadata: { orderId }, transaction: { txid: "tx9" } });
+    await deleteAccount(db, await rani());
+    const budi = await signUp("uid-budi");
+    expect((await close("pay-1", budi.session)).status).toBe(409);
+    const again = await signUp("uid-rani");
+    expect((await close("pay-1", again.session)).status).toBe(204);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("does not give a deleted membership back", async () => {
+    await startPayment();
+    await approve();
+    await complete();
+    await deleteAccount(db, await rani());
+    const again = await signUp("uid-rani");
+    expect((await close("pay-1", again.session)).status).toBe(409);
+    expect(await memberDays()).toBeNull();
   });
 });
 

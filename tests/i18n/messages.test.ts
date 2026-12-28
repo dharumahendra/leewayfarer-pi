@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALES, pickLocale, translate, type MessageKey } from "@/i18n";
 import id from "@/i18n/id.json";
 
-const keys = (Object.keys(id) as MessageKey[]).filter((key) => !key.startsWith("testPayment."));
+const keys = Object.keys(id) as MessageKey[];
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
 describe.each(LOCALES)("messages in %s", (locale) => {
