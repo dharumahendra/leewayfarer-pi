@@ -23,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const piUser = await fetchPiUser(body.data.accessToken);
     if (!piUser) return errorResponse("UNAUTHORIZED", "Pi rejected this access token");
-    const user = await recordMissedPayments(db, await openAccount(db, piUser));
+    const { user } = await recordMissedPayments(db, await openAccount(db, piUser));
     return Response.json({ session: await createSession(user.id), ...toAccount(user) });
   } catch (error) {
     if (!(error instanceof PiUnavailableError)) throw error;

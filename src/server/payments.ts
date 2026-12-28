@@ -2,6 +2,7 @@
 import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { extendMembership, type Membership } from "@/core/membership";
+import type { MemberOffer, PaidOrder } from "@/order";
 import { AccountGoneError } from "./trips";
 import { toAccount, trialDays, type User } from "./accounts";
 import type { Database } from "./db";
@@ -21,6 +22,30 @@ function memberPrice(): string {
   const price = process.env.PRICE_MEMBER_PI ?? "10";
   if (!/^\d+(\.\d{1,7})?$/.test(price) || Number(price) <= 0) throw new Error("PRICE_MEMBER_PI is not a valid price");
   return price;
+}
+
+/** What anyone may see before signing in. */
+export function memberOffer(): MemberOffer {
+  return {
+    amount: memberPrice(),
+    open: process.env.PAYMENTS_ENABLED === "true",
+    testPi: process.env.APP_ENV === "staging",
+  };
+}
+
+/** Completed payments, newest first. */
+export async function listPaidOrders(db: Database, user: User): Promise<PaidOrder[]> {
+  const rows = await db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.userId, user.id), eq(orders.status, "completed")))
+    .orderBy(desc(orders.completedAt));
+  return rows.map(({ id, product, amountPi, completedAt }) => ({
+    id,
+    product,
+    amount: amountPi,
+    paidAt: completedAt!.toISOString(),
+  }));
 }
 
 /** The price is fixed here, so a changed price in the settings does not touch open orders. */
@@ -237,8 +262,9 @@ const MAX_CHECKS = 5;
  * Asks Pi about payments that we never saw the end of. Pi does not report a payment again once it is
  * completed there, so without this a user could pay and get nothing when our own database failed.
  * Never throws: a failed check must not stop the sign-in, and runs again at the next one.
+ * `pending` says that a payment could not be checked, so the user must not pay again yet.
  */
-export async function recordMissedPayments(db: Database, user: User): Promise<User> {
+export async function recordMissedPayments(db: Database, user: User): Promise<{ user: User; pending: boolean }> {
   try {
     const open = await db
       .select({ paymentId: payments.paymentId })
@@ -247,19 +273,24 @@ export async function recordMissedPayments(db: Database, user: User): Promise<Us
       .where(and(eq(orders.userId, user.id), inArray(orders.status, ["created", "approved"])))
       .orderBy(desc(payments.updatedAt))
       .limit(MAX_CHECKS);
-    if (open.length === 0) return user;
-    await Promise.all(
+    if (open.length === 0) return { user, pending: false };
+    const unknown = await Promise.all(
       open.map(({ paymentId }) =>
-        checkPayment(db, user, paymentId).catch((error: unknown) =>
-          console.error(`Payment ${paymentId} is still open: ${error instanceof Error ? error.message : "unknown"}`),
+        checkPayment(db, user, paymentId).then(
+          () => false,
+          (error: unknown) => {
+            console.error(`Payment ${paymentId} is still open: ${error instanceof Error ? error.message : "unknown"}`);
+            // A payment that Pi refuses to match stays that way, so it must not block the user forever.
+            return !(error instanceof PaymentMismatchError || error instanceof UnknownPaymentError);
+          },
         ),
       ),
     );
     const [latest] = await db.select().from(users).where(eq(users.id, user.id));
-    return latest ?? user;
+    return { user: latest ?? user, pending: unknown.includes(true) };
   } catch (error) {
     console.error(`Open payments were not checked: ${error instanceof Error ? error.name : "unknown"}`);
-    return user;
+    return { user, pending: true };
   }
 }
 

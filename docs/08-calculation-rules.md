@@ -122,6 +122,16 @@ Keadaan khusus:
 - Belum ada pemasukan rutin: minta user mengisinya dulu. Jangan tampilkan angka tebakan.
 - `sisa_belanja` negatif: tampilkan "Belanja bulan ini sudah lewat Rp… dari rencana", lalu perkiraan dari bagian 6.
 - Member dengan beberapa perjalanan: `butuh_per_hari` dijumlahkan dari semua perjalanan yang aktif.
+- `masih_boleh` nol atau negatif: tampilkan batas besok (D-33), "Batas hari ini sudah terpakai. Besok kamu boleh belanja Rp…".
+
+```text
+sisa_setelah_hari_ini = sisa_belanja − pengeluaran hari ini
+batas_besok           = sisa_setelah_hari_ini ÷ (sisa_hari_termasuk_hari_ini − 1)
+```
+
+Pembulatannya sama dengan batas hari ini. Kalau `sisa_setelah_hari_ini` negatif, yang tampil "Belanja bulan ini sudah lewat Rp… dari rencana". Di hari terakhir bulan tidak ada angka: "Batas hari ini sudah terpakai. Besok mulai hitungan bulan baru."
+
+**Contoh B lanjutan:** hari ini belanja Rp100.000. (1.600.000 − 100.000) ÷ 19 hari = Rp78.947, dibulatkan **Rp78.000**.
 
 ## 6. Perkiraan maju atau mundur (member)
 

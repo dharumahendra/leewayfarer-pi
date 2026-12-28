@@ -16,9 +16,9 @@ Aplikasi hanya menghitung. Uang user tetap di rekeningnya sendiri.
 |---|---|
 | Halaman dengan alamat sendiri | 9 (S-01 sampai S-09) |
 | Layar penuh tanpa alamat sendiri | 2: **Ubah perjalanan** (dibuka dari S-02) dan **Gerbang masuk** (muncul di halaman yang butuh login) |
-| Tab di bawah | 3: Rencana, Catatan, Teman |
+| Tab di bawah | 2: Rencana dan Catatan |
 | Jenis notifikasi HP | 3, dan yang digambar hanya teksnya |
-| Gambar yang dibuat | 54, daftarnya di bagian 11. Wajib 40, Penting 13, Kalau sempat 1 |
+| Gambar yang dibuat | 55, daftarnya di bagian 11. Wajib 40, Penting 14, Kalau sempat 1 |
 
 ### Perintah yang bisa ditempel ke Pencil
 
@@ -68,7 +68,8 @@ Padanan untuk bagian yang sering ada di referensi aplikasi keuangan atau perjala
 | Kartu saldo besar | "Hari ini sisihkan Rp50.000" di S-02, atau "Targetmu" di S-01 |
 | Lingkaran atau batang target tabungan | Garis haluan (bagian 5) |
 | Daftar transaksi | Daftar setoran di S-02, daftar catatan di S-03 |
-| Tombol utama di tengah tab | Tidak dipakai. Tabnya tiga dan rata |
+| Tombol utama di tengah tab | Tidak dipakai. Tabnya dua dan rata |
+| Deretan kartu yang digeser | Kartu perjalanan di S-02, kalau perjalanannya lebih dari satu |
 | Kartu paket langganan | Isi dan harga member di S-04, hanya satu paket |
 | Kartu destinasi berfoto | Pilihan kota berupa teks. Belum ada foto berizin di proyek, dan "Kota lain" tidak akan punya foto |
 | Daftar kontak atau papan peringkat | Daftar anggota di S-07, tanpa peringkat |
@@ -82,7 +83,7 @@ Padanan untuk bagian yang sering ada di referensi aplikasi keuangan atau perjala
 | S-01 | Hitung target | `/` | Ya | Ada |
 | S-02 | Rencana hari ini | `/trip/:id` | Tidak | Ada, tanpa bagian member |
 | S-03 | Catatan | `/entries` | Tidak | Ada |
-| S-04 | Member | `/member` | Isi dan harga bisa dilihat | Belum |
+| S-04 | Member | `/member` | Isi dan harga bisa dilihat | Sedang dibuat |
 | S-05 | Simulasi kurs | `/trip/:id/simulate` | Tidak, khusus member | Belum |
 | S-06 | Pengaturan | `/settings` | Tidak | Ada, baru hapus akun |
 | S-07 | Perjalanan bareng | `/group/:id` | Tidak | Belum |
@@ -99,18 +100,19 @@ S-01 Hitung target
  ├─ Buka perjalananku ─────► izin dari Pi ─► S-02, atau pilih dulu kalau lebih dari satu
  └─ Kebijakan privasi ─────► S-09
 
-Tab bawah: [ Rencana = S-02 ]  [ Catatan = S-03 ]  [ Teman = S-07 ]
+Tab bawah: [ Rencana = S-02 ]  [ Catatan = S-03 ]
 Ikon pengaturan di kepala layar ─► S-06
 
 S-02 Rencana
  ├─ Aku sudah menabung ────► formulir di tempat
  ├─ Catat pengeluaran ─────► S-03
  ├─ Batas belanja, gratis ─► S-04 Member ─► layar bayar Pi ─► S-04
+ ├─ Geser kartu ───────────► perjalanan lain, tetap di S-02
  ├─ Simulasi kurs ─────────► S-05 (user gratis ke S-04)
- ├─ Ajak teman ────────────► menu berbagi HP ─► S-07
+ ├─ Kartu "Berangkat bareng?" ─► menu berbagi HP ─► S-07
  └─ Ubah perjalanan ───────► formulir S-01 yang sudah terisi ─► S-02
 
-Tautan undangan ─► S-08 ─► izin dari Pi ─► bayar 1 Pi ─► S-07
+Tautan undangan ─► S-08 ─► izin dari Pi ─► bayar 1 Pi ─► isi target sendiri ─► S-07
 Notifikasi HP ───► S-02, S-03, atau S-07
 ```
 
@@ -210,7 +212,7 @@ S-02, sumbu uang
 | Kelompok | Komponen | Keadaan yang digambar |
 |---|---|---|
 | Kerangka | Kepala layar: nama aplikasi, pilihan bahasa, ikon pengaturan | |
-| | Tab bawah: Rencana, Catatan, Teman | Dipilih, tidak dipilih |
+| | Tab bawah: Rencana dan Catatan | Dipilih, tidak dipilih |
 | Tombol | Utama, kedua, teks, dan hapus | Biasa, mati, sedang proses |
 | Isian | Uang dengan awalan `Rp`, `¥`, atau `Pi` | Kosong, terisi, aktif, salah |
 | | Pilihan, tanggal | Pemilihnya memakai bawaan HP, jadi daftar dan kalendernya tidak digambar |
@@ -219,6 +221,8 @@ S-02, sumbu uang
 | | Penggeser −10% sampai +10% | Di tengah, digeser |
 | | Sakelar | Menyala, mati |
 | Isi | Garis haluan versi waktu dan versi uang | Lebih cepat, terlambat, tercapai |
+| | Kartu perjalanan | Satu kartu, dan dua kartu yang bisa digeser |
+| | Kartu kecil Perjalanan bareng | Belum punya grup, sudah punya grup |
 | | Baris rincian: nama, jumlah, isian, sumber | "Isianmu.", "Angka awal dari kami, bisa kamu ubah.", "Belum diisi." |
 | | Baris daftar dengan tombol "Ubah" | Setoran, pengeluaran, pemasukan, rutin |
 | | Formulir ubah di tempat: Simpan, Batal, Hapus | |
@@ -268,13 +272,15 @@ Semua gambar memakai angka ini, dengan hari ini **27 Desember 2026**. Dihitung d
 | Terkumpul | Rp2.000.000, 20%. Setoran Rp50.000 pada 24, 25, dan 26 Desember, ditambah tabungan awal Rp1.850.000 |
 | Hari ini | Sisihkan **Rp50.000**. Berangkat 160 hari lagi, tercapai pas |
 | Bonus Pi | 500 Pi ≈ Rp525.000, 10 hari lebih cepat, harga per 27 Des 2026, 15.00 |
-| Batas belanja | **Rp80.000**. Setelah mencatat Rp55.000, sisanya Rp25.000 |
+| Batas belanja | **Rp80.000**. Setelah mencatat Rp55.000, sisanya Rp25.000. Kalau hari ini belanja Rp100.000, batas besok Rp75.000 |
 | Pola belanja | 12 hari lebih lambat, dari 14 hari yang dicatat |
 | Bulan ini di S-03 | Masuk Rp6.500.000, keluar Rp4.605.000 |
 | Rutin | Gaji +Rp6.500.000, kos Rp1.500.000, cicilan motor Rp1.000.000 |
 | Member | Masa coba sampai 3 Januari 2027. Kalau membayar sekarang: sampai 2 Februari 2027 |
 
-**Grup di S-07** memakai keadaan beberapa bulan kemudian: kamu 45%, rani 38%, budi 19%, rata-rata 34%.
+**Perjalanan kedua**, hanya untuk S-02j: Tokyo, berangkat 10 Okt 2027 (287 hari lagi), terkumpul Rp4.000.000 dari Rp6.702.000 (59%), hari ini sisihkan Rp9.500, target belum termasuk tiket. Dengan dua perjalanan, batas belanja menjadi Rp21.000.
+
+**Grup di S-07 dan S-02m** memakai keadaan beberapa bulan kemudian: kamu 45%, rani 38%, budi 19%, rata-rata 34%.
 
 Penulisan: `Rp10.000.000` tanpa spasi, tanggal `5 Jun 2027`, persen tanpa desimal.
 
@@ -344,40 +350,48 @@ Sumber dan lisensi adalah syarat pemakaian data. Boleh kecil dan rapi (tetap 16 
 
 | Urutan | Isi | Teks | Siapa |
 |---|---|---|---|
-| 1 | Judul | "Osaka", "160 hari lagi, berangkat 5 Jun 2027". Kalau perjalanannya lebih dari satu, nama kota bisa ditekan untuk berganti ◇ | Semua |
-| 2 | Kabar kurs, kalau ada ◇ | "Yen naik 5%. Targetmu bertambah Rp239.000." dan tombol tutup | M |
-| 3 | **Panel hari ini** | "Hari ini sisihkan", **Rp50.000**, garis haluan, "20% terkumpul", "Rp2.000.000 dari Rp10.000.000", "Tercapai 160 hari lagi, pas tanggal berangkat.", "Dengan menabung Rp50.000 per hari." | Semua |
-| 4 | Tombol utama | "Aku sudah menabung" | Semua |
-| 5 | **Batas belanja** | "Hari ini masih boleh belanja", **Rp80.000**, "Dengan pola ini, kamu berangkat 12 hari lebih lambat.", "Berdasarkan 14 hari yang kamu catat." | M |
-| 6 | Tautan | "Catat pengeluaran" ke S-03 | Semua |
-| 7 | Kotak bonus Pi | Sama seperti S-01d, dengan "10 hari lebih cepat". Tampil hanya kalau jumlah Pi diisi | Semua |
-| 8 | "Setoran" | Baris tanggal, jumlah, "Ubah". Baris terakhir "Tabungan awal", tanpa "Ubah" | Semua |
-| 9 | Kurs | "¥1 = Rp113,76, kurs 27 Des", "Perbarui kurs", "Simulasi kurs" ◇ | Semua |
-| 10 | Tindakan lain | "Ajak teman", "Ubah perjalanan", "Buat perjalanan baru" | Semua |
-| 11 | Keterangan | "Masa coba member gratis sampai 3 Jan 2027." yang membuka S-04 ◇, "Uangmu tetap di rekeningmu sendiri. Kami hanya menghitung." | Semua |
+| 1 | Pita kabar kurs, kalau ada | "Yen naik 5%. Targetmu bertambah Rp239.000." dan tombol tutup | M |
+| 2 | **Kartu perjalanan** | "Osaka", "160 hari lagi, berangkat 5 Jun 2027", "Hari ini sisihkan", **Rp50.000**, garis haluan, "20% terkumpul", "Rp2.000.000 dari Rp10.000.000", "Tercapai 160 hari lagi, pas tanggal berangkat.", "Dengan menabung Rp50.000 per hari." | Semua |
+| 3 | Tombol utama | "Aku sudah menabung" | Semua |
+| 4 | **Batas belanja** | "Hari ini masih boleh belanja", **Rp80.000**, "Dengan pola ini, kamu berangkat 12 hari lebih lambat.", "Berdasarkan 14 hari yang kamu catat." | M |
+| 5 | Tautan | "Catat pengeluaran" ke S-03 | Semua |
+| 6 | Kotak bonus Pi | Sama seperti S-01d, dengan "10 hari lebih cepat". Tampil hanya kalau jumlah Pi diisi | Semua |
+| 7 | "Setoran" | Baris tanggal, jumlah, "Ubah". Baris terakhir "Tabungan awal", tanpa "Ubah" | Semua |
+| 8 | Kurs | "¥1 = Rp113,76, kurs 27 Des", "Perbarui kurs", dan di sebelahnya "Simulasi kurs" ◇ | Semua |
+| 9 | **Kartu kecil Perjalanan bareng** | "Berangkat bareng?" ◇, "Ajak teman dan lihat kemajuan bersama dalam persen." ◇, "Ajak teman" | Semua |
+| 10 | Tindakan lain | "Ubah perjalanan", "Buat perjalanan baru" | Semua |
+| 11 | Keterangan | "Masa coba member gratis sampai 3 Jan 2027.", tautan "Member" ke S-04, "Uangmu tetap di rekeningmu sendiri. Kami hanya menghitung." | Semua |
 | 12 | Tab bawah | Rencana aktif | Semua |
 
-**Dua perkiraan yang harus terlihat berbeda.** Panel hari ini menghitung dari *rencana* user (Rp50.000 per hari). Batas belanja menghitung dari *pola belanja* yang ia catat. Pisahkan jelas, supaya "pas tanggal berangkat" dan "12 hari lebih lambat" tidak terbaca bertentangan.
+**Kartu perjalanan digeser ke samping (S-02j)**, kalau perjalanannya lebih dari satu:
+
+- Isi baris 2 menjadi satu kartu per perjalanan. Tepi kartu berikutnya terlihat sedikit, supaya jelas bisa digeser. Di bawahnya ada titik penanda yang juga bisa ditekan ◇
+- Kalau hanya satu perjalanan: kartunya selebar layar, tanpa titik.
+- Menggeser juga mengganti bonus Pi, setoran, kurs, dan kartu Perjalanan bareng di bawahnya.
+- **Batas belanja tidak ikut berganti**, karena dihitung dari semua perjalanan. Perkiraannya hanya untuk perjalanan terdekat, jadi nama kotanya ditulis: "Dengan pola ini, kamu berangkat ke Osaka 12 hari lebih lambat." ◇
+- Di bahasa Arab dan Urdu arah gesernya dibalik.
+
+**Kartu kecil Perjalanan bareng.** Bukan fitur utama, jadi ukurannya kecil, letaknya di bawah, dan warnanya bukan warna tombol utama. Tetapi tidak disembunyikan: selalu ada, juga untuk user gratis. Setelah punya grup, isinya menjadi "Osaka bareng", "3 orang, rata-rata 34%" ◇, dan menekannya membuka S-07 (S-02m).
+
+**Dua perkiraan yang harus terlihat berbeda.** Kartu perjalanan menghitung dari *rencana* user (Rp50.000 per hari). Batas belanja menghitung dari *pola belanja* yang ia catat. Pisahkan jelas, supaya "pas tanggal berangkat" dan "12 hari lebih lambat" tidak terbaca bertentangan.
 
 **Keadaan lain**
 
 | Keadaan | Yang tampil | Gambar |
 |---|---|---|
-| Gratis | Bagian 5 diganti satu kalimat dan tautan: "Member bisa melihat batas belanja hari ini dan apakah pola belanjanya membuat berangkat lebih lambat. Lihat isi member" ◇ | S-02b |
+| Gratis | Bagian 4 diganti satu kalimat: "Member bisa melihat batas belanja hari ini, dan apakah pola belanjanya membuat berangkat lebih lambat." ◇ dan tautan "Lihat isi member" | S-02b |
 | Mencatat setoran | Formulir di tempat tombol: "Jumlah" sudah terisi Rp50.000, "Tanggal" hari ini, "Simpan", "Batal". Cukup dua ketukan | S-02c |
 | Mengubah setoran | Formulir yang sama di baris itu, ditambah "Hapus" | S-02c |
 | Sudah menabung hari ini | "Hari ini kamu sudah mencatat Rp50.000." di bawah angka hari ini | Teks saja |
 | Belum ada gaji rutin | "Isi gajimu dulu supaya batas belanja bisa dihitung" dan tautan ke S-03. Tanpa angka tebakan | S-02d |
 | Catatan kurang dari 7 hari | "Catat 4 hari lagi untuk melihat perkiraan" | S-02d |
 | Belanja bulan ini lewat rencana | "Belanja bulan ini sudah lewat Rp250.000 dari rencana" | S-02e |
-| Belanja hari ini lewat batas | "Hari ini sudah lewat Rp20.000 dari batas." ◇ | S-02e |
+| Belanja hari ini lewat batas | "Batas hari ini sudah terpakai. Besok kamu boleh belanja Rp75.000." Di hari terakhir bulan: "Batas hari ini sudah terpakai. Besok mulai hitungan bulan baru." | S-02e |
 | Pola belanja tidak menyisakan apa pun | "Dengan pola ini, tabungannya belum bertambah." Tanpa angka hari | Teks saja |
 | Target tercapai | "Targetmu tercapai." sebagai ucapan singkat, titik di pantai, dan "Buat perjalanan baru". Bonus Pi hilang | S-02f |
 | Tanggal berangkat tiba atau lewat | "Tanggal berangkatmu sudah tiba atau lewat." dan "Ubah perjalanan" | S-02g |
-| Hanya bisa dilihat: member habis, perjalanan kedua dan seterusnya | "Perjalanan ini hanya bisa dilihat. Jadi member untuk mengubahnya lagi." ◇ Tombol setoran, ubah, dan perbarui kurs hilang | S-02h |
+| Hanya bisa dilihat: member habis, semua perjalanan selain yang tertua | "Perjalanan ini hanya bisa dilihat, karena masa membermu sudah habis." dan "Lihat isi member". Tombol setoran, ubah, dan perbarui kurs hilang | S-02h |
 | Tiket belum diisi | "Target ini belum termasuk tiket." | Teks saja |
-
-**Ganti perjalanan (S-02j)** ◇. Daftar kota, tanggal, dan persen, dengan yang sedang dibuka ditandai, lalu "Buat perjalanan baru".
 
 ### Ubah perjalanan (dari S-02)
 
@@ -423,30 +437,33 @@ Formulir S-01 yang sudah terisi (S-02k), dengan perbedaan ini:
 | Urutan | Isi | Teks |
 |---|---|---|
 | 1 | Judul | "Member" |
-| 2 | Status | "Gratis sampai 3 Januari" |
-| 3 | Lima isi member ◇ | **Batas belanja hari ini.** Tahu berapa yang masih boleh dibelanjakan. |
-| | | **Perkiraan berangkat.** Lihat kalau pola belanjamu membuat berangkat lebih cepat atau lebih lambat. |
-| | | **Target diperbarui setiap hari.** Kurs terbaru dipakai sendiri, tanpa menekan tombol. |
-| | | **Kabar dan simulasi kurs.** Diberi tahu kalau targetmu berubah besar, dan bisa mencoba "kalau kurs naik 5%". |
-| | | **Perjalanan tanpa batas.** Simpan lebih dari satu. |
-| 4 | Yang tetap gratis ◇ | "Mencatat, membuka riwayat, dan bonus Pi tetap gratis." |
-| 5 | Harga ◇ | "10 Pi untuk 30 hari", "Kalau membayar sekarang, member sampai 2 Februari 2027." |
-| 6 | **Peringatan, tepat di atas tombol** | "Pembayaran Pi tidak bisa dikembalikan. Tidak diperpanjang otomatis." |
-| 7 | Tombol utama | "Bayar 10 Pi" |
-| 8 | "Riwayat pembayaran" | Baris: 28 Des 2026, Member 30 hari, 10 Pi. Kosong: "Belum ada pembayaran." ◇ |
+| 2 | Status | "Masa coba member gratis sampai 3 Jan 2027." |
+| 3 | Isi member, paling banyak lima baris | "Member bisa menyimpan dan mengubah lebih dari satu perjalanan." |
+| | | "Tahu berapa yang masih boleh dibelanjakan hari ini." ◇ |
+| | | "Lihat kalau pola belanjamu membuat berangkat lebih cepat atau lebih lambat." ◇ |
+| | | "Kurs dan target diperbarui sendiri setiap hari." ◇ |
+| | | "Diberi tahu kalau targetmu berubah besar, dan bisa mencoba simulasi kurs." ◇ |
+| 4 | Yang tetap gratis | "Mencatat, melihat riwayat, dan memperbarui kurs dengan tombol tetap gratis." |
+| 5 | Harga | "10 Pi untuk 30 hari" |
+| 6 | Tanggal habis | "Kalau membayar sekarang, member aktif sampai 2 Feb 2027." |
+| 7 | **Peringatan, tepat di atas tombol** | "Pembayaran Pi tidak bisa dikembalikan. Tidak diperpanjang otomatis." |
+| 8 | Tombol utama | "Bayar 10 Pi" |
+| 9 | "Riwayat pembayaran" | Baris: 27 Des 2026, "Member Leewayfarer, 30 hari", "10 Pi". Kosong: "Belum ada pembayaran." |
+
+Di aplikasi, baris di nomor 3 hanya muncul kalau fiturnya sudah bisa dipakai. Sekarang baru satu, jadi susunannya harus tetap rapi dengan satu sampai lima baris.
 
 | Keadaan | Yang tampil | Gambar |
 |---|---|---|
 | Masa coba | Seperti di atas | S-04a |
-| Member aktif | "Member sampai 2 Februari 2027." ◇ Tombol tetap ada, dan membayar menambah 30 hari menjadi 4 Maret 2027 | S-04b |
-| Sudah habis | "Masa membermu sudah habis. Semua catatanmu tetap ada." ◇ | S-04c |
-| Belum login | Sama seperti S-04c tanpa status dan riwayat. Tombol bayar meminta masuk dulu | Teks saja |
-| Menunggu konfirmasi | "Menunggu Pi. Jangan tutup layar ini." Tombol mati | S-04d |
-| Berhasil | "Member aktif sampai 2 Februari 2027." ◇ dan tombol kembali ke Rencana | S-04e |
-| Tertunda | "Pembayaranmu sedang diselesaikan. Kamu tidak perlu membayar lagi." Tombol bayar hilang | S-04f |
-| Pembayaran ditutup | "Pembayaran dibuka setelah Pi menyetujui dompet aplikasi kami." ◇ menggantikan tombol | S-04g |
+| Member aktif, tepat setelah membayar | "Member aktif sampai 2 Feb 2027." dan baris baru di riwayat. Tombol tetap ada, dan membayar lagi menambah 30 hari: "Kalau membayar sekarang, member aktif sampai 4 Mar 2027." | S-04b |
+| Sudah habis | "Masa member berakhir 2 Feb 2027. Semua datamu tetap ada." | S-04c |
+| Menunggu konfirmasi | "Menunggu Pi. Jangan tutup layar ini.", lalu "Pembayaranmu sedang diselesaikan…" Tombol mati | S-04d |
+| Belum masuk | Isi dan harga terlihat. Nomor 6 sampai 8 diganti "Masuk dengan Pi untuk melihat masa membermu dan membayar." dan tombol "Masuk dengan Pi". Tanpa riwayat | S-04e |
+| Tertunda | "Pembayaranmu sedang diperiksa. Jangan membayar lagi dulu." Tombol bayar diganti "Periksa lagi" | S-04f |
+| Pembayaran ditutup | "Pembayaran belum dibuka. Kami menunggu Pi menyetujui dompet aplikasi kami." menggantikan nomor 6 sampai 8 | S-04g |
+| Gagal | "Pembayaran belum berhasil. Coba lagi sebentar lagi." di bawah tombol | Teks saja |
+| Versi uji (Staging) | "Ini versi uji. Pembayarannya memakai Test Pi, yang tidak bernilai." di atas tombol | Teks saja |
 | Dibatalkan user | Kembali seperti semula, tanpa pesan | Tidak digambar |
-| Gagal | "Pembayaran gagal. Coba lagi sebentar lagi." di bawah tombol | Teks saja |
 
 Layar konfirmasi pembayaran milik Pi dan muncul sendiri, jadi tidak digambar.
 
@@ -483,11 +500,13 @@ Tidak ada tombol simpan, karena simulasi tidak mengubah rencana. Tidak ada grafi
 
 **Notifikasi:** mati sejak awal. Saat dinyalakan, Pi meminta izin. Kalau ditolak, sakelar kembali mati dengan "Izin notifikasi belum diberikan di Pi." ◇ Hanya ada satu sakelar, tidak per jenis.
 
-**Hapus akun (S-06b):** "Semua perjalanan, setoran, dan catatanmu langsung terhapus. Ini tidak bisa dibatalkan.", "Kami hanya menyimpan penanda tanpa nama bahwa masa coba gratismu sudah dipakai.", isian "Ketik HAPUS untuk melanjutkan", dan tombol yang mati sampai katanya cocok.
+**Hapus akun (S-06b):** "Semua perjalanan, setoran, dan catatanmu langsung terhapus, dan sisa masa membermu hilang. Ini tidak bisa dibatalkan.", "Yang kami simpan hanya penanda tanpa nama bahwa masa coba gratismu sudah dipakai, dan catatan pembayaran tanpa namamu.", isian "Ketik HAPUS untuk melanjutkan", dan tombol yang mati sampai katanya cocok.
 
 **Selesai (S-06c):** "Akunmu dan semua datanya sudah dihapus." dan "Buat perjalanan baru". Tanpa tab bawah.
 
-### S-07. Perjalanan bareng (tab Teman)
+### S-07. Perjalanan bareng
+
+Dibuka dari kartu kecil di S-02. Tab bawah tetap tampil, dengan Rencana aktif ◇
 
 1. Judul "Osaka bareng · Juni 2027" dan "Rata-rata 34%".
 2. Daftar anggota: nama pengguna Pi, batang, persen. Diri sendiri paling atas sebagai "kamu", lalu urut nama. Paling banyak 10 orang.
@@ -499,8 +518,7 @@ Tidak ada tombol simpan, karena simulasi tidak mengubah rencana. Tidak ada grafi
 | Keadaan | Yang tampil | Gambar |
 |---|---|---|
 | Baru dibuat | Hanya "kamu", dan ajakan membagikan undangan: "Belum ada teman yang bergabung. Teman membayar 1 Pi sekali, kamu tidak membayar." ◇ | S-07b |
-| Tab Teman, belum punya grup | "Berangkat bareng? Ajak teman ke perjalananmu dan lihat kemajuan bersama dalam persen." ◇ dan "Ajak teman" | S-07c |
-| Keluar dari grup | Kotak di dalam layar: "Keluar dari grup Osaka? Persenmu hilang dari layar teman. Perjalananmu tetap ada." ◇ | S-07d |
+| Keluar dari grup | Kotak di dalam layar: "Keluar dari grup Osaka? Persenmu hilang dari layar teman. Perjalananmu tetap ada." ◇ | S-07c |
 | Grup penuh | "Ajak teman" mati, "Grup sudah berisi 10 orang." ◇ | Teks saja |
 
 ### S-08. Pratinjau undangan
@@ -520,6 +538,13 @@ Dibuka dari tautan, sering dari browser biasa, dan oleh orang yang belum mengena
 | Kode salah | "Undangan ini tidak berlaku." ◇ dan tautan yang sama | Susunan S-08b |
 | Sudah menjadi anggota | "Kamu sudah bergabung." ◇ dan tombol ke S-07 | Susunan S-08b |
 | Browser biasa, setelah menekan tombol | "Buka Leewayfarer di Pi Browser untuk masuk." | Teks saja |
+
+**Setelah membayar (S-08c).** Teman mengisi targetnya dulu, baru melihat grup. Formulir S-01 dengan perbedaan ini:
+
+- Judul "Atur targetmu" ◇, lalu "Kamu sudah bergabung. Isi sisanya supaya persenmu benar." ◇
+- Kota dan tanggal sudah terisi dari undangan.
+- Tombol utama "Simpan dan lihat grup" ◇ ke S-07.
+- Kalau ditutup sebelum disimpan, ia tetap anggota. Ajakan "Atur targetmu" muncul di S-07 ◇
 
 ### S-09. Kebijakan privasi
 
@@ -549,7 +574,7 @@ Dikirim lewat Pi. **Bentuknya milik Pi dan HP**, jadi yang kita tentukan hanya j
 
 Paling banyak satu notifikasi otomatis per hari. Tidak ada notifikasi untuk promosi, pembayaran, atau member yang hampir habis.
 
-Notifikasi bisa saja tidak sampai, jadi kabar kurs juga tampil di S-02 sebagai pita kabar (S-02i) ◇.
+Notifikasi bisa saja tidak sampai, jadi kabar kurs **selalu tampil di dua tempat**: notifikasi HP, dan pita di atas S-02 (S-02i). Pitanya tetap muncul walaupun notifikasi dimatikan ◇
 
 ### Lima bentuk pesan di dalam aplikasi
 
@@ -558,7 +583,7 @@ Notifikasi bisa saja tidak sampai, jadi kabar kurs juga tampil di S-02 sebagai p
 | **1. Teks di tempat** | Hasil atau kegagalan sebuah tombol atau isian | Tepat di bawah yang ditekan. Tidak hilang sendiri |
 | **2. Baris berhasil dengan "Batalkan"** | Catatan tersimpan di S-03 | Tetap ada sampai catatan berikutnya ditulis |
 | **3. Kotak konfirmasi** | Hapus perjalanan, keluar dari grup | Di dalam layar. Tombol hapus dan "Batal" berjarak |
-| **4. Pita kabar** ◇ | Kurs berubah besar, pembayaran tertunda | Di atas isi, bisa ditutup kecuali yang tertunda |
+| **4. Pita kabar** | Kurs berubah besar | Di atas isi S-02, bisa ditutup |
 | **5. Layar penuh** | Gerbang masuk, akun terhapus | Selalu ada satu jalan keluar |
 
 Tidak ada pesan melayang yang hilang sendiri, karena mudah terlewat.
@@ -596,14 +621,14 @@ Saat menunggu, teks tombol berubah dan tombolnya mati: "Menyimpan…", "Menunggu
 
 Kalimat A-02: "Your target follows the exchange rate" (S-01), "Know what to save today" (S-02), "One line is enough" (S-03), "See how your Pi could help" (bonus Pi), "Go together, share only the percent" (S-07).
 
-Ikon yang dibutuhkan: pengaturan, tiga tab, panah bulan, buka dan tutup, tutup, tambah, kurang, berbagi, dan tujuh kategori.
+Ikon yang dibutuhkan: pengaturan, dua tab, panah bulan, buka dan tutup, tutup, tambah, kurang, berbagi, dan tujuh kategori.
 
 ## 11. Daftar gambar
 
 Urutan kerja:
 
 1. **Putaran 1, kunci gayanya:** K-01, S-01a, S-02a, S-03a. Berhenti dan minta persetujuan.
-2. **Putaran 2:** sisanya yang Wajib. Dahulukan S-04, karena layarnya dibuat berikutnya di kode (T-43), lalu S-02d dan S-02e (T-50, T-51).
+2. **Putaran 2:** sisanya yang Wajib. Dahulukan S-04, karena layarnya sedang dibuat di kode (T-43), lalu S-02d dan S-02e (T-50, T-51).
 3. **Putaran 3:** yang Penting.
 4. **Putaran 4:** Kalau sempat.
 
@@ -632,9 +657,10 @@ Beri nama gambar sesuai kodenya, misalnya `S-02a Rencana, member`.
 | S-02g | Tanggal berangkat lewat | Wajib |
 | S-02h | Hanya bisa dilihat | Penting |
 | S-02i | Pita kabar kurs | Penting |
-| S-02j | Ganti perjalanan | Penting |
+| S-02j | Dua perjalanan, kartu digeser | Penting |
 | S-02k | Ubah perjalanan | Wajib |
 | S-02l | Hapus perjalanan, ditanya dulu | Wajib |
+| S-02m | Kartu Perjalanan bareng, sudah punya grup. Cukup bagian bawah layar | Penting |
 | S-03a | Catatan, setelah mencatat dua | Wajib |
 | S-03b | Sebagian tidak terbaca, dan "cek lagi" | Wajib |
 | S-03c | Ubah catatan | Wajib |
@@ -642,10 +668,10 @@ Beri nama gambar sesuai kodenya, misalnya `S-02a Rencana, member`.
 | S-03e | Kosong | Wajib |
 | S-03f | Bulan lama | Wajib |
 | S-04a | Member, masa coba | Wajib |
-| S-04b | Member aktif | Wajib |
+| S-04b | Member aktif, setelah membayar | Wajib |
 | S-04c | Member habis | Wajib |
 | S-04d | Menunggu Pi | Wajib |
-| S-04e | Berhasil | Wajib |
+| S-04e | Belum masuk | Wajib |
 | S-04f | Tertunda | Wajib |
 | S-04g | Pembayaran ditutup | Wajib |
 | S-05a | Simulasi, kurs naik 5% | Penting |
@@ -654,10 +680,10 @@ Beri nama gambar sesuai kodenya, misalnya `S-02a Rencana, member`.
 | S-06c | Akun terhapus | Wajib |
 | S-07a | Tiga anggota | Penting |
 | S-07b | Grup baru | Penting |
-| S-07c | Belum punya grup | Penting |
-| S-07d | Keluar dari grup | Penting |
+| S-07c | Keluar dari grup | Penting |
 | S-08a | Undangan | Penting |
 | S-08b | Undangan tidak bisa dipakai | Penting |
+| S-08c | Atur target setelah bergabung | Penting |
 | S-09a | Kebijakan privasi | Wajib |
 | G-01 | Minta masuk | Wajib |
 | G-02 | Memuat | Wajib |
@@ -666,20 +692,20 @@ Beri nama gambar sesuai kodenya, misalnya `S-02a Rencana, member`.
 | A-01 | Logo | Wajib |
 | A-02 | Bingkai gambar pratinjau | Wajib |
 
-## 12. Yang belum jelas di docs
+## 12. Keputusan tentang tampilan
 
-Docs belum mengatur hal ini, atau dua bagiannya berbeda. Kolom kanan adalah yang dipakai di file ini sampai diputuskan lain.
+Diputuskan 28 Desember 2026 dan dicatat di [15-decisions-and-questions.md](15-decisions-and-questions.md).
 
-| No | Yang belum jelas | Yang dipakai di sini |
+| No | Hal | Keputusan |
 |---|---|---|
-| 1 | Letak Pengaturan. File 10 menulis "ikon di pojok kanan atas", lalu "tautan di bawah S-01 dan S-02". Kode memakai tautan | Ikon di kepala layar, di sebelah pilihan bahasa |
-| 2 | Kebijakan privasi harus terbuka tanpa login, tetapi tautannya hanya ada di Pengaturan yang butuh login | Ditambah di bawah S-01 dan S-08 |
-| 3 | Letak "Ajak teman" dan "Simulasi kurs" di S-02 | Bagian 9 dan 10 di S-02 |
-| 4 | Cara member berganti perjalanan dari S-02 | Menekan nama kota |
-| 5 | Isi tab Teman kalau belum punya grup, dan kalau punya beberapa | Ajakan (S-07c). Kalau beberapa: grup dari perjalanan yang terakhir dibuka |
-| 6 | Kabar kurs kalau notifikasinya tidak sampai | Pita kabar di S-02 |
-| 7 | Tampilan saat belanja hari ini lewat batas, tetapi bulan ini belum | "Hari ini sudah lewat Rp20.000 dari batas." |
-| 8 | Layar setelah teman membayar. Targetnya "ia atur sendiri", padahal undangan hanya membawa kota dan tanggal | S-07, dengan ajakan membuka Ubah perjalanan |
+| D-28 | Tab bawah | Dua: Rencana dan Catatan. Perjalanan bareng dibuka dari kartu kecil di S-02 |
+| D-29 | Pengaturan | Ikon di kanan atas, di sebelah pilihan bahasa |
+| D-30 | Berganti perjalanan | Kartu di S-02 digeser ke samping |
+| D-31 | Setelah teman membayar | Mengisi targetnya dulu, lalu ke layar grup |
+| D-32 | Kabar kurs | Notifikasi HP dan pita di S-02. Simulasi dibuka dari baris kurs |
+| D-33 | Belanja hari ini lewat batas | Menulis batas besok |
+
+Belum diputuskan: letak tautan kebijakan privasi untuk pengunjung yang belum masuk. Sementara ada di bawah S-01 dan S-08 ◇
 
 ## 13. Periksa sebelum desain dianggap selesai
 

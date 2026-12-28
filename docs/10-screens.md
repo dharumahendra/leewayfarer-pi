@@ -4,7 +4,7 @@ Rancangan isi dan perilaku, bukan desain akhir. Semua layar dirancang untuk leba
 
 ## Navigasi
 
-Tiga tab di bawah: **Rencana**, **Catatan**, **Teman**. Tabnya ada di S-02 dan S-03, dan **Teman** muncul setelah T-60. **Rencana** membuka perjalanan yang terakhir dilihat. Pengaturan dibuka dari ikon di pojok kanan atas.
+Dua tab di bawah: **Rencana** dan **Catatan** (D-28). **Rencana** membuka perjalanan yang terakhir dilihat. Perjalanan bareng dibuka dari kartu kecil di S-02. Pengaturan dibuka dari ikon di pojok kanan atas (D-29).
 
 | No | Layar | Tanpa login | Alamat |
 |---|---|---|---|
@@ -88,7 +88,11 @@ Layar paling penting. Juri dan pengunjung PiNet melihat ini dulu.
 | Keadaan | Tampilan |
 |---|---|
 | Gratis | Bagian batas belanja diganti satu kalimat penjelasan dan tautan ke S-04. Tidak dibuat buram atau menggoda |
-| Kurs | Tanggal kurs dan tombol "Perbarui kurs" selalu ada |
+| Kurs | Tanggal kurs dan tombol "Perbarui kurs" selalu ada. Simulasi (S-05) dibuka dari sini |
+| Kurs berubah besar, member | Pita di atas layar yang bisa ditutup, selain notifikasi HP (D-32) |
+| Lebih dari satu perjalanan | Setiap perjalanan menjadi kartu yang digeser ke samping (D-30). Batas belanja tidak ikut berganti, karena dihitung dari semua perjalanan |
+| Perjalanan bareng | Kartu kecil di bagian bawah: "Ajak teman", atau jumlah orang dan rata-ratanya kalau sudah punya grup (D-28) |
+| Belanja hari ini lewat batas | "Batas hari ini sudah terpakai. Besok kamu boleh belanja Rp75.000." (D-33) |
 | Belum ada pemasukan rutin | "Isi gajimu dulu supaya batas belanja bisa dihitung" |
 | Catatan kurang dari 7 hari | "Catat 4 hari lagi untuk melihat perkiraan" |
 | Target tercapai | Ucapan singkat dan tautan membuat perjalanan baru |
@@ -127,7 +131,9 @@ Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum dita
 
 ## S-04. Member
 
-- Isi member dalam lima baris, memakai kata sehari-hari.
+- Isi member memakai kata sehari-hari, dan **hanya yang sudah bisa dipakai**. Sekarang satu baris: lebih dari satu perjalanan. Barisnya bertambah bersama T-50 sampai T-54. Di bawahnya tertulis apa yang tetap gratis.
+- Dibuka dari S-02, dan dari S-01 saat batas gratis tercapai. Isi dan harga terlihat tanpa login. Tombol bayar muncul setelah login, supaya member yang masih aktif melihat statusnya dulu.
+- Di Staging tertulis bahwa pembayarannya memakai Test Pi yang tidak bernilai.
 - Harga, lama 30 hari, dan tanggal habis kalau membayar sekarang.
 - **Wajib tertulis di atas tombol:** "Pembayaran Pi tidak bisa dikembalikan. Tidak diperpanjang otomatis."
 - Riwayat pembayaran di bagian bawah.
@@ -136,7 +142,9 @@ Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum dita
 |---|---|
 | Masa coba | "Gratis sampai 3 Januari" |
 | Menunggu konfirmasi | "Menunggu Pi. Jangan tutup layar ini." |
-| Tertunda | "Pembayaranmu sedang diselesaikan. Kamu tidak perlu membayar lagi." |
+| Sudah dibayar, server belum selesai | "Pembayaranmu sedang diselesaikan." |
+| Tertunda, atau Pi belum bisa ditanya | "Pembayaranmu sedang diperiksa. Jangan membayar lagi dulu." Tombol bayar diganti **Periksa lagi** |
+| Masa member habis | Tanggal berakhirnya, dan bahwa semua data tetap ada. Perjalanan selain yang tertua hanya bisa dilihat |
 | Dibatalkan | Kembali seperti semula, tanpa pesan menakutkan |
 | Dompet belum siap | Pembayaran ditutup sementara dengan penjelasan |
 
@@ -148,9 +156,9 @@ Satu penggeser dari −10% sampai +10%. Di bawahnya target, setoran harian, dan 
 
 Bahasa, notifikasi, catatan rutin, kebijakan privasi, sumber data, dan **Hapus akunku**. Penghapusan meminta user mengetik kata HAPUS dalam bahasanya sendiri, bukan memakai dialog bawaan browser.
 
-- Dibuka dari tautan **Pengaturan** di bawah S-01 dan S-02.
+- Dibuka dari ikon di pojok kanan atas (D-29). Kode masih memakai tautan **Pengaturan** di bawah S-01 dan S-02.
 - Bahasa sudah ada di atas setiap layar, dan catatan rutin ada di S-03. Notifikasi menyusul di T-53, kebijakan privasi di T-73.
-- Layar menulis apa yang dihapus, dan bahwa penanda masa coba tetap disimpan (D-24).
+- Layar menulis apa yang dihapus, bahwa sisa masa member hilang, dan bahwa penanda masa coba (D-24) serta catatan pembayaran tanpa nama tetap disimpan.
 
 ## S-07. Perjalanan bareng
 
@@ -169,12 +177,15 @@ Bahasa, notifikasi, catatan rutin, kebijakan privasi, sumber data, dan **Hapus a
 └──────────────────────────────┘
 ```
 
+- Dibuka dari kartu kecil di S-02.
 - Hanya persen. Keterangan "Teman tidak melihat jumlah uangmu" selalu ada.
 - Diurutkan dari diri sendiri, lalu nama. **Bukan peringkat.**
 
 ## S-08. Pratinjau undangan
 
 Kota, bulan, jumlah anggota, dan apa yang didapat. Biaya 1 Pi ditulis sebelum tombol. Keadaan lain: grup penuh, kode salah, sudah menjadi anggota.
+
+Setelah membayar, teman mengisi targetnya dulu di formulir S-01 dengan kota dan tanggal dari undangan, lalu masuk ke S-07 (D-31).
 
 ## Gaya
 

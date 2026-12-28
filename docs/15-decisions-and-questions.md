@@ -25,6 +25,12 @@ Cara pakai:
 | D-25 | Repo GitHub publik sejak awal | Keputusan 27 Desember 2026 | Privat sampai submit |
 | D-26 | Sepuluh bahasa dengan penutur terbanyak: Inggris, Mandarin, Hindi, Spanyol, Arab, Prancis, Bengali, Portugis, Indonesia, Urdu. Mata uang asal tetap rupiah | Keputusan 27 Desember 2026. Urutan dari Ethnologue 2026 lewat [Wikipedia](https://en.wikipedia.org/wiki/List_of_languages_by_total_number_of_speakers). Terjemahannya dibuat Claude dan belum diperiksa penutur asli | Hanya Indonesia dan Inggris |
 | D-27 | Harga tiket tidak diisikan otomatis dan tidak ada di formulir utama. User boleh mengisinya di rincian | Keputusan 27 Desember 2026. Tidak ada sumber gratis yang izinnya jelas | Travelpayouts, angka perkiraan tanpa sumber |
+| D-28 | Dua tab: Rencana dan Catatan. Perjalanan bareng dibuka dari kartu kecil di S-02 | Keputusan 28 Desember 2026. Bukan fitur utama, tetapi salah satu kegunaan Pi, jadi tidak ditonjolkan dan tidak disembunyikan | Tab Teman, tautan kecil saja |
+| D-29 | Pengaturan dibuka dari ikon di kanan atas | Keputusan 28 Desember 2026. Mudah ditemukan di setiap layar | Tautan di bawah layar |
+| D-30 | Berganti perjalanan dengan menggeser kartu di S-02 | Keputusan 28 Desember 2026 | Menekan nama kota, kembali ke S-01 |
+| D-31 | Setelah membayar untuk bergabung, teman mengisi targetnya dulu, lalu ke layar grup | Keputusan 28 Desember 2026. Persennya langsung benar | Langsung ke layar grup |
+| D-32 | Kabar kurs tampil di dua tempat: notifikasi HP dan pita di S-02. Simulasi dibuka dari baris kurs | Keputusan 28 Desember 2026. Notifikasi bisa tidak sampai | Notifikasi saja |
+| D-33 | Kalau belanja hari ini lewat batas, layar menulis batas besok, bukan jumlah yang lewat | Keputusan 28 Desember 2026. Lebih menenangkan. Rumusnya di file 08 bagian 5, dibuat bersama T-50 | Menulis selisihnya, menampilkan Rp0 |
 
 ## Keputusan yang diusulkan di dokumen ini
 

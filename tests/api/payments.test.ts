@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as signInRoute } from "@/app/api/auth/pi/route";
-import { POST as orderRoute } from "@/app/api/orders/route";
+import { GET as historyRoute, POST as orderRoute } from "@/app/api/orders/route";
 import { POST as approveRoute } from "@/app/api/payments/approve/route";
 import { POST as cancelRoute } from "@/app/api/payments/cancel/route";
 import { POST as completeRoute } from "@/app/api/payments/complete/route";
@@ -322,6 +322,40 @@ describe("when Pi fails", () => {
     const log = JSON.stringify([vi.mocked(console.error).mock.calls, vi.mocked(console.warn).mock.calls]);
     expect(log).toContain("pay-1");
     for (const secret of ["server-key", "uid-rani"]) expect(log).not.toContain(secret);
+  });
+});
+
+describe("GET /api/orders", () => {
+  const history = async (as = session) =>
+    (await historyRoute(new Request("http://localhost/api/orders", { headers: { Authorization: `Bearer ${as}` } }))).json();
+  const daysAway = (iso: string) => Math.round((Date.parse(iso) - Date.now()) / DAY_MS);
+
+  it("lists completed payments only, newest first, and says when the next one would end", async () => {
+    expect(await history()).toMatchObject({ membership: { status: "none" }, pending: false, orders: [] });
+    for (const id of ["pay-1", "pay-2"]) {
+      vi.stubEnv("PRICE_MEMBER_PI", id === "pay-1" ? "10" : "2.5");
+      await startPayment(id, { amount: id === "pay-1" ? 10 : 2.5 });
+      await approve(id);
+      await complete(id);
+    }
+    await startPayment("pay-3", { amount: 2.5 });
+    await approve("pay-3");
+    const answer = await history();
+    expect(answer).toMatchObject({ membership: { status: "active" }, pending: false });
+    expect(answer.orders.map((row: { amount: string }) => row.amount)).toEqual(["2.5", "10"]);
+    expect(Object.keys(answer.orders[0]).sort()).toEqual(["amount", "id", "paidAt", "product"]);
+    expect(daysAway(answer.nextUntil)).toBe(90);
+    const budi = await signUp("uid-budi");
+    expect(await history(budi.session)).toMatchObject({ membership: { status: "none" }, orders: [] });
+  });
+
+  it("warns against paying again while Pi cannot be asked, then records the payment", async () => {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-1", { metadata: { orderId }, transaction: { txid: "tx9" } });
+    pi.failures.complete = ["error"];
+    expect(await history()).toMatchObject({ pending: true, orders: [] });
+    expect(await history()).toMatchObject({ pending: false, membership: { status: "active" }, orders: [{ amount: "10" }] });
   });
 });
 

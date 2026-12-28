@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ApiError, signInOrExplain } from "@/client/session";
@@ -101,6 +102,11 @@ export function SaveTrip(props: {
       <p role="status" className="min-h-6">
         {message && t(message)}
       </p>
+      {message === "save.limit" && (
+        <Link href="/member" className="min-h-11 content-center self-start underline underline-offset-4">
+          {t("member.open")}
+        </Link>
+      )}
       {choices.length > 0 && (
         <ul className="flex flex-col gap-2">
           {choices.map((choice) => (

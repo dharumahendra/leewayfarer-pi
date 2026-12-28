@@ -1,7 +1,23 @@
 import { z } from "zod";
+import { extendMembership } from "@/core/membership";
+import { toAccount, trialDays } from "@/server/accounts";
 import { errorResponse } from "@/server/http";
-import { createOrder } from "@/server/payments";
+import { createOrder, listPaidOrders, recordMissedPayments } from "@/server/payments";
 import { withUser } from "@/server/user-routes";
+
+/** Also looks for a payment that we missed, so the screen never asks a user to pay twice. */
+export async function GET(request: Request): Promise<Response> {
+  return withUser(request, async (db, owner) => {
+    const { user, pending } = await recordMissedPayments(db, owner);
+    const now = new Date();
+    return Response.json({
+      membership: toAccount(user, now).membership,
+      nextUntil: extendMembership(user, now, trialDays()),
+      pending,
+      orders: await listPaidOrders(db, user),
+    });
+  });
+}
 
 const orderSchema = z.object({ product: z.literal("member_30d") });
 

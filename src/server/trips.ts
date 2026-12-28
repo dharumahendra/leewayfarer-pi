@@ -1,8 +1,8 @@
 // The only file that reads and writes trips and savings. Amounts are encrypted, so sums are made here, not in SQL.
 import { randomUUID } from "node:crypto";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { jakartaDate } from "@/core/dates";
-import { canAddTrip } from "@/core/membership";
+import { canAddTrip, FREE_TRIPS, isActive } from "@/core/membership";
 import { calculatePercent, calculatePlan, calculateTarget } from "@/core/plan";
 import type { Currency } from "@/currencies";
 import type { Saving, SavingInput, Trip, TripDetail, TripInput, TripSummary } from "@/trip";
@@ -17,6 +17,9 @@ type SavingRow = typeof savings.$inferSelect;
 
 /** Another request deleted the account in the meantime. */
 export class AccountGoneError extends Error {}
+
+/** The trip can only be looked at, because the membership has ended (FR-MEM-09). */
+export class MemberRequiredError extends Error {}
 
 const place = (table: "trips" | "savings", id: string, column: string) => `${table}:${id}:${column}`;
 
@@ -95,6 +98,25 @@ export async function saveTrip(
 
 const own = (user: User, tripId: string) => and(eq(trips.id, tripId), eq(trips.userId, user.id));
 
+/** Without a membership only the oldest trip can change. Every trip can always be seen and deleted. */
+async function isReadOnly(db: Database, user: User, tripId: string, now: Date): Promise<boolean> {
+  if (isActive(toAccount(user, now).membership)) return false;
+  const free = await db
+    .select({ id: trips.id })
+    .from(trips)
+    .where(eq(trips.userId, user.id))
+    .orderBy(asc(trips.createdAt), asc(trips.id))
+    .limit(FREE_TRIPS);
+  return !free.some((trip) => trip.id === tripId);
+}
+
+/** Null when the trip is not theirs. Throws when it is theirs, but can only be looked at. */
+async function findEditableTrip(db: Database, user: User, tripId: string): Promise<TripRow | null> {
+  const row = await findTrip(db, user, tripId);
+  if (row && (await isReadOnly(db, user, tripId, new Date()))) throw new MemberRequiredError();
+  return row;
+}
+
 /** Replaces the whole plan. Savings stay. False when the trip is not theirs. */
 export async function updateTrip(
   db: Database,
@@ -103,6 +125,7 @@ export async function updateTrip(
   input: TripInput,
   rate: FxRate & { base: Currency },
 ): Promise<boolean> {
+  if (!(await findEditableTrip(db, user, tripId))) return false;
   const values = toColumns(tripId, input, rate);
   return (await db.update(trips).set(values).where(own(user, tripId)).returning({ id: trips.id })).length > 0;
 }
@@ -161,11 +184,13 @@ export async function readTrip(
     savedTodayIdr: sum(list.filter((saving) => saving.date === today)),
     plan: calculatePlan({ targetIdr, savedIdr, capacityIdrPerDay, today, departDate }),
     membership: toAccount(user, now).membership,
+    readOnly: await isReadOnly(db, user, tripId, now),
   };
 }
 
 /** False when the trip is not theirs. */
 export async function setTripRate(db: Database, user: User, tripId: string, rate: FxRate): Promise<boolean> {
+  if (!(await findEditableTrip(db, user, tripId))) return false;
   const changed = await db
     .update(trips)
     .set({ rateUsed: rate.rate, rateDate: rate.date })
@@ -180,7 +205,7 @@ export async function getTripCurrency(db: Database, user: User, tripId: string):
 
 /** False when the trip is not theirs. */
 export async function addSaving(db: Database, user: User, tripId: string, input: SavingInput): Promise<boolean> {
-  if (!(await findTrip(db, user, tripId))) return false;
+  if (!(await findEditableTrip(db, user, tripId))) return false;
   const id = randomUUID();
   const amountIdr = encrypt(String(input.amountIdr), place("savings", id, "amountIdr"));
   await db.insert(savings).values({ id, tripId, amountIdr, date: input.date });
@@ -199,7 +224,7 @@ export async function changeSaving(
     .from(savings)
     .innerJoin(trips, eq(savings.tripId, trips.id))
     .where(and(eq(savings.id, savingId), eq(trips.userId, user.id)));
-  if (!found) return null;
+  if (!found || !(await findEditableTrip(db, user, found.tripId))) return null;
 
   if (input) {
     const amountIdr = encrypt(String(input.amountIdr), place("savings", savingId, "amountIdr"));

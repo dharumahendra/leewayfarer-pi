@@ -61,4 +61,6 @@ export interface TripDetail {
   plan: Plan;
   /** `until` is ISO text here, because this travels as JSON. */
   membership: { status: Membership["status"]; until: string | null };
+  /** The membership ended, and this is not the one trip that stays free. */
+  readOnly: boolean;
 }

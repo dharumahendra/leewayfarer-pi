@@ -83,7 +83,7 @@ Mata uang dan kurs tidak dikirim dari HP. Server mengambilnya dari kota dan dari
 
 Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya.
 
-**Ringkasan:** `{ trip, savings: [{ id, amountIdr, date }], today, targetIdr, savedIdr, savedTodayIdr, plan, membership }`. `savings` terbaru dulu. `plan` adalah hasil `calculatePlan` di `src/core/plan.ts`. Jumlah setoran minimal Rp1, dan tanggalnya paling lambat hari ini waktu Jakarta. Setoran atau perjalanan milik orang lain dijawab 404, sama seperti yang tidak ada.
+**Ringkasan:** `{ trip, savings: [{ id, amountIdr, date }], today, targetIdr, savedIdr, savedTodayIdr, plan, membership, readOnly }`. `readOnly`: masa member habis dan ini bukan perjalanan tertua, jadi hanya bisa dilihat dan dihapus. Mengubah perjalanan, setoran, atau kursnya dijawab 402 `MEMBER_REQUIRED`. `savings` terbaru dulu. `plan` adalah hasil `calculatePlan` di `src/core/plan.ts`. Jumlah setoran minimal Rp1, dan tanggalnya paling lambat hari ini waktu Jakarta. Setoran atau perjalanan milik orang lain dijawab 404, sama seperti yang tidak ada.
 
 ### Catatan
 
@@ -117,7 +117,7 @@ Bergabung tidak punya rute sendiri. Keanggotaan dibuat ketika pesanan `group_joi
 | Rute | Isi | Hasil |
 |---|---|---|
 | `POST /api/orders` | `{ product: "member_30d" }` atau `{ product: "group_join", groupCode }` | 201 `{ orderId, amount }`. 409 `PAYMENTS_CLOSED` kalau `PAYMENTS_ENABLED` bukan `true` |
-| `GET /api/orders` | | Riwayat pembayaran |
+| `GET /api/orders` | | `{ membership, nextUntil, pending, orders: [{ id, product, amount, paidAt }] }`. Hanya pembayaran yang selesai, terbaru dulu. `nextUntil`: tanggal habis kalau membayar sekarang. `pending`: ada pembayaran yang belum bisa diperiksa ke Pi, jadi user jangan membayar lagi dulu |
 | `POST /api/payments/approve` | `{ paymentId }` | 204 |
 | `POST /api/payments/complete` | `{ paymentId, txid }` | `{ membership }` atau `{ groupId }` |
 | `POST /api/payments/cancel` | `{ paymentId }` | 204 |
@@ -127,7 +127,7 @@ HP memanggil `Pi.createPayment` dengan `amount` dari pesanan dan `metadata: { or
 
 `approve` dan `complete` aman dipanggil berulang. Data pembayaran selalu diambil dari Pi. 409 `PAYMENT_MISMATCH` kalau pembayar, arah, jaringan, pesanan, atau jumlahnya tidak cocok, sudah dibatalkan, atau pesanannya sudah terikat ke pembayaran lain. 404 kalau Pi tidak mengenalnya. 502 `PI_UNAVAILABLE` kalau Pi gagal, dan boleh dicoba lagi. Jaringan yang diterima: `Pi Testnet` kalau `APP_ENV` `staging`, `Pi Network` kalau `production`.
 
-**Pembayaran yang terlewat:** kalau Pi sudah menyatakan selesai tetapi kita gagal mencatatnya, Pi tidak melaporkannya lagi. Jadi setiap `POST /api/auth/pi` menanyakan ke Pi paling banyak 5 pembayaran terbaru milik user yang belum selesai, lalu memberi haknya sekali. Kalau pemeriksaan ini gagal, login tetap berhasil dan dicoba lagi di login berikutnya.
+**Pembayaran yang terlewat:** kalau Pi sudah menyatakan selesai tetapi kita gagal mencatatnya, Pi tidak melaporkannya lagi. Jadi setiap `POST /api/auth/pi` dan `GET /api/orders` menanyakan ke Pi paling banyak 5 pembayaran terbaru milik user yang belum selesai, lalu memberi haknya sekali. Kalau pemeriksaan ini gagal, login tetap berhasil dan dicoba lagi di login berikutnya.
 
 **Pembayaran yang tidak sampai akhir:** `cancel` dan `incomplete` melakukan hal yang sama. Server bertanya ke Pi apakah user sudah membayar. Kalau sudah, pembayarannya diselesaikan dan haknya diberikan. Kalau belum, dibatalkan di Pi, supaya user bisa membayar lagi. Pembayaran tanpa pesanan kita juga dibatalkan.
 

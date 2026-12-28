@@ -52,10 +52,10 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [~] T-36 Ubah dan hapus perjalanan (ada di Staging, belum dicoba di HP)
 
 **Hari 4**
-- [~] T-40 Pesanan (selesai di laptop, belum di Staging)
-- [~] T-41 Setujui dan selesaikan (selesai di laptop dengan Pi tiruan, belum di Staging)
-- [ ] T-42 Pembayaran tertunda
-- [ ] T-43 Layar member
+- [~] T-40 Pesanan (ada di Staging, belum dicoba di HP)
+- [~] T-41 Setujui dan selesaikan (ada di Staging, belum dicoba dengan Test Pi sungguhan)
+- [~] T-42 Pembayaran tertunda (selesai di laptop dengan Pi tiruan, belum di Staging)
+- [~] T-43 Layar member (selesai di laptop dengan Pi tiruan, belum di Staging)
 
 **Hari 5**
 - [ ] T-50 Batas belanja
@@ -130,3 +130,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **28 Des, siang:** T-33 dan T-36 sudah di Staging, dengan kategori otomatis dalam 10 bahasa. T-34 selesai di laptop: catatan rutin diisi sekali, total masuk dan keluar per bulan, dan bulan lama selalu bisa dibuka. Mengubah catatan rutin tidak mengubah total bulan sebelumnya. Kurs yang gagal diambil saat belum ada kurs tersimpan sekarang dicoba lagi setelah 5 detik, bukan 60. **Menunggu:** migrasi `0005_recurring` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-35.
 - **28 Des, siang:** T-34 sudah di Staging. T-35 selesai di laptop: layar `/settings` dengan **Hapus akunku**, yang meminta user mengetik kata HAPUS dalam bahasanya. Tes memeriksa semua tabel setelah penghapusan, jadi tabel baru ikut terperiksa. Yang tersisa hanya penanda masa coba (D-24). Tidak ada migrasi untuk T-35. **Untuk T-40:** `orders` dan `payments` harus mengosongkan `user_id`, bukan ikut terhapus. **Untuk T-73:** kebijakan privasi menulis cadangan 6 hari (Railway), padahal database Staging ada di Neon. **Langkah berikutnya untuk kode:** T-40.
 - **28 Des, sore:** T-35 sudah di Staging. T-40 dan T-41 selesai di laptop: harga dari server, member 30 hari hanya setelah `complete` dari Pi, dan aman dipanggil berulang. Satu pesanan hanya bisa dibayar satu pembayaran. Tes 1 sampai 6 di file 11 sudah ada, dengan Pi tiruan. **Belum terbukti:** pembayaran Test Pi sungguhan lewat rute ini, karena layar bayarnya baru dibuat di T-43. **Menunggu:** migrasi `0006_orders` di database Staging **sebelum** deploy. **Untuk T-42:** pembayaran yang sudah selesai di Pi tetapi belum tercatat di kita tidak dikirim ulang lewat `onIncompletePayment`, jadi harus diperiksa sendiri saat login. Akun yang dihapus di tengah pembayaran juga perlu ditangani. **Langkah berikutnya untuk kode:** T-42, lalu T-43.
+- **28 Des, malam:** T-40 dan T-41 sudah di Staging, bersama pemeriksaan pembayaran yang terlewat di setiap login. T-42 dan T-43 selesai di laptop: `/member` dengan harga, tanggal habis, dan riwayat; pembayaran yang dibatalkan, macet, atau putus di tengah dibereskan sendiri; dan setelah masa member habis hanya perjalanan tertua yang bisa diubah. Halaman uji `/test-payment` sudah dihapus. Seluruh alur dicek di browser dengan Pi tiruan, dalam 10 bahasa. **Belum terbukti:** pembayaran Test Pi sungguhan di iPhone lewat layar ini. Tidak ada migrasi untuk T-42 dan T-43. **Untuk T-50 sampai T-54:** tambahkan satu baris isi member di `/member` setiap fiturnya bisa dipakai. **Langkah berikutnya untuk kode:** T-50.

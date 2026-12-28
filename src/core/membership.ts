@@ -28,8 +28,12 @@ export function getMembership(record: MembershipRecord, now: Date, trialDays: nu
   return { status: "expired", until: new Date(Math.max(...ends)) };
 }
 
+export function isActive({ status }: Membership): boolean {
+  return status === "active" || status === "trial";
+}
+
 export function canAddTrip(membership: Membership, tripCount: number): boolean {
-  return membership.status === "active" || membership.status === "trial" || tripCount < FREE_TRIPS;
+  return isActive(membership) || tripCount < FREE_TRIPS;
 }
 
 /** New `memberUntil` after one payment. Time left in the trial or membership is never lost. */

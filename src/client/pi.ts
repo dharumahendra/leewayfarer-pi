@@ -60,6 +60,45 @@ async function closeUnfinished(session: string, paymentId: string): Promise<void
   }
 }
 
+/** "pending": the user paid, but our server could not finish it yet. */
+export type PayOutcome = "completed" | "cancelled" | "pending";
+
+/** Call after signIn(). Pi repeats a failed server step by itself, so those only get logged. */
+export function pay(
+  data: { amount: number; memo: string; metadata: { orderId: string } },
+  steps: {
+    approve: (paymentId: string) => Promise<unknown>;
+    complete: (paymentId: string, txid: string) => Promise<unknown>;
+    cancel: (paymentId: string) => Promise<unknown>;
+    onPaid: () => void;
+  },
+): Promise<PayOutcome> {
+  return new Promise((resolve, reject) => {
+    getSdk().createPayment(data, {
+      onReadyForServerApproval: (paymentId) => {
+        steps.approve(paymentId).catch(console.warn);
+      },
+      onReadyForServerCompletion: (paymentId, txid) => {
+        steps.onPaid();
+        steps.complete(paymentId, txid).then(
+          () => resolve("completed"),
+          (error: unknown) => {
+            console.warn(error);
+            resolve("pending");
+          },
+        );
+      },
+      onCancel: (paymentId) => {
+        steps
+          .cancel(paymentId)
+          .catch(console.warn)
+          .finally(() => resolve("cancelled"));
+      },
+      onError: (error, payment) => (payment?.transaction ? resolve("pending") : reject(error)),
+    });
+  });
+}
+
 export interface SignedIn {
   /** Send as `Authorization: Bearer`. Kept in memory only: iPhones may clear storage inside Pi's frame. */
   session: string;

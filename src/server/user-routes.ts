@@ -3,6 +3,7 @@ import { z } from "zod";
 import { currentUser, type User } from "./accounts";
 import { getDb, type Database } from "./db";
 import { errorResponse } from "./http";
+import { MemberRequiredError } from "./trips";
 
 export interface IdContext {
   params: Promise<{ id: string }>;
@@ -17,7 +18,13 @@ export async function withUser(
 ): Promise<Response> {
   const db = getDb();
   const user = await currentUser(db, request);
-  return user ? handle(db, user) : errorResponse("UNAUTHORIZED", "Sign in first");
+  if (!user) return errorResponse("UNAUTHORIZED", "Sign in first");
+  try {
+    return await handle(db, user);
+  } catch (error) {
+    if (!(error instanceof MemberRequiredError)) throw error;
+    return errorResponse("MEMBER_REQUIRED", "Without a membership only the oldest trip can change");
+  }
 }
 
 /** An id that cannot exist is answered like one that does not. */

@@ -350,6 +350,61 @@ describe("changing and deleting a trip", () => {
   });
 });
 
+describe("after the membership ended", () => {
+  /** Two trips from the trial, which is over now. */
+  async function twoTrips() {
+    const session = await newSession();
+    const ids: string[] = [];
+    for (let i = 0; i < 2; i++) ids.push((await (await save(session)).json()).trip.id);
+    const call = (method: string, id: string, route: (request: Request, context: { params: Promise<{ id: string }> }) => Promise<Response>, body?: unknown) =>
+      route(
+        new Request("http://localhost/api", { method, headers: { Authorization: `Bearer ${session}` }, body: JSON.stringify(body) }),
+        { params: Promise.resolve({ id }) },
+      );
+    const detail = async (id: string): Promise<TripDetail> => (await call("GET", id, (r, c) => GET_TRIP(new Request(r.url, { headers: r.headers }), c))).json();
+    const saving = { amountIdr: 1_000, date: today };
+    for (const id of ids) await call("POST", id, ADD_SAVING, saving);
+    return { oldest: ids[0]!, second: ids[1]!, call, detail, saving };
+  }
+
+  it("keeps the oldest trip open, and lets the others only be seen and deleted", async () => {
+    const { oldest, second, call, detail, saving } = await twoTrips();
+    expect((await detail(second)).readOnly).toBe(false);
+    await setTrialStart(8);
+
+    const locked = await detail(second);
+    expect(locked).toMatchObject({ readOnly: true, savedIdr: 2_001_000 });
+    const savingId = locked.savings[0]!.id;
+    for (const response of [
+      await call("PATCH", second, EDIT_TRIP, { ...osaka, days: 9 }),
+      await call("POST", second, ADD_SAVING, saving),
+      await call("POST", second, REFRESH),
+      await call("PATCH", savingId, PATCH, { ...saving, amountIdr: 5 }),
+      await call("DELETE", savingId, DELETE),
+    ]) {
+      expect(response.status).toBe(402);
+      expect(await response.json()).toMatchObject({ error: { code: "MEMBER_REQUIRED" } });
+    }
+    expect(await detail(second)).toEqual(locked);
+
+    expect((await detail(oldest)).readOnly).toBe(false);
+    expect((await call("POST", oldest, ADD_SAVING, saving)).status).toBe(201);
+    expect((await call("PATCH", oldest, EDIT_TRIP, osaka)).status).toBe(200);
+    expect((await call("DELETE", second, DELETE_TRIP)).status).toBe(204);
+  });
+
+  it("opens the next trip when the oldest is deleted, and every trip after paying", async () => {
+    const { oldest, second, call, detail } = await twoTrips();
+    await setTrialStart(8);
+    await db.update(schema.users).set({ memberUntil: new Date(Date.now() + DAY_MS) });
+    expect((await detail(second)).readOnly).toBe(false);
+    await db.update(schema.users).set({ memberUntil: new Date(Date.now() - DAY_MS) });
+    expect((await detail(second)).readOnly).toBe(true);
+    await call("DELETE", oldest, DELETE_TRIP);
+    expect((await detail(second)).readOnly).toBe(false);
+  });
+});
+
 describe("encrypt", () => {
   it("round-trips, and never gives the same text twice", () => {
     expect(decrypt(encrypt("2000000", "a"), "a")).toBe("2000000");

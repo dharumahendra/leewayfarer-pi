@@ -46,7 +46,7 @@ function Trip(props: {
   onChange: (detail: TripDetail) => void;
 }) {
   const { locale, t, detail } = props;
-  const { trip, plan, today } = detail;
+  const { trip, plan, today, readOnly } = detail;
   const idr = (value: number) => formatIdr(locale, value);
   const [planOpen, setPlanOpen] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -133,6 +133,14 @@ function Trip(props: {
             ? t("trip.daysLeft", { days: formatDays(locale, daysLeft), date })
             : t("plan.departLabel", { date })}
         </p>
+        {readOnly && (
+          <div className="mt-3 flex flex-col items-start rounded-md border border-line bg-white px-4 pt-3 pb-1">
+            <p>{t("trip.readOnly")}</p>
+            <Link href="/member" className="min-h-11 content-center underline underline-offset-4">
+              {t("member.open")}
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className="flex flex-col gap-5 bg-deep px-4 py-6 text-white">
@@ -146,7 +154,7 @@ function Trip(props: {
           </div>
           {renderForecast()}
         </div>
-        {adding ? (
+        {readOnly ? null : adding ? (
           <SavingForm
             locale={locale}
             t={t}
@@ -185,13 +193,15 @@ function Trip(props: {
                 <div className="flex items-center gap-3">
                   <span className="flex-1">{formatDate(locale, saving.date)}</span>
                   <span className="tabular-nums">{idr(saving.amountIdr)}</span>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(saving.id)}
-                    className="min-h-11 min-w-11 underline underline-offset-4"
-                  >
-                    {t("saving.edit")}
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing(saving.id)}
+                      className="min-h-11 min-w-11 underline underline-offset-4"
+                    >
+                      {t("saving.edit")}
+                    </button>
+                  )}
                 </div>
               )}
             </li>
@@ -223,14 +233,16 @@ function Trip(props: {
             date: formatDate(locale, trip.rateDate, false),
           })}
         </p>
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={rateStep === "refreshing"}
-          className="min-h-11 rounded-md border border-line bg-white px-4 disabled:opacity-60"
-        >
-          {t(rateStep === "refreshing" ? "rate.loading" : "rate.refresh")}
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={rateStep === "refreshing"}
+            className="min-h-11 rounded-md border border-line bg-white px-4 disabled:opacity-60"
+          >
+            {t(rateStep === "refreshing" ? "rate.loading" : "rate.refresh")}
+          </button>
+        )}
         <p role="status" className="empty:hidden">
           {rateStep &&
             rateStep !== "refreshing" &&
@@ -243,11 +255,16 @@ function Trip(props: {
           <p>{t("save.trial", { date: formatDate(locale, jakartaDate(new Date(until))) })}</p>
         )}
         <p>{t("home.mathOnly")}</p>
-        <button type="button" onClick={() => showPlan(true)} className="min-h-11 underline underline-offset-4">
-          {t("edit.open")}
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={() => showPlan(true)} className="min-h-11 underline underline-offset-4">
+            {t("edit.open")}
+          </button>
+        )}
         <Link href="/" className="min-h-11 content-center underline underline-offset-4">
           {t("trip.new")}
+        </Link>
+        <Link href="/member" className="min-h-11 content-center underline underline-offset-4">
+          {t("member.title")}
         </Link>
         <Link href="/settings" className="min-h-11 content-center underline underline-offset-4">
           {t("settings.title")}
