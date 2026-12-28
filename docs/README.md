@@ -50,6 +50,7 @@ Sisanya dibuka saat perlu:
 | [13-team-workflow.md](13-team-workflow.md) | Aturan repo dan pembagian kerja |
 | [14-submission.md](14-submission.md) | Syarat submit, naskah video, deskripsi bahasa Inggris |
 | [15-decisions-and-questions.md](15-decisions-and-questions.md) | Keputusan dan pertanyaan yang masih terbuka |
+| [16-design-brief.md](16-design-brief.md) | Bahan desain UI/UX untuk Pencil: halaman, fitur, keadaan, notifikasi, dan daftar gambar |
 | [hosting.md](hosting.md) | Apa di-deploy di mana, langkah, dan biaya |
 | [keys.md](keys.md) | Daftar kunci rahasia dan tempat menyimpannya |
 | [runbook.md](runbook.md) | Yang dilakukan saat ada masalah |

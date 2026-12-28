@@ -127,6 +127,8 @@ HP memanggil `Pi.createPayment` dengan `amount` dari pesanan dan `metadata: { or
 
 `approve` dan `complete` aman dipanggil berulang. Data pembayaran selalu diambil dari Pi. 409 `PAYMENT_MISMATCH` kalau pembayar, arah, jaringan, pesanan, atau jumlahnya tidak cocok, sudah dibatalkan, atau pesanannya sudah terikat ke pembayaran lain. 404 kalau Pi tidak mengenalnya. 502 `PI_UNAVAILABLE` kalau Pi gagal, dan boleh dicoba lagi. Jaringan yang diterima: `Pi Testnet` kalau `APP_ENV` `staging`, `Pi Network` kalau `production`.
 
+**Pembayaran yang terlewat:** kalau Pi sudah menyatakan selesai tetapi kita gagal mencatatnya, Pi tidak melaporkannya lagi. Jadi setiap `POST /api/auth/pi` menanyakan ke Pi paling banyak 5 pembayaran terbaru milik user yang belum selesai, lalu memberi haknya sekali. Kalau pemeriksaan ini gagal, login tetap berhasil dan dicoba lagi di login berikutnya.
+
 `incomplete` dipanggil Pi saat login sedang berjalan, jadi sesi belum ada. Server tidak memercayai isinya. Server mengambil data pembayaran itu dari Pi, mencocokkan dengan pesanan kita, lalu menyelesaikan atau membatalkannya.
 
 ### Uji pembayaran (T-13, hanya Staging)

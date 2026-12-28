@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as signInRoute } from "@/app/api/auth/pi/route";
 import { POST as orderRoute } from "@/app/api/orders/route";
 import { POST as approveRoute } from "@/app/api/payments/approve/route";
 import { POST as completeRoute } from "@/app/api/payments/complete/route";
@@ -31,6 +32,7 @@ class FakePi {
   }
 
   fetch: typeof fetch = async (url, init) => {
+    if (String(url).endsWith("/v2/me")) return Response.json({ uid: "uid-rani", username: "rani" });
     const [, id, step] = /\/v2\/payments\/([^/]+)(?:\/(\w+))?$/.exec(String(url)) ?? [];
     this.calls.push(step ?? "read");
     const payment = this.payments.get(id ?? "");
@@ -115,6 +117,7 @@ beforeEach(async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   await db.delete(schema.payments);
+  await db.delete(schema.rateLimits);
   await db.delete(schema.orders);
   await db.delete(schema.users);
   pi = new FakePi();
@@ -316,6 +319,57 @@ describe("when Pi fails", () => {
     const log = JSON.stringify([vi.mocked(console.error).mock.calls, vi.mocked(console.warn).mock.calls]);
     expect(log).toContain("pay-1");
     for (const secret of ["server-key", "uid-rani"]) expect(log).not.toContain(secret);
+  });
+});
+
+describe("a payment that we missed", () => {
+  const signIn = () => call(signInRoute, { accessToken: "token" }, null);
+  const paid = { ...newPayment("pay-1").status, developer_approved: true, transaction_verified: true };
+  /** Approved by us. Then the user paid, and we never heard of it. */
+  async function missed(status: Partial<typeof paid>, transaction: { txid: string } | null = { txid: "tx9" }) {
+    const orderId = await startPayment();
+    await approve();
+    pi.add("pay-1", { metadata: { orderId }, status: { ...paid, ...status }, transaction });
+    pi.calls = [];
+  }
+
+  it("is recorded at the next sign-in when Pi already completed it, once", async () => {
+    await missed({ developer_completed: true });
+    const response = await signIn();
+    expect(await response.json()).toMatchObject({ membership: { status: "active" } });
+    expect(await memberDays()).toBe(30);
+    expect(await statuses()).toEqual({ orders: ["completed"], payments: ["completed"] });
+    expect((await db.select().from(schema.payments))[0]).toMatchObject({ txid: "tx9" });
+    await signIn();
+    expect(await memberDays()).toBe(30);
+    expect(pi.calls).toEqual(["read"]);
+  });
+
+  it("is completed at the next sign-in when the user paid and the connection broke", async () => {
+    await missed({});
+    await Promise.all([signIn(), signIn()]);
+    expect(await memberDays()).toBe(30);
+  });
+
+  it("gives nothing while the user has not paid, or after cancelling", async () => {
+    await missed({}, null);
+    await signIn();
+    expect(await statuses()).toEqual({ orders: ["approved"], payments: ["approved"] });
+    const [row] = await db.select().from(schema.orders);
+    pi.add("pay-1", { metadata: { orderId: row!.id }, status: { ...paid, user_cancelled: true } });
+    await signIn();
+    expect(await statuses()).toEqual({ orders: ["cancelled"], payments: ["cancelled"] });
+    expect(await memberDays()).toBeNull();
+  });
+
+  it("does not stop the sign-in when Pi fails, and works at the next one", async () => {
+    await missed({});
+    pi.failures.complete = ["error"];
+    const response = await signIn();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ membership: { status: "none" } });
+    await signIn();
+    expect(await memberDays()).toBe(30);
   });
 });
 

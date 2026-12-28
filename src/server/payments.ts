@@ -1,5 +1,5 @@
 // Orders and their Pi payments. See docs/07-interfaces.md and docs/09-pi-development-guide.md, section 8.
-import { and, eq, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { extendMembership, type Membership } from "@/core/membership";
 import { AccountGoneError } from "./trips";
@@ -146,6 +146,68 @@ function grant(
     await tx.update(users).set({ memberUntil }).where(eq(users.id, userId));
     return toAccount({ ...owner, memberUntil }, now).membership;
   });
+}
+
+/** Closes an order that Pi reports as cancelled, so we stop asking about it. A completed one stays completed. */
+async function markCancelled(db: Database, order: Order, payment: PiPayment, paymentId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    const closed = await tx
+      .update(orders)
+      .set({ status: "cancelled" })
+      .where(and(eq(orders.id, order.id), ne(orders.status, "completed")))
+      .returning({ id: orders.id });
+    if (closed.length === 0) return;
+    await tx
+      .update(payments)
+      .set({ status: "cancelled", raw: toRaw(payment), updatedAt: new Date() })
+      .where(eq(payments.paymentId, paymentId));
+  });
+}
+
+/** Brings one started payment to its end, as far as Pi reports that the user paid or cancelled. */
+async function finishPayment(db: Database, user: User, paymentId: string): Promise<void> {
+  const { payment, order } = await loadPayment(db, user, paymentId);
+  if (!(await isPaidBy(db, order, paymentId))) throw new PaymentMismatchError("not approved by us");
+  const { status, transaction } = payment;
+  if (!status.developer_completed && (status.cancelled || status.user_cancelled)) {
+    return markCancelled(db, order, payment, paymentId);
+  }
+  if (!transaction) return; // The user has not paid yet.
+  const { txid } = transaction;
+  const completed = status.developer_completed ? payment : await completeAtPi(paymentId, txid);
+  await grant(db, user.id, order, { payment: completed, paymentId, txid }, new Date());
+}
+
+const MAX_CHECKS = 5;
+
+/**
+ * Asks Pi about payments that we never saw the end of. Pi does not report a payment again once it is
+ * completed there, so without this a user could pay and get nothing when our own database failed.
+ * Never throws: a failed check must not stop the sign-in, and runs again at the next one.
+ */
+export async function recordMissedPayments(db: Database, user: User): Promise<User> {
+  try {
+    const open = await db
+      .select({ paymentId: payments.paymentId })
+      .from(payments)
+      .innerJoin(orders, eq(payments.orderId, orders.id))
+      .where(and(eq(orders.userId, user.id), inArray(orders.status, ["created", "approved"])))
+      .orderBy(desc(payments.updatedAt))
+      .limit(MAX_CHECKS);
+    if (open.length === 0) return user;
+    await Promise.all(
+      open.map(({ paymentId }) =>
+        finishPayment(db, user, paymentId).catch((error: unknown) =>
+          console.error(`Payment ${paymentId} is still open: ${error instanceof Error ? error.message : "unknown"}`),
+        ),
+      ),
+    );
+    const [latest] = await db.select().from(users).where(eq(users.id, user.id));
+    return latest ?? user;
+  } catch (error) {
+    console.error(`Open payments were not checked: ${error instanceof Error ? error.name : "unknown"}`);
+    return user;
+  }
 }
 
 /** Completes the payment at Pi, and only then gives the membership. Safe to repeat. */

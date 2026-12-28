@@ -2,6 +2,7 @@ import { z } from "zod";
 import { openAccount, toAccount } from "@/server/accounts";
 import { getDb } from "@/server/db";
 import { errorResponse } from "@/server/http";
+import { recordMissedPayments } from "@/server/payments";
 import { fetchPiUser, PiUnavailableError } from "@/server/pi";
 import { addressKey, allowAttempt } from "@/server/rate-limit";
 import { createSession } from "@/server/session";
@@ -22,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const piUser = await fetchPiUser(body.data.accessToken);
     if (!piUser) return errorResponse("UNAUTHORIZED", "Pi rejected this access token");
-    const user = await openAccount(db, piUser);
+    const user = await recordMissedPayments(db, await openAccount(db, piUser));
     return Response.json({ session: await createSession(user.id), ...toAccount(user) });
   } catch (error) {
     if (!(error instanceof PiUnavailableError)) throw error;
