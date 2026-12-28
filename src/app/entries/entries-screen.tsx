@@ -1,24 +1,35 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { addEntries, changeEntry, deleteEntry, fetchEntries } from "@/client/entries";
+import {
+  addEntries,
+  addRecurring,
+  changeEntry,
+  changeRecurring,
+  deleteEntry,
+  deleteRecurring,
+  fetchMonth,
+  type Month,
+} from "@/client/entries";
 import { signInOrExplain } from "@/client/session";
-import { jakartaDate } from "@/core/dates";
+import { addMonths, jakartaDate, jakartaMonth, type IsoMonth } from "@/core/dates";
+import { calculateMonthTotals } from "@/core/month";
 import { parseQuickEntry } from "@/core/quick-entry";
-import { MAX_ENTRY_TEXT, type Entry, type EntryInput } from "@/entry";
+import { MAX_ENTRY_TEXT, type Entry, type EntryInput, type RecurringInput } from "@/entry";
 import { translate, type Locale, type MessageKey, type Translate } from "@/i18n";
-import { formatDate, formatIdr, formatNumber } from "@/i18n/format";
+import { formatDate, formatIdr, formatMonth, formatNumber } from "@/i18n/format";
 import { Gate } from "../_ui/gate";
 import { useLocale } from "../_ui/locale";
 import { Screen } from "../_ui/screen";
 import { Tabs } from "../_ui/tabs";
 import { EntryForm } from "./entry-form";
 
-type Month = Awaited<ReturnType<typeof fetchEntries>>;
-
 const explain = (): MessageKey => "entry.loadFailed";
 
-/** S-03. The current month. Totals, other months, and recurring entries come with T-34. */
+/** Id of the form for a new recurring item. */
+const NEW = "new";
+
+/** S-03. */
 export function EntriesScreen() {
   const locale = useLocale();
   const t: Translate = (key, values) => translate(locale, key, values);
@@ -27,7 +38,7 @@ export function EntriesScreen() {
       locale={locale}
       t={t}
       texts={{ signIn: "entry.signIn", loading: "entry.loading" }}
-      load={fetchEntries}
+      load={fetchMonth}
       explain={explain}
     >
       {(month, setMonth) => <Entries locale={locale} t={t} month={month} onChange={setMonth} />}
@@ -41,8 +52,10 @@ const byDate = (list: Entry[], month: string) =>
 
 function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: (month: Month) => void }) {
   const { locale, t } = props;
-  const { month, entries } = props.month;
+  const { month, entries, recurring } = props.month;
   const today = jakartaDate(new Date());
+  const isPast = month < jakartaMonth(new Date());
+  const totals = calculateMonthTotals([...entries, ...recurring]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -52,7 +65,7 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
   const [editing, setEditing] = useState<string | null>(null);
   const running = useRef(false); // the buttons are disabled only after the next render
 
-  const show = (list: Entry[]) => props.onChange({ month, entries: byDate(list, month) });
+  const show = (list: Entry[]) => props.onChange({ ...props.month, entries: byDate(list, month) });
 
   async function run(action: () => Promise<void>) {
     if (running.current) return;
@@ -83,7 +96,6 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
         const saved = await addEntries(
           read.map(({ type, amountIdr, category, note }) => ({ type, amountIdr, category, note, date })),
         );
-        show([...saved.entries.toReversed(), ...entries]);
         setAdded({
           ids: saved.entries.map((entry) => entry.id),
           guessed: saved.entries.filter((_, index) => read[index]?.needsReview).map((entry) => entry.id),
@@ -91,10 +103,22 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
         setUndone(false);
         setText(unread.map((part) => part.text).join(", "));
         setProblem(complaint || null);
+        // New entries are for today, so an earlier month makes room for the current one.
+        if (date.startsWith(month)) show([...saved.entries.toReversed(), ...entries]);
+        else await openMonth(date.slice(0, 7));
       } catch {
         setProblem(t("save.failed"));
       }
     });
+  }
+
+  async function openMonth(target: IsoMonth) {
+    try {
+      props.onChange(await fetchMonth(target));
+      setEditing(null);
+    } catch {
+      setProblem(t("entry.loadFailed"));
+    }
   }
 
   const handleUndo = () =>
@@ -108,11 +132,11 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
       if (left.length > 0) setProblem(t("saving.deleteFailed"));
     });
 
-  async function change(action: () => Promise<Entry[]>, failed: MessageKey): Promise<MessageKey | null> {
+  async function change(action: () => Promise<Partial<Month>>, failed: MessageKey): Promise<MessageKey | null> {
     const refused = await signInOrExplain();
     if (refused) return refused;
     try {
-      show(await action());
+      props.onChange({ ...props.month, ...(await action()) });
       return null;
     } catch {
       return failed;
@@ -130,14 +154,28 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
     change(async () => {
       const { entry } = await changeEntry(id, input);
       forget(id);
-      return entries.map((other) => (other.id === id ? entry : other));
+      return { entries: byDate(entries.map((other) => (other.id === id ? entry : other)), month) };
     }, "save.failed");
 
   const handleDelete = (id: string) =>
     change(async () => {
       await deleteEntry(id);
       forget(id);
-      return entries.filter((other) => other.id !== id);
+      return { entries: entries.filter((other) => other.id !== id) };
+    }, "saving.deleteFailed");
+
+  const handleRecurring = (id: string, { type, amountIdr, category, note }: EntryInput) =>
+    change(async () => {
+      const input = { type, amountIdr, category, note };
+      if (id === NEW) return { recurring: [...recurring, (await addRecurring(input)).recurring] };
+      const saved = (await changeRecurring(id, input)).recurring;
+      return { recurring: recurring.map((other) => (other.id === id ? saved : other)) };
+    }, "save.failed");
+
+  const handleDeleteRecurring = (id: string) =>
+    change(async () => {
+      await deleteRecurring(id);
+      return { recurring: recurring.filter((other) => other.id !== id) };
     }, "saving.deleteFailed");
 
   const days = [...new Set(entries.map((entry) => entry.date))];
@@ -191,10 +229,34 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
       </section>
 
       <section className="flex flex-col gap-5 px-4 pb-6">
-        {days.length === 0 && <p>{t("entry.empty")}</p>}
+        <div>
+          <div className="flex items-center justify-between">
+            <MonthButton label={t("month.previous")} disabled={busy} onClick={() => run(() => openMonth(addMonths(month, -1)))}>
+              ‹
+            </MonthButton>
+            <h2 aria-live="polite" className="text-xl font-semibold">
+              {formatMonth(locale, month)}
+            </h2>
+            <MonthButton
+              label={t("month.next")}
+              disabled={busy || !isPast}
+              onClick={() => run(() => openMonth(addMonths(month, 1)))}
+            >
+              ›
+            </MonthButton>
+          </div>
+          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-strait pt-3">
+            <dt>{t("entry.income")}</dt>
+            <dd className="text-end font-semibold tabular-nums">{formatIdr(locale, totals.incomeIdr)}</dd>
+            <dt>{t("entry.expense")}</dt>
+            <dd className="text-end font-semibold tabular-nums">{formatIdr(locale, totals.expenseIdr)}</dd>
+          </dl>
+        </div>
+
+        {days.length === 0 && <p>{t(isPast ? "entry.emptyPast" : "entry.empty")}</p>}
         {days.map((day) => (
           <div key={day}>
-            <h2 className="pb-1 font-semibold">{day === today ? t("entry.today") : formatDate(locale, day)}</h2>
+            <h3 className="pb-1 font-semibold">{day === today ? t("entry.today") : formatDate(locale, day)}</h3>
             <ul>
               {entries
                 .filter((entry) => entry.date === day)
@@ -224,13 +286,86 @@ function Entries(props: { locale: Locale; t: Translate; month: Month; onChange: 
             </ul>
           </div>
         ))}
+
+        {(!isPast || recurring.length > 0) && (
+          <div>
+            <h3 className="font-semibold">{t("recurring.title")}</h3>
+            {!isPast && <p className="pb-2">{t("recurring.hint")}</p>}
+            <ul>
+              {recurring.map((item) => (
+                <li key={item.id} className="border-t border-strait py-2">
+                  {editing === item.id && !isPast ? (
+                    <EntryForm
+                      locale={locale}
+                      t={t}
+                      initial={{ ...item, date: today }}
+                      today={today}
+                      showDate={false}
+                      onSave={(input) => handleRecurring(item.id, input)}
+                      onDelete={() => handleDeleteRecurring(item.id)}
+                      onClose={() => setEditing(null)}
+                    />
+                  ) : (
+                    <EntryRow
+                      locale={locale}
+                      t={t}
+                      entry={item}
+                      guessed={false}
+                      onEdit={isPast ? undefined : () => setEditing(item.id)}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+            {editing === NEW && !isPast && (
+              <EntryForm
+                locale={locale}
+                t={t}
+                initial={{ type: "expense", amountIdr: 0, category: "bills", note: "", date: today }}
+                today={today}
+                showDate={false}
+                onSave={(input) => handleRecurring(NEW, input)}
+                onClose={() => setEditing(null)}
+              />
+            )}
+            {editing !== NEW && !isPast && (
+              <button
+                type="button"
+                onClick={() => setEditing(NEW)}
+                className="min-h-11 rounded-md border border-line bg-white px-4"
+              >
+                {t("recurring.add")}
+              </button>
+            )}
+          </div>
+        )}
       </section>
       <Tabs t={t} current="entries" />
     </Screen>
   );
 }
 
-function EntryRow(props: { locale: Locale; t: Translate; entry: Entry; guessed: boolean; onEdit: () => void }) {
+function MonthButton(props: { label: string; disabled: boolean; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={props.label}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      className="min-h-11 min-w-11 text-3xl leading-none disabled:opacity-40"
+    >
+      {props.children}
+    </button>
+  );
+}
+
+function EntryRow(props: {
+  locale: Locale;
+  t: Translate;
+  entry: RecurringInput;
+  guessed: boolean;
+  onEdit?: () => void;
+}) {
   const { t, entry } = props;
   const kind = t(entry.type === "income" ? "entry.income" : `category.${entry.category}`);
   return (
@@ -246,9 +381,11 @@ function EntryRow(props: { locale: Locale; t: Translate; entry: Entry; guessed: 
         {entry.type === "income" && "+"}
         {formatIdr(props.locale, entry.amountIdr)}
       </p>
-      <button type="button" onClick={props.onEdit} className="min-h-11 min-w-11 underline underline-offset-4">
-        {t("saving.edit")}
-      </button>
+      {props.onEdit && (
+        <button type="button" onClick={props.onEdit} className="min-h-11 min-w-11 underline underline-offset-4">
+          {t("saving.edit")}
+        </button>
+      )}
     </div>
   );
 }

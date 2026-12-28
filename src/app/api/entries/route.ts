@@ -1,15 +1,20 @@
-import { jakartaDate } from "@/core/dates";
+import { jakartaMonth } from "@/core/dates";
 import { addEntries, listEntries } from "@/server/entries";
 import { entryListSchema, monthSchema } from "@/server/entry-schema";
 import { errorResponse } from "@/server/http";
+import { listRecurring } from "@/server/recurring";
 import { withUser } from "@/server/user-routes";
 
 export async function GET(request: Request): Promise<Response> {
   return withUser(request, async (db, user) => {
-    const asked = new URL(request.url).searchParams.get("month") ?? jakartaDate(new Date()).slice(0, 7);
+    const asked = new URL(request.url).searchParams.get("month") ?? jakartaMonth(new Date());
     const month = monthSchema.safeParse(asked);
     if (!month.success) return errorResponse("INVALID_INPUT", "month must look like 2027-01");
-    return Response.json({ month: month.data, entries: await listEntries(db, user, month.data) });
+    const [entries, recurring] = await Promise.all([
+      listEntries(db, user, month.data),
+      listRecurring(db, user, month.data),
+    ]);
+    return Response.json({ month: month.data, entries, recurring });
   });
 }
 

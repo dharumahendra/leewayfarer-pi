@@ -216,3 +216,15 @@ Catatan:
 - **Singapura berbeda.** Transportasi lokal tidak dipisahkan di sumbernya, dan hiburan digabung dengan kasino. Keduanya tidak dihitung, jadi `sedang` hanya menginap, makan, dan belanja, dan `hemat` hanya menginap dan makan.
 - Angka Jepang per malam di satu kuartal dan masih "sementara kedua". Perbarui kalau angka tahunannya terbit.
 - Ini rata-rata turis sungguhan, jadi bisa lebih tinggi dari gaya backpacker. User selalu bisa mengubahnya (FR-PLN-04).
+
+## 11. Total sebulan
+
+```text
+masuk  = pemasukan yang dicatat di bulan itu + pemasukan rutin yang berlaku di bulan itu
+keluar = pengeluaran yang dicatat di bulan itu + pengeluaran rutin yang berlaku di bulan itu
+```
+
+- Catatan rutin dihitung penuh sejak bulan ditambahkan.
+- Mengubah atau menghapus catatan rutin berlaku mulai bulan ini. Total bulan sebelumnya tidak berubah.
+
+**Tes:** pemasukan rutin Rp6.500.000, pengeluaran rutin Rp2.500.000, dan catatan Rp900.000 → masuk Rp6.500.000, keluar Rp3.400.000.

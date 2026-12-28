@@ -1,5 +1,5 @@
 import { toLatinDigits } from "@/core/digits";
-import type { IsoDate } from "@/core/dates";
+import type { IsoDate, IsoMonth } from "@/core/dates";
 import type { Currency } from "@/currencies";
 import type { Locale } from "./index";
 
@@ -39,6 +39,12 @@ export function formatDate(locale: Locale, date: IsoDate, withYear = true): stri
     year: withYear ? "numeric" : undefined,
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** "January 2027". */
+export function formatMonth(locale: Locale, month: IsoMonth): string {
+  const format = new Intl.DateTimeFormat(tag(locale), { month: "long", year: "numeric", timeZone: "UTC" });
+  return format.format(new Date(`${month}-01T00:00:00Z`));
 }
 
 /** Date and time on the visitor's own clock. */

@@ -80,6 +80,28 @@ export const entries = pgTable(
   (table) => [index().on(table.userId, table.date)],
 );
 
+/**
+ * Counts in full from start_month to end_month ("2027-01"), or on and on while end_month is empty.
+ * Only src/server/recurring.ts reads and writes these. Amount and note are encrypted.
+ */
+export const recurring = pgTable(
+  "recurring",
+  {
+    id: uuid().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text().$type<"income" | "expense">().notNull(),
+    amountIdr: text("amount_idr").notNull(),
+    category: text().$type<Category>().notNull(),
+    note: text().notNull(),
+    startMonth: text("start_month").notNull(),
+    endMonth: text("end_month"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index().on(table.userId)],
+);
+
 export const rateLimits = pgTable("rate_limits", {
   key: text().primaryKey(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull(),

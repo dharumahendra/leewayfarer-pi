@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CITIES } from "@/cities";
 import { CURRENCIES } from "@/currencies";
 import { LOCALES } from "@/i18n";
-import { formatDate, formatDays, formatIdr, formatNumber, formatPeriod, formatUnit, parseAmount, parseDecimal } from "@/i18n/format";
+import { formatDate, formatDays, formatIdr, formatMonth, formatNumber, formatPeriod, formatUnit, parseAmount, parseDecimal } from "@/i18n/format";
 
 describe("format", () => {
   it("writes rupiah the way each language separates thousands", () => {
@@ -23,6 +23,11 @@ describe("format", () => {
       expect(formatDays(locale, 135), locale).toContain("135");
       expect(parseAmount(formatNumber(locale, 15_409_000)), locale).toBe(15_409_000);
     }
+  });
+
+  it("writes a month", () => {
+    expect(formatMonth("id", "2027-01")).toBe("Januari 2027");
+    for (const locale of LOCALES) expect(formatMonth(locale, "2027-01"), locale).toContain("2027");
   });
 
   it("writes the period of the data", () => {

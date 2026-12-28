@@ -121,7 +121,8 @@ Batas belanja masuk di T-50 dan catatan pengeluaran di T-33. Keduanya belum dita
 
 - Kolom isian langsung aktif saat layar dibuka.
 - Batalkan tetap ada sampai catatan berikutnya ditulis. Yang tidak terbaca tetap di kolom isian, beserta alasannya. Jumlah yang ditebak ribuan diberi tanda "cek lagi".
-- Total, bulan lain, dan catatan rutin dikerjakan di T-34.
+- Panah kanan mati di bulan ini. Di bulan lama, catatan rutin hanya bisa dilihat.
+- Catatan baru selalu untuk hari ini, jadi menulisnya dari bulan lama membuka bulan ini.
 - Bulan lama selalu bisa dibuka, member atau bukan.
 
 ## S-04. Member

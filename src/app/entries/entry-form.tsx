@@ -5,16 +5,18 @@ import type { Locale, MessageKey, Translate } from "@/i18n";
 import { EditForm } from "../_ui/edit-form";
 import { DateField, Field, MoneyField, SelectField } from "../_ui/fields";
 
+/** A single entry, or with `showDate` off a recurring item. */
 export function EntryForm(props: {
   locale: Locale;
   t: Translate;
   initial: EntryInput;
   today: string;
+  showDate?: boolean;
   onSave: (input: EntryInput) => Promise<MessageKey | null>;
-  onDelete: () => Promise<MessageKey | null>;
+  onDelete?: () => Promise<MessageKey | null>;
   onClose: () => void;
 }) {
-  const { t } = props;
+  const { t, showDate = true } = props;
   const [input, setInput] = useState(props.initial);
   const change = (part: Partial<EntryInput>) => setInput((current) => ({ ...current, ...part }));
   const { type, amountIdr, category, note, date } = input;
@@ -33,7 +35,14 @@ export function EntryForm(props: {
         locale={props.locale}
         onChange={(value) => change({ amountIdr: value })}
       />
-      <DateField label={t("saving.date")} value={date} max={props.today} onChange={(value) => change({ date: value })} />
+      {showDate && (
+        <DateField
+          label={t("saving.date")}
+          value={date}
+          max={props.today}
+          onChange={(value) => change({ date: value })}
+        />
+      )}
       <SelectField
         label={t("entry.type")}
         value={type}

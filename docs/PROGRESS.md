@@ -46,10 +46,10 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [~] T-30 Akun dan sesi (ada di Staging, belum dicoba di HP)
 - [~] T-31 Simpan perjalanan (ada di Staging, belum dicoba di HP)
 - [~] T-32 Setoran (ada di Staging, belum dicoba di HP)
-- [~] T-33 Catatan cepat (selesai di laptop, belum di Staging)
-- [ ] T-34 Catatan rutin
+- [~] T-33 Catatan cepat (ada di Staging, belum dicoba di HP)
+- [~] T-34 Catatan rutin dan total bulanan (selesai di laptop, belum di Staging)
 - [ ] T-35 Hapus akun
-- [~] T-36 Ubah dan hapus perjalanan (selesai di laptop, belum di Staging)
+- [~] T-36 Ubah dan hapus perjalanan (ada di Staging, belum dicoba di HP)
 
 **Hari 4**
 - [ ] T-40 Pesanan
@@ -127,3 +127,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **27 Des, malam:** T-30 sudah di Staging. T-31 selesai di laptop: tombol `Simpan perjalanan ini` memicu login lalu menyimpan isian di layar, jumlah uang dienkripsi, dan masa coba 7 hari dimulai sekali per akun Pi. Dicoba di Chrome dengan login Pi tiruan dan database sementara. **Menunggu:** `DATA_ENCRYPTION_KEY` di Vercel Staging (nilai yang sama dengan laptop) dan migrasi `0002_trips`, keduanya **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-32.
 - **28 Des, dini hari:** T-31 sudah di Staging, dengan `DATA_ENCRYPTION_KEY` yang sama dengan laptop. T-32 selesai di laptop: `/trip/:id` dengan angka hari ini, setoran yang bisa ditambah, diubah, dan dihapus, bonus Pi, dan tombol perbarui kurs. User lama masuk lewat `Buka perjalananku`. **Menunggu:** migrasi `0003_savings` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Belum ada di rencana:** mengubah dan menghapus perjalanan yang sudah tersimpan. **Langkah berikutnya untuk kode:** T-33.
 - **28 Des:** T-32 sudah di Staging. T-33 dan T-36 selesai di laptop: `/entries` membaca `kopi 20rb, makan 35rb`, bisa dibatalkan, diubah, dan dihapus, dan bagian yang tidak terbaca tetap di kolom isian. Perjalanan bisa diubah dan dihapus, dan setorannya tetap ada setelah diubah. Jumlah dan keterangan catatan dienkripsi. Angka dari papan ketik Arab, Urdu, Hindi, Bengali, dan Mandarin ikut terbaca, tetapi tebakan kategori baru mengenal kata Indonesia dan Inggris. **Menunggu:** migrasi `0004_entries` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-34.
+- **28 Des, siang:** T-33 dan T-36 sudah di Staging, dengan kategori otomatis dalam 10 bahasa. T-34 selesai di laptop: catatan rutin diisi sekali, total masuk dan keluar per bulan, dan bulan lama selalu bisa dibuka. Mengubah catatan rutin tidak mengubah total bulan sebelumnya. Kurs yang gagal diambil saat belum ada kurs tersimpan sekarang dicoba lagi setelah 5 detik, bukan 60. **Menunggu:** migrasi `0005_recurring` di database Staging **sebelum** deploy, lalu dicoba di iPhone. **Langkah berikutnya untuk kode:** T-35.

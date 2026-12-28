@@ -89,12 +89,13 @@ Perjalanan pertama memulai masa coba, dalam satu transaksi dengan penyimpanannya
 
 | Rute | Isi | Hasil |
 |---|---|---|
-| `GET /api/entries?month=2027-01` | | `{ month, entries: [{ id, type, amountIdr, category, note, date }] }`, terbaru dulu. Tanpa `month`: bulan ini |
+| `GET /api/entries?month=2027-01` | | `{ month, entries: [{ id, type, amountIdr, category, note, date }], recurring: [{ id, type, amountIdr, category, note }] }`, catatan terbaru dulu. `recurring` berisi yang berlaku di bulan itu. Tanpa `month`: bulan ini. Tidak pernah dikunci |
 | `POST /api/entries` | `{ items: [{ type, amountIdr, category, note, date }] }` | 201 `{ entries }`, urut seperti yang ditulis. Kalau satu salah, tidak ada yang disimpan |
 | `PATCH /api/entries/:id` | `{ type, amountIdr, category, note, date }` | `{ entry }` |
 | `DELETE /api/entries/:id` | | 204 |
-| `GET` / `POST /api/recurring` | `{ type, amountIdr, category, note, startMonth }` | |
-| `PATCH` / `DELETE /api/recurring/:id` | | |
+| `POST /api/recurring` | `{ type, amountIdr, category, note }` | 201 `{ recurring }`, berlaku mulai bulan ini |
+| `PATCH /api/recurring/:id` | `{ type, amountIdr, category, note }` | `{ recurring }`. Berlaku mulai bulan ini, bulan sebelumnya tetap. `id` bisa berganti |
+| `DELETE /api/recurring/:id` | | 204. Bulan sebelumnya tetap |
 
 `type`: `income` atau `expense`. `category`: `food`, `transport`, `shopping`, `bills`, `entertainment`, `health`, `other`. `amountIdr` 1 sampai 1.000.000.000. `date` paling lambat hari ini waktu Jakarta.
 
@@ -227,7 +228,7 @@ Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris
 | `trips` | `id`, `user_id`, `city_id`, `city_name`, `currency`, `depart_date`, `days`, `daily_cost_foreign`, `flight_idr` 🔒, `other_idr` 🔒, `buffer_pct`, `capacity_idr` 🔒, `opening_saved_idr` 🔒, `pi_amount` 🔒, `rate_used`, `rate_date`, `alert_base_target` 🔒, `group_id`, `paid_via_group`, `created_at` |
 | `savings` | `id`, `trip_id`, `amount_idr` 🔒, `date` |
 | `entries` | `id`, `user_id`, `type` (`income`/`expense`), `amount_idr` 🔒, `category`, `note` 🔒, `date`, `created_at` |
-| `recurring` | `id`, `user_id`, `type`, `amount_idr` 🔒, `category`, `note` 🔒, `start_month`, `end_month` |
+| `recurring` | `id`, `user_id`, `type`, `amount_idr` 🔒, `category`, `note` 🔒, `start_month`, `end_month` (bulan terakhir yang dihitung, kosong kalau masih berjalan), `created_at` |
 | `groups` | `id`, `code` (unik), `owner_id`, `city_id`, `depart_date`, `created_at` |
 | `group_members` | `group_id`, `user_id`, `trip_id`, `start_percent`, `joined_at` |
 | `nudges` | `group_id`, `from_user`, `to_user`, `date` (unik bersama) |
