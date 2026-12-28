@@ -8,8 +8,8 @@ export function rememberTrip(id: string | null) {
   lastTripId = id;
 }
 
-export function Tabs({ t, current }: { t: Translate; current: "trip" | "entries" }) {
-  const tabs: { id: typeof current; label: MessageKey; href: string }[] = [
+export function Tabs({ t, current }: { t: Translate; current?: "trip" | "entries" }) {
+  const tabs: { id: "trip" | "entries"; label: MessageKey; href: string }[] = [
     { id: "trip", label: "tab.trip", href: lastTripId ? `/trip/${lastTripId}` : "/" },
     { id: "entries", label: "tab.entries", href: "/entries" },
   ];

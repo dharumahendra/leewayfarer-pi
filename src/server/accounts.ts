@@ -46,6 +46,14 @@ export async function startTrial(db: Database, user: User, now = new Date()): Pr
   return { ...user, trialStartedAt };
 }
 
+/**
+ * Removes the account with everything that belongs to it: the tables refer to users with "on delete cascade".
+ * Only the trial claim stays, which holds no name and no uid (D-24).
+ */
+export async function deleteAccount(db: Database, user: User): Promise<void> {
+  await db.delete(users).where(eq(users.id, user.id));
+}
+
 /** The signed-in user, or null when there is no valid session or the account is gone. */
 export async function currentUser(db: Database, request: Request): Promise<User | null> {
   const userId = await readSession(request);

@@ -16,6 +16,10 @@ let session: string | null = null;
 
 export const isSignedIn = () => session !== null;
 
+export function signOut() {
+  session = null;
+}
+
 /**
  * Signs in when needed. Call only from a click handler: this may open the Pi sign-in.
  * Returns what to tell the user when it did not work, or null when they are signed in.

@@ -249,6 +249,9 @@ function Trip(props: {
         <Link href="/" className="min-h-11 content-center underline underline-offset-4">
           {t("trip.new")}
         </Link>
+        <Link href="/settings" className="min-h-11 content-center underline underline-offset-4">
+          {t("settings.title")}
+        </Link>
       </footer>
       <Tabs t={t} current="trip" />
     </Screen>

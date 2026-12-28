@@ -42,7 +42,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | `POST /api/auth/pi` | `{ accessToken }` (tanpa sesi) | `{ session, user, membership }` |
 | `GET /api/me` | | `{ user, membership }` |
 | `PATCH /api/me` | `{ locale?, notifications? }` | `{ user }` |
-| `DELETE /api/me` | `{ confirm: true }` | 204 |
+| `DELETE /api/me` | `{ confirm: true }` | 204. Akun dan semua datanya langsung terhapus. Sesinya tidak berlaku lagi |
 
 `user`: `{ username, locale, notifications }`. `uid` dari Pi tidak pernah dikirim ke HP.
 

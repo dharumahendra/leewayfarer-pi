@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CITIES, type CostLevel } from "@/cities";
 import { addDays, daysBetween, jakartaDate, type IsoDate } from "@/core/dates";
@@ -259,7 +260,16 @@ export function Planner({ editing }: { editing?: Editing }) {
 
       <footer className="flex flex-col gap-4 px-4 py-6">
         <p>{t("home.mathOnly")}</p>
-        {editing ? editing.renderActions(toSave) : <SaveTrip locale={locale} t={t} trip={toSave} />}
+        {editing ? (
+          editing.renderActions(toSave)
+        ) : (
+          <>
+            <SaveTrip locale={locale} t={t} trip={toSave} />
+            <Link href="/settings" className="min-h-11 self-start content-center underline underline-offset-4">
+              {t("settings.title")}
+            </Link>
+          </>
+        )}
       </footer>
     </Screen>
   );

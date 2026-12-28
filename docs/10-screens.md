@@ -146,7 +146,11 @@ Satu penggeser dari −10% sampai +10%. Di bawahnya target, setoran harian, dan 
 
 ## S-06. Pengaturan
 
-Bahasa, notifikasi, catatan rutin, kebijakan privasi, sumber data, dan **Hapus akunku**. Penghapusan meminta user mengetik kata HAPUS, bukan memakai dialog bawaan browser.
+Bahasa, notifikasi, catatan rutin, kebijakan privasi, sumber data, dan **Hapus akunku**. Penghapusan meminta user mengetik kata HAPUS dalam bahasanya sendiri, bukan memakai dialog bawaan browser.
+
+- Dibuka dari tautan **Pengaturan** di bawah S-01 dan S-02.
+- Bahasa sudah ada di atas setiap layar, dan catatan rutin ada di S-03. Notifikasi menyusul di T-53, kebijakan privasi di T-73.
+- Layar menulis apa yang dihapus, dan bahwa penanda masa coba tetap disimpan (D-24).
 
 ## S-07. Perjalanan bareng
 
