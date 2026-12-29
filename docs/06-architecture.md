@@ -74,7 +74,6 @@ leewayfarer/
 │  ├─ client/pi.ts           satu-satunya tempat memanggil window.Pi
 │  ├─ cities.ts, currencies.ts  daftar kota dan mata uang yang diterima
 │  └─ i18n/                  satu file per bahasa, 10 bahasa
-├─ scripts/daily.ts          tugas harian
 └─ tests/
 ```
 
@@ -117,13 +116,15 @@ Status pesanan: `created` → `approved` → `completed`, atau `cancelled` / `fa
 
 ### Tugas harian (13.00 UTC, 20.00 WIB)
 
-1. Catat mulai di `job_runs`. Kalau tanggal ini sudah selesai, berhenti.
-2. Ambil kurs setiap mata uang yang dipakai.
+Vercel Cron memanggil `GET /api/cron/daily`, dan isinya di `src/server/daily.ts`.
+
+1. Catat mulai di `job_runs`. Kalau tanggal ini sudah selesai atau sedang berjalan, berhenti.
+2. Ambil kurs setiap mata uang yang dipakai perjalanan yang belum berangkat. Setiap sumber dicoba dua kali.
 3. Ambil harga Pi.
-4. Hitung ulang target setiap perjalanan milik member yang aktif.
-5. Tentukan notifikasi: kabar kurs, atau pengingat mencatat. Maksimal satu per user.
-6. Kirim ke Pi, maksimal 256 per permintaan.
-7. Catat selesai, tutup sambungan database, lalu keluar. Railway melewatkan jadwal berikutnya kalau proses tidak keluar.
+4. Ganti kurs setiap perjalanan milik member yang aktif dan belum berangkat, sehingga targetnya ikut berubah. Target sebelumnya disimpan di `alert_base_target`.
+5. (T-53) Tentukan notifikasi: kabar kurs, atau pengingat mencatat. Maksimal satu per user.
+6. (T-53) Kirim ke Pi, maksimal 256 per permintaan.
+7. Catat `done`, atau `failed` kalau ada yang gagal. Hari yang `failed` boleh dijalankan lagi, dan yang terputus lebih dari 10 menit juga. Vercel tidak mengulang sendiri.
 
 ## Data di mana
 

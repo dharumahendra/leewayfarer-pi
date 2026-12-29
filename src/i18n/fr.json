@@ -108,6 +108,7 @@
   "spending.basis": "D’après {days} que tu as notés.",
   "spending.addEntry": "Noter une dépense",
   "member.spending": "La limite de dépenses du jour, et une estimation du retard que tes dépenses peuvent causer.",
+  "member.rate": "Le taux et ton objectif se mettent à jour tout seuls chaque jour.",
   "edit.open": "Modifier le voyage",
   "edit.hint": "L’enregistrement prend aussi le dernier taux. Tes versements ne changent pas.",
   "edit.save": "Enregistrer les changements",

@@ -108,6 +108,7 @@
   "spending.basis": "Based on {days} that you wrote down.",
   "spending.addEntry": "Write down an expense",
   "member.spending": "Today’s spending limit, and a forecast of whether your spending delays the trip.",
+  "member.rate": "Your rate and target update by themselves every day.",
   "edit.open": "Edit trip",
   "edit.hint": "Saving also takes the latest rate. Your deposits stay the same.",
   "edit.save": "Save changes",

@@ -108,6 +108,7 @@
   "spending.basis": "Com base em {days} que você anotou.",
   "spending.addEntry": "Anotar um gasto",
   "member.spending": "O limite de gastos de hoje e uma estimativa de se seus gastos atrasam a viagem.",
+  "member.rate": "A cotação e sua meta se atualizam sozinhas todos os dias.",
   "edit.open": "Alterar viagem",
   "edit.hint": "Ao salvar, também usamos a cotação mais recente. Seus depósitos não mudam.",
   "edit.save": "Salvar alterações",

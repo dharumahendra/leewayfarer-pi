@@ -144,6 +144,7 @@ export function MemberScreen({ offer }: { offer: MemberOffer }) {
         {renderStatus()}
         <ul className="flex list-disc flex-col gap-2 ps-5">
           <li>{t("member.spending")}</li>
+          <li>{t("member.rate")}</li>
           <li>{t("member.trips")}</li>
         </ul>
         <p>{t("member.free")}</p>

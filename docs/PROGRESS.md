@@ -58,9 +58,9 @@ Tanda: `[ ]` belum, `[~]` sedang, `[x]` selesai, `[-]` dibuang.
 - [~] T-43 Layar member (ada di Staging, belum dicoba dengan Test Pi sungguhan)
 
 **Hari 5**
-- [~] T-50 Batas belanja (selesai di laptop, belum di Staging)
-- [~] T-51 Perkiraan mundur (selesai di laptop, belum di Staging)
-- [ ] T-52 Tugas harian
+- [~] T-50 Batas belanja (ada di Staging, belum dicoba di HP)
+- [~] T-51 Perkiraan mundur (ada di Staging, belum dicoba di HP)
+- [~] T-52 Tugas harian dengan Vercel Cron (selesai di laptop, belum di Staging)
 
 **Hari 6**
 - [ ] T-53 Notifikasi
@@ -132,3 +132,4 @@ Diisi dari T-10 sampai T-15: apa yang dites, di HP apa, dan hasilnya.
 - **28 Des, sore:** T-35 sudah di Staging. T-40 dan T-41 selesai di laptop: harga dari server, member 30 hari hanya setelah `complete` dari Pi, dan aman dipanggil berulang. Satu pesanan hanya bisa dibayar satu pembayaran. Tes 1 sampai 6 di file 11 sudah ada, dengan Pi tiruan. **Belum terbukti:** pembayaran Test Pi sungguhan lewat rute ini, karena layar bayarnya baru dibuat di T-43. **Menunggu:** migrasi `0006_orders` di database Staging **sebelum** deploy. **Untuk T-42:** pembayaran yang sudah selesai di Pi tetapi belum tercatat di kita tidak dikirim ulang lewat `onIncompletePayment`, jadi harus diperiksa sendiri saat login. Akun yang dihapus di tengah pembayaran juga perlu ditangani. **Langkah berikutnya untuk kode:** T-42, lalu T-43.
 - **28 Des, malam:** T-40 dan T-41 sudah di Staging, bersama pemeriksaan pembayaran yang terlewat di setiap login. T-42 dan T-43 selesai di laptop: `/member` dengan harga, tanggal habis, dan riwayat; pembayaran yang dibatalkan, macet, atau putus di tengah dibereskan sendiri; dan setelah masa member habis hanya perjalanan tertua yang bisa diubah. Halaman uji `/test-payment` sudah dihapus. Seluruh alur dicek di browser dengan Pi tiruan, dalam 10 bahasa. **Belum terbukti:** pembayaran Test Pi sungguhan di iPhone lewat layar ini. Tidak ada migrasi untuk T-42 dan T-43. **Untuk T-50 sampai T-54:** tambahkan satu baris isi member di `/member` setiap fiturnya bisa dipakai. **Langkah berikutnya untuk kode:** T-50.
 - **28 Des, malam:** T-42 dan T-43 sudah di Staging. T-50 dan T-51 selesai di laptop: S-02 menampilkan batas belanja hari ini, batas besok kalau hari ini sudah terpakai (D-33), dan perkiraan untuk perjalanan terdekat. Angkanya ikut di `GET /api/trips/:id`, jadi rute `/today` tidak dibuat. Tidak ada migrasi. **Yang menghalangi tes Test Pi:** `PAYMENTS_ENABLED` di Vercel Staging belum `true`, jadi tombol bayar tidak muncul. **Langkah berikutnya untuk kode:** T-52.
+- **29 Des:** T-50 dan T-51 sudah di Staging, dan `PAYMENTS_ENABLED` di sana sekarang `true`, jadi Test Pi sudah bisa dicoba di iPhone. T-52 selesai di laptop: `/api/cron/daily` mengambil kurs dan harga Pi, lalu mengganti kurs perjalanan member. Dicoba di server lokal dengan sumber asli, dan 1.000 user selesai dalam 3 detik. **Sebelum deploy T-52:** jalankan migrasi `0007_daily`, lalu pasang `CRON_SECRET` di Vercel Staging. **Setelah deploy:** pastikan ada baris `done` di `job_runs` setelah pukul 21.00 WIB. **Langkah berikutnya untuk kode:** T-60.

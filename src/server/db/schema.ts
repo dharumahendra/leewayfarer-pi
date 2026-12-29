@@ -43,6 +43,8 @@ export const trips = pgTable(
     piAmount: text("pi_amount").notNull(),
     rateUsed: numeric("rate_used", { mode: "number" }).notNull(),
     rateDate: date("rate_date", { mode: "string" }).notNull(),
+    /** Target before the daily job first moved it. Empty after the user changed the plan or the rate. */
+    alertBaseTarget: text("alert_base_target"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.userId)],
@@ -150,6 +152,21 @@ export const fxRates = pgTable(
     fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.base, table.quote, table.date] })],
+);
+
+/** One row per job per day, so the daily job does its work once. Only src/server/daily.ts writes it. */
+export const jobRuns = pgTable(
+  "job_runs",
+  {
+    job: text().notNull(),
+    /** The day in Jakarta. */
+    date: date({ mode: "string" }).notNull(),
+    status: text().$type<"running" | "done" | "failed">().notNull(),
+    detail: jsonb(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.job, table.date] })],
 );
 
 export const piPrices = pgTable("pi_prices", {

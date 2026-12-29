@@ -1,6 +1,6 @@
 // The only file that reads and writes trips and savings. Amounts are encrypted, so sums are made here, not in SQL.
 import { randomUUID } from "node:crypto";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray } from "drizzle-orm";
 import { jakartaDate, type IsoDate } from "@/core/dates";
 import { canAddTrip, FREE_TRIPS, isActive } from "@/core/membership";
 import { calculatePercent, calculatePlan, calculateTarget, type Plan } from "@/core/plan";
@@ -58,10 +58,12 @@ function toColumns(id: string, input: TripInput, rate: FxRate & { base: Currency
     capacityIdr: hide("capacityIdr", input.capacityIdrPerDay),
     openingSavedIdr: hide("openingSavedIdr", input.openingSavedIdr),
     piAmount: hide("piAmount", input.piAmount),
-    rateUsed: rate.rate,
-    rateDate: rate.date,
+    ...withRate(rate),
   };
 }
+
+/** A rate that the user asked for. They see the new target, so the comparison starts over. */
+const withRate = (rate: FxRate) => ({ rateUsed: rate.rate, rateDate: rate.date, alertBaseTarget: null });
 
 function toSaving(row: SavingRow): Saving {
   return { id: row.id, amountIdr: Number(decrypt(row.amountIdr, place("savings", row.id, "amountIdr"))), date: row.date };
@@ -213,7 +215,7 @@ export async function setTripRate(db: Database, user: User, tripId: string, rate
   if (!(await findEditableTrip(db, user, tripId))) return false;
   const changed = await db
     .update(trips)
-    .set({ rateUsed: rate.rate, rateDate: rate.date })
+    .set(withRate(rate))
     .where(and(own(user, tripId), eq(trips.currency, rate.base as Currency)))
     .returning({ id: trips.id });
   return changed.length > 0;
@@ -254,3 +256,48 @@ export async function changeSaving(
   }
   return found.tripId;
 }
+
+/** Currencies of every trip that is still ahead. */
+export async function listTripCurrencies(db: Database, today: IsoDate): Promise<Currency[]> {
+  const rows = await db.selectDistinct({ currency: trips.currency }).from(trips).where(gt(trips.departDate, today));
+  return rows.map((row) => row.currency);
+}
+
+/** Puts today's rates into the trips of members that are still ahead. For the daily job. */
+export async function updateMemberRates(
+  db: Database,
+  rates: readonly FxRate[],
+  now: Date,
+): Promise<{ updated: number; failed: number }> {
+  const byCurrency = new Map(rates.map((rate) => [rate.base, rate]));
+  const rows = await db
+    .select({ id: trips.id, user: users })
+    .from(trips)
+    .innerJoin(users, eq(trips.userId, users.id))
+    .where(and(inArray(trips.currency, [...byCurrency.keys()] as Currency[]), gt(trips.departDate, jakartaDate(now))));
+
+  const result = { updated: 0, failed: 0 };
+  for (const { id, user } of rows) {
+    if (!isActive(toAccount(user, now).membership)) continue;
+    try {
+      if (await moveRate(db, id, byCurrency)) result.updated++;
+    } catch (error) {
+      // One damaged trip must not keep the others on yesterday's rate.
+      console.error(`Daily job: trip ${id} failed: ${error instanceof Error ? error.message : "unknown"}`);
+      result.failed++;
+    }
+  }
+  return result;
+}
+
+/** Locked, so a change by the user at the same moment is not mixed with the old plan. */
+const moveRate = (db: Database, tripId: string, byCurrency: ReadonlyMap<string, FxRate>) =>
+  db.transaction(async (tx) => {
+    const [row] = await tx.select().from(trips).where(eq(trips.id, tripId)).for("update");
+    const rate = row && byCurrency.get(row.currency);
+    if (!rate) return false;
+    const alertBaseTarget =
+      row.alertBaseTarget ?? encrypt(String(calculateTarget(toTrip(row))), place("trips", tripId, "alertBaseTarget"));
+    await tx.update(trips).set({ rateUsed: rate.rate, rateDate: rate.date, alertBaseTarget }).where(eq(trips.id, tripId));
+    return true;
+  });

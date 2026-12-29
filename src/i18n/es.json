@@ -108,6 +108,7 @@
   "spending.basis": "Según {days} que anotaste.",
   "spending.addEntry": "Anotar un gasto",
   "member.spending": "El límite de gasto de hoy y una estimación de si tus gastos retrasan el viaje.",
+  "member.rate": "El tipo de cambio y tu meta se actualizan solos cada día.",
   "edit.open": "Cambiar viaje",
   "edit.hint": "Al guardar también se usa el tipo de cambio más reciente. Tus ahorros registrados no cambian.",
   "edit.save": "Guardar cambios",

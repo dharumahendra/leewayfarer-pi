@@ -131,7 +131,7 @@ Perkiraan di batas belanja selalu menyebut kotanya, karena dihitung untuk perjal
 
 ## S-04. Member
 
-- Isi member memakai kata sehari-hari, dan **hanya yang sudah bisa dipakai**. Sekarang dua baris: lebih dari satu perjalanan, dan batas belanja dengan perkiraannya. Barisnya bertambah bersama T-52 sampai T-54. Di bawahnya tertulis apa yang tetap gratis.
+- Isi member memakai kata sehari-hari, dan **hanya yang sudah bisa dipakai**. Sekarang tiga baris: batas belanja dengan perkiraannya, kurs yang diperbarui sendiri, dan lebih dari satu perjalanan. Barisnya bertambah bersama T-53 dan T-54. Di bawahnya tertulis apa yang tetap gratis.
 - Dibuka dari S-02, dan dari S-01 saat batas gratis tercapai. Isi dan harga terlihat tanpa login. Tombol bayar muncul setelah login, supaya member yang masih aktif melihat statusnya dulu.
 - Di Staging tertulis bahwa pembayarannya memakai Test Pi yang tidak bernilai.
 - Harga, lama 30 hari, dan tanggal habis kalau membayar sekarang.

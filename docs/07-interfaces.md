@@ -30,6 +30,7 @@ Ubah file ini **sebelum** mengubah kodenya.
 | `GET /api/pi-price` | `{ idr, usd, pricedAt, stale }`. `stale` kalau `pricedAt` lebih lama dari 48 jam |
 | `GET /api/groups/:code` | `{ city, month, memberCount, full }`. Tanpa nama |
 | `GET /validation-key.txt` | Isi `PI_VALIDATION_KEY` sebagai teks polos |
+| `GET /api/cron/daily` | Hanya untuk Vercel Cron, dengan `Authorization: Bearer <CRON_SECRET>`. `{ status: "done" \| "failed" \| "skipped", rates, trips, failed }`. 401 kalau kuncinya salah atau belum dipasang, 500 kalau `failed` |
 
 **Kurs dan harga Pi** dibaca dari database. Kalau pengambilan terakhir lebih lama dari satu jam, server mengambil yang baru dulu. Kalau sumbernya mati, angka terakhir yang dipakai beserta tanggalnya. 502 `SOURCE_UNAVAILABLE` hanya kalau sumbernya mati dan belum pernah ada yang tersimpan.
 
@@ -218,7 +219,7 @@ Jangan memakai BudgetYourTrip: syaratnya melarang pengambilan otomatis dan pemak
 
 ## Database
 
-Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris dan kolomnya, jadi tidak bisa dibaca kalau dipindah. Tabel dan kolom dibuat bersama tugas yang memakainya: `city_name` di T-55, `alert_base_target` di T-53, `group_id` (juga di `orders`) dan `paid_via_group` di T-60.
+Kolom bertanda 🔒 dienkripsi dengan AES-256-GCM. Setiap nilai terikat ke baris dan kolomnya, jadi tidak bisa dibaca kalau dipindah. Tabel dan kolom dibuat bersama tugas yang memakainya: `city_name` di T-55, `alert_base_target` di T-52, `group_id` (juga di `orders`) dan `paid_via_group` di T-60.
 
 | Tabel | Kolom penting |
 |---|---|

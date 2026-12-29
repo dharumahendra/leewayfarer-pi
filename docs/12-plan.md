@@ -73,7 +73,7 @@ Selesai kalau sepuluh tes pembayaran di file 11 lulus.
 |---|---|---|
 | T-50 | Batas belanja hari ini | FR-MEM-06 |
 | T-51 | Perkiraan maju atau mundur | FR-MEM-07 |
-| T-52 | Tugas harian di Railway | FR-JOB-01 s.d. 04, FR-MEM-03 |
+| T-52 | Tugas harian dengan Vercel Cron | FR-JOB-01 s.d. 04, FR-MEM-03 |
 
 **Titik periksa: inti selesai.** Alur ini harus berjalan di HP sungguhan: hitung target, simpan, catat, bayar Test Pi, lihat batas belanja, dan besoknya kurs berubah sendiri.
 

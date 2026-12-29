@@ -16,6 +16,7 @@ Dibaca 27 Desember 2026:
 
 - [Syarat Vercel](https://vercel.com/legal/terms): paket Hobby hanya untuk pemakaian pribadi atau non-komersial. Kita menerima bayaran Pi, jadi pakai paket Pro sebelum pembayaran Pi asli dibuka. Masa coba Pro 14 hari.
 - [Cron di Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing): sekali sehari, dan jamnya hanya dijamin di dalam jam yang sama, jadi pengingat bisa tiba antara 20.00 dan 20.59 WIB.
+- Dibaca 29 Desember 2026: Vercel menyebut Cron Jobs fitur lama yang nanti dipindah ke [Schedules](https://vercel.com/docs/schedules), tanpa tanggal. Untuk lomba tetap dipakai. Mengganti `CRON_SECRET` baru berlaku setelah deploy.
 
 **Mengubah database:** ubah `src/server/db/schema.ts`, jalankan `pnpm db:generate`, lalu `pnpm db:migrate` **sebelum** deploy. `db:migrate` memakai `DATABASE_URL` dari `.env.local`.
 

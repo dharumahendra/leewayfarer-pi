@@ -108,6 +108,7 @@
   "spending.basis": "Berdasarkan {days} yang kamu catat.",
   "spending.addEntry": "Catat pengeluaran",
   "member.spending": "Batas belanja hari ini, dan perkiraan apakah pola belanjamu membuat berangkat lebih lambat.",
+  "member.rate": "Kurs dan targetmu diperbarui sendiri setiap hari.",
   "edit.open": "Ubah perjalanan",
   "edit.hint": "Menyimpan juga memakai kurs terbaru. Setoranmu tidak berubah.",
   "edit.save": "Simpan perubahan",

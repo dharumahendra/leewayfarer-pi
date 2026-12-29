@@ -74,7 +74,7 @@ Keadaan khusus:
 
 ## 3. Kurs berubah
 
-User gratis memakai kurs yang tersimpan di perjalanannya sampai ia menekan **Perbarui kurs**. Untuk member, tugas harian mengganti kurs itu setiap hari.
+User gratis memakai kurs yang tersimpan di perjalanannya sampai ia menekan **Perbarui kurs**. Untuk member, tugas harian mengganti kurs itu setiap hari sampai tanggal berangkat.
 
 **Simulasi, kurs naik 5% dari contoh A:** kurs 119,448. Target Rp9.750.920 × 1,05 = Rp10.238.466, dibulatkan **Rp10.239.000** (naik Rp239.000). Setoran harian menjadi **Rp51.500**.
 
@@ -83,7 +83,7 @@ User gratis memakai kurs yang tersimpan di perjalanannya sampai ia menekan **Per
 1. Target berubah 2% atau lebih dibanding target saat kabar terakhir.
 2. Kabar terakhir sudah lebih dari tiga hari.
 
-Setelah dikirim, target hari itu menjadi pembanding baru. Perubahan karena user mengedit perjalanan tidak dihitung sebagai kabar kurs.
+Setelah dikirim, target hari itu menjadi pembanding baru. Perubahan karena user mengedit perjalanan atau menekan **Perbarui kurs** tidak dihitung sebagai kabar kurs: pembandingnya dikosongkan, lalu diisi tugas harian berikutnya dengan target sebelum kurs diganti.
 
 ## 4. Bonus dari Pi
 

@@ -20,7 +20,7 @@ Kalau masalah muncul tepat setelah deploy, **rollback dulu**, baru cari sebabnya
 | "App Wallet Misconfigured" | Dompet aplikasi belum siap | Selesaikan di `wallet_setup_url`. Sementara itu `PAYMENTS_ENABLED=false` |
 | Pembayaran berhenti di persetujuan | Server terlalu lambat, atau pesanan tidak cocok | Cari `paymentId` di log |
 | Verifikasi domain gagal | `/validation-key.txt` tidak cocok, atau domain dipakai aplikasi lain | Buka alamatnya langsung dan bandingkan |
-| Kurs tidak berubah | `cron-daily` tidak keluar, sehingga jadwal berikutnya dilewati | Lihat statusnya. Kalau masih aktif, hentikan dan jalankan ulang |
+| Kurs tidak berubah | Tugas harian gagal atau tidak dipanggil | Lihat baris hari ini di `job_runs`: `detail` menulis apa yang gagal. Jalankan ulang di Vercel → Settings → Cron Jobs → Run. Hari yang sudah `done` tidak diulang |
 | Bonus Pi hilang | Harga lebih lama dari 48 jam | Periksa CoinGecko dan batas pemakaiannya |
 | Notifikasi tidak masuk | Izin belum diberikan, atau batas harian | Periksa pengaturan user dan jawaban Pi |
 

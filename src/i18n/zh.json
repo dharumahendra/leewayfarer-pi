@@ -108,6 +108,7 @@
   "spending.basis": "根据你记录的{days}计算。",
   "spending.addEntry": "记一笔支出",
   "member.spending": "今天的消费额度，以及目前的消费是否会推迟出发。",
+  "member.rate": "汇率和目标金额每天自动更新。",
   "edit.open": "修改旅行",
   "edit.hint": "保存时也会使用最新汇率。你的存款记录不变。",
   "edit.save": "保存修改",
